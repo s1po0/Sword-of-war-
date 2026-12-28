@@ -1,0 +1,94 @@
+import * as THREE from 'three';
+import { CFG } from './config.js';
+
+const _f = new THREE.Vector3();
+const UP = new THREE.Vector3(0, 1, 0);
+
+export class EnemyController {
+  constructor(round = 1) {
+    this.pos = new THREE.Vector3(0, 0, -2);
+    this.yaw = 0;
+    this.moveBlend = 0;
+    this.state = 'approach';
+    this.thinkTimer = 0;
+    this.cooldown = 1.5;
+    this.blockTimer = 0;
+    this.strafeDir = Math.random() > 0.5 ? 1 : -1;
+    this.round = round;
+    this.speed = CFG.enemy.walkSpeed + (round - 1) * 0.18;
+    this.stepPhase = 0;
+    this.onStep = null;
+  }
+
+  update(dt, playerRagdoll, playerSword, ragdoll, pose, audio) {
+    if (ragdoll.dead) {
+      pose.mode = 'guard';
+      return;
+    }
+    const pp = playerRagdoll.pos();
+    const dx = pp.x - this.pos.x, dz = pp.z - this.pos.z;
+    const dist = Math.hypot(dx, dz);
+    this.yaw = Math.atan2(dx, dz);
+    _f.set(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+
+    this.cooldown -= dt;
+    this.thinkTimer -= dt;
+    if (this.blockTimer > 0) this.blockTimer -= dt;
+
+    const playerThreat = playerSword && !playerSword.dropped && playerSword.tipVel().length() > 7 && dist < 2.4;
+
+    if (this.thinkTimer <= 0 && !pose.attacking) {
+      this.thinkTimer = 0.14 + Math.random() * 0.1;
+      const agg = CFG.enemy.aggression + this.round * 0.05;
+      if (playerThreat && Math.random() < CFG.enemy.blockChance) {
+        this.blockTimer = 0.4 + Math.random() * 0.3;
+        this.state = 'block';
+      } else if (dist > CFG.enemy.attackRange * 0.92) {
+        this.state = 'approach';
+      } else if (this.cooldown <= 0 && Math.random() < agg) {
+        pose.startAttack();
+        const [a, b] = CFG.enemy.attackCooldown;
+        this.cooldown = (a + Math.random() * (b - a)) * Math.max(0.55, 1 - this.round * 0.08);
+        this.state = 'attack';
+      } else {
+        this.state = 'circle';
+        if (Math.random() < 0.2) this.strafeDir *= -1;
+      }
+    }
+
+    let vx = 0, vz = 0, moving = false;
+    if (!pose.attacking && this.blockTimer <= 0) {
+      if (this.state === 'approach' && dist > 1.35) {
+        vx = dx / dist * this.speed; vz = dz / dist * this.speed;
+        moving = true;
+      } else if (this.state === 'circle') {
+        const rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw);
+        vx = rx * this.strafeDir * this.speed * 0.55;
+        vz = rz * this.strafeDir * this.speed * 0.55;
+        if (dist < 1.1) { vx -= dx / dist * 0.8; vz -= dz / dist * 0.8; }
+        moving = true;
+      }
+    }
+    this.pos.x += vx * dt;
+    this.pos.z += vz * dt;
+    const lim = CFG.arenaRadius - 0.7;
+    const rr = Math.hypot(this.pos.x, this.pos.z);
+    if (rr > lim) { this.pos.x *= lim / rr; this.pos.z *= lim / rr; }
+    const sep = Math.hypot(this.pos.x - pp.x, this.pos.z - pp.z);
+    if (sep < 0.8 && sep > 1e-4) {
+      const push = 0.8 - sep;
+      this.pos.x += (this.pos.x - pp.x) / sep * push;
+      this.pos.z += (this.pos.z - pp.z) / sep * push;
+    }
+    this.moveBlend = THREE.MathUtils.damp(this.moveBlend, moving ? 0.6 : 0, 8, dt);
+    if (moving) {
+      this.stepPhase += dt * this.speed * 2.1;
+      if (this.stepPhase > 1) { this.stepPhase = 0; if (audio) audio.step(); }
+    }
+
+    const bob = 0.03 * Math.abs(Math.sin(pose.walkPhase)) * this.moveBlend;
+    pose.setRoot(this.pos, this.yaw, bob);
+    pose.mode = this.blockTimer > 0 ? 'block' : 'guard';
+    pose.handTarget = null;
+  }
+}
