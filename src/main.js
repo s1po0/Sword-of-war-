@@ -1,0 +1,294 @@
+import * as THREE from 'three';
+import RAPIER from '@dimforge/rapier3d-compat';
+import './style.css';
+import { CFG, WEAPONS } from './config.js';
+import { loadAllAssets, cloneCharacter } from './assets.js';
+import { buildArena } from './arena.js';
+import { Ragdoll } from './ragdoll.js';
+import { PoseDriver } from './poses.js';
+import { Sword } from './sword.js';
+import { Effects } from './effects.js';
+import { GameAudio } from './audio.js';
+import { DuelCamera } from './camera.js';
+import { PlayerController } from './player.js';
+import { EnemyController } from './enemy.js';
+import { UI } from './ui.js';
+
+const ui = new UI();
+ui.loadText('ئامادەکردنی فیزیک...');
+await RAPIER.init();
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.getElementById('app').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const world = new RAPIER.World({ x: 0, y: CFG.gravity, z: 0 });
+world.timestep = CFG.physDt;
+const eventQueue = new RAPIER.EventQueue(true);
+const registry = new Map();
+
+const arena = buildArena(scene, world);
+const effects = new Effects(scene);
+const audio = new GameAudio();
+const duelCam = new DuelCamera(window.innerWidth / window.innerHeight);
+const playerCtrl = new PlayerController(renderer.domElement);
+
+ui.loadText('دابەزاندنی مۆدێلەکان...');
+const assets = await loadAllAssets(WEAPONS);
+if (assets.fort) scene.add(assets.fort);
+const bindChar = cloneCharacter(assets.character);
+scene.add(assets.character.scene);
+
+const G_WORLD = 1, G_A = 2, G_B = 4, G_SA = 8, G_SB = 16;
+const groupsA = (G_A << 16) | (G_WORLD | G_B | G_SB);
+const groupsB = (G_B << 16) | (G_WORLD | G_A | G_SA);
+const groupsSA = (G_SA << 16) | (G_WORLD | G_B | G_SB);
+const groupsSB = (G_SB << 16) | (G_WORLD | G_A | G_SA);
+
+let state = 'menu';
+let round = 1;
+let simTime = 0;
+let timeScale = 1;
+let slowmoTimer = 0;
+let endScheduled = false;
+let player = null, enemy = null;
+
+function makeFighter(visualChar, spawnPos, yaw, groups, swordGroups, weaponDef, isPlayer) {
+  const ghost = cloneCharacter(assets.character);
+  const ragdoll = new Ragdoll(world, visualChar, bindChar, ghost, registry, groups, spawnPos, yaw, (r) => onDeath(r, isPlayer));
+  const pose = new PoseDriver(bindChar, ghost);
+  const weapon = assets.weapons[weaponDef.id];
+  const sword = new Sword(world, ragdoll, weapon, weaponDef, registry, swordGroups);
+  scene.add(visualChar.scene);
+  scene.add(sword.visual);
+  return { ragdoll, pose, sword, ghost, weaponDef, visualChar };
+}
+
+function disposeFighter(f) {
+  if (!f) return;
+  f.sword.dispose(registry);
+  f.ragdoll.dispose(world, registry);
+  scene.remove(f.sword.visual);
+  if (f.visualChar !== assets.character) scene.remove(f.visualChar.scene);
+}
+
+function setupRound(showcase) {
+  disposeFighter(player);
+  disposeFighter(enemy);
+  endScheduled = false;
+  timeScale = 1;
+  slowmoTimer = 0;
+  const pDef = WEAPONS.find((w) => w.id === ui.selected) || WEAPONS[0];
+  player = makeFighter(assets.character, new THREE.Vector3(0, 0, showcase ? 0 : 2), showcase ? 0.6 : Math.PI, groupsA, groupsSA, pDef, true);
+  playerCtrl.pos.set(0, 0, showcase ? 0 : 2);
+  playerCtrl.stamina = CFG.player.staminaMax;
+  playerCtrl.hasTarget = false;
+  if (!showcase) {
+    const eDef = WEAPONS[Math.floor(Math.random() * WEAPONS.length)];
+    enemy = makeFighter(cloneCharacter(assets.character), new THREE.Vector3(0, 0, -2), 0, groupsB, groupsSB, eDef, false);
+    playerCtrl.enemyCtrl = new EnemyController(round);
+  } else {
+    enemy = null;
+  }
+}
+
+function onDeath(ragdoll, isPlayer) {
+  const f = isPlayer ? player : enemy;
+  if (f) f.sword.drop();
+  audio.death();
+  timeScale = 0.28;
+  slowmoTimer = 1.0;
+  if (!endScheduled && state === 'playing') {
+    endScheduled = true;
+    setTimeout(() => {
+      state = 'end';
+      timeScale = 1;
+      audio.fanfare(!isPlayer);
+      ui.showEnd(!isPlayer, round);
+    }, 1400);
+  }
+}
+
+const _tipV = new THREE.Vector3();
+const _point = new THREE.Vector3();
+const _dir = new THREE.Vector3();
+let lastClang = 0;
+
+function swordHitPart(swordEntry, partEntry, c1, c2) {
+  const sword = swordEntry.sword;
+  const target = partEntry.ragdoll;
+  if (sword.owner === target || target.dead || sword.dropped) return;
+  const speed = sword.tipVel(_tipV).length();
+  if (speed < CFG.sword.minDamageSpeed) return;
+  const now = simTime;
+  const last = sword.lastHitAt.get(partEntry.part) || -1;
+  if (now - last < 0.25) return;
+  sword.lastHitAt.set(partEntry.part, now);
+
+  const dmg = Math.min((speed - CFG.sword.minDamageSpeed) * CFG.sword.damageScale * sword.def.dmgMul, CFG.sword.maxDamage);
+  _dir.copy(_tipV).normalize();
+  const body = target.parts[partEntry.part].body;
+  const bt = body.translation();
+  _point.set(bt.x, bt.y, bt.z);
+  try {
+    const col1 = world.getCollider(c1), col2 = world.getCollider(c2);
+    world.contactPair(col1, col2, (manifold) => {
+      const cp = manifold.solverContactPoint(0);
+      if (cp) _point.set(cp.x, cp.y, cp.z);
+    });
+  } catch (e) { /* fallback to body center */ }
+
+  const applied = target.takeHit(partEntry.part, dmg, _dir, _point);
+  effects.hitBlood(_point, _dir, Math.min(44, 12 + Math.round(applied)));
+  audio.thud(Math.min(1.4, 0.5 + applied / 30));
+  audio.clang(0.35);
+  if (target === player.ragdoll) {
+    ui.flash();
+    audio.hurt();
+  }
+}
+
+function processEvents() {
+  eventQueue.drainContactForceEvents((ev) => {
+    const c1 = ev.collider1(), c2 = ev.collider2();
+    const e1 = registry.get(c1), e2 = registry.get(c2);
+    if (e1?.kind === 'sword' && e2?.kind === 'part') swordHitPart(e1, e2, c1, c2);
+    else if (e2?.kind === 'sword' && e1?.kind === 'part') swordHitPart(e2, e1, c2, c1);
+    else if (e1?.kind === 'sword' && e2?.kind === 'sword' && e1.sword.owner !== e2.sword.owner) {
+      const rel = e1.sword.tipVel(_tipV).length();
+      if (rel > CFG.sword.clangSpeed && simTime - lastClang > 0.18) {
+        lastClang = simTime;
+        e1.sword.tipPos(_point);
+        effects.clangSparks(_point);
+        audio.clang(Math.min(1.5, rel / 8));
+      }
+    } else if ((e1?.kind === 'sword' && !e2) || (e2?.kind === 'sword' && !e1)) {
+      const s = (e1 || e2).sword;
+      const sp = s.tipVel(_tipV).length();
+      if (sp > 6 && simTime - lastClang > 0.25) {
+        lastClang = simTime;
+        s.tipPos(_point);
+        effects.clangSparks(_point);
+        audio.clang(0.4);
+      }
+    }
+  });
+}
+
+function stepSim(dt) {
+  simTime += dt;
+  if (state === 'playing' && enemy) {
+    playerCtrl.update(dt, duelCam, player.ragdoll, enemy.ragdoll, player.pose, audio);
+    playerCtrl.enemyCtrl.update(dt, player.ragdoll, player.sword, enemy.ragdoll, enemy.pose, audio);
+    enemy.pose.update(dt, { moveBlend: playerCtrl.enemyCtrl.moveBlend, t: simTime });
+  } else {
+    player.pose.setRoot(playerCtrl.pos, playerCtrl.yaw, 0);
+    player.pose.mode = 'guard';
+    player.pose.handTarget = null;
+  }
+  player.pose.update(dt, { moveBlend: state === 'playing' ? playerCtrl.moveBlend : 0, t: simTime });
+
+  player.ragdoll.applyControl(dt);
+  if (enemy) enemy.ragdoll.applyControl(dt);
+
+  world.timestep = dt;
+  world.step(eventQueue);
+  processEvents();
+
+  player.ragdoll.driveSkeleton();
+  player.sword.update();
+  const pSpeed = player.sword.tipVel(_tipV).length();
+  if (pSpeed > 9) audio.whoosh(pSpeed);
+  if (enemy) {
+    enemy.ragdoll.driveSkeleton();
+    enemy.sword.update();
+    const eSpeed = enemy.sword.tipVel(_tipV).length();
+    if (eSpeed > 9) audio.whoosh(eSpeed);
+    ui.updateHUD(player.ragdoll.health, enemy.ragdoll.health, playerCtrl.stamina, round);
+  }
+}
+
+ui.onStart = (weaponId) => {
+  audio.ensure();
+  ui.selected = weaponId;
+  round = 1;
+  setupRound(false);
+  state = 'playing';
+  ui.hideMenu();
+  ui.hideEnd();
+  ui.showHUD();
+  ui.banner('ڕاوندی ١', 'بجەنگە! ⚔️');
+};
+
+ui.onRestart = () => {
+  audio.ensure();
+  if (player && enemy && enemy.ragdoll.dead) round++;
+  else round = 1;
+  setupRound(false);
+  state = 'playing';
+  ui.hideEnd();
+  ui.showHUD();
+  ui.banner('ڕاوندی ' + round, 'بجەنگە! ⚔️');
+};
+
+ui.onMute = () => audio.toggleMute();
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyR' && state === 'end') ui.onRestart();
+});
+window.addEventListener('resize', () => {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  duelCam.resize(window.innerWidth / window.innerHeight);
+});
+
+setupRound(true);
+window.__game = { get player() { return player; }, get enemy() { return enemy; }, world, registry, bindChar, assets };
+ui.hideLoading();
+ui.buildWeaponCards(WEAPONS);
+ui.showMenu();
+
+let last = performance.now();
+let acc = 0;
+let frames = 0;
+let fpsTime = 0;
+const _pp = new THREE.Vector3(), _ep = new THREE.Vector3();
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const realDt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  frames++;
+  fpsTime += realDt;
+  if (fpsTime >= 1) {
+    ui.setFps(frames);
+    frames = 0;
+    fpsTime = 0;
+  }
+  if (slowmoTimer > 0) {
+    slowmoTimer -= realDt;
+    if (slowmoTimer <= 0) timeScale = 1;
+  }
+  acc += realDt * timeScale;
+  let steps = 0;
+  while (acc >= CFG.physDt && steps < 4) {
+    stepSim(CFG.physDt);
+    acc -= CFG.physDt;
+    steps++;
+  }
+  if (steps === 4) acc = 0;
+  effects.update(realDt * timeScale);
+  arena.update(now / 1000);
+  player.ragdoll.pos(_pp);
+  if (enemy) enemy.ragdoll.pos(_ep);
+  else _ep.set(0, 0, -3);
+  duelCam.update(realDt, _pp, _ep, state === 'menu');
+  renderer.render(scene, duelCam.camera);
+}
+requestAnimationFrame(frame);
