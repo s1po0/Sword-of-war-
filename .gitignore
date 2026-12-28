@@ -1,0 +1,10 @@
+node_modules/
+dist/
+assets/raw/
+assets_b64/
+tools/shots/
+tools/*.log
+tools/server.log
+tmp/
+*.zip
+.DS_Store
