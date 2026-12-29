@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Wounds, hitKind, addGash } from './wounds.js';
 import { canSever, sever, updateGibs, removeGibs } from './sever.js';
 import { Shield, wearArmor, armorFactor } from './gear.js';
+import { dress } from './outfit.js';
 import { buildNav } from './nav.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -89,6 +90,7 @@ let endScheduled = false;
 let player = null, enemy = null;
 
 function makeFighter(visualChar, spawnPos, yaw, groups, swordGroups, weaponDef, isPlayer) {
+  dress(visualChar, isPlayer ? 'blue' : 'red');
   const ghost = cloneCharacter(bindChar);
   const ragdoll = new Ragdoll(world, visualChar, bindChar, ghost, registry, groups, spawnPos, yaw, (r) => onDeath(r, isPlayer));
   const pose = new PoseDriver(bindChar, ghost, anims);

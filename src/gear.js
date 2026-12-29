@@ -105,9 +105,9 @@ export function wearArmor(ragdoll) {
   const rim = mesh(new THREE.TorusGeometry(0.134, 0.012, 8, 28), dark, 0, 0.027, 0);
   rim.rotation.x = Math.PI / 2;
   const nasal = mesh(new THREE.BoxGeometry(0.026, 0.11, 0.014), dark, 0, -0.01, 0.132);
-  const plate = mesh(new THREE.CylinderGeometry(0.19, 0.155, torso.len * 0.82, 24, 1, true), iron, 0, 0.03, 0);
+  const plate = mesh(new THREE.CylinderGeometry(0.202, 0.168, torso.len * 0.82, 24, 1, true), iron, 0, 0.03, 0);
   plate.scale.z = 0.78;
-  const belt = mesh(new THREE.CylinderGeometry(0.162, 0.162, 0.06, 24, 1, true), leather, 0, 0.03 - torso.len * 0.41, 0);
+  const belt = mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.06, 24, 1, true), leather, 0, 0.03 - torso.len * 0.41, 0);
   belt.scale.z = 0.8;
   for (const m of [dome, rim, nasal]) fit(head, m);
   for (const m of [plate, belt]) fit(torso, m);
