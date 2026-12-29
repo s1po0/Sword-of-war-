@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CFG } from './config.js';
+import { avoidPillars } from './nav.js';
 
 const _f = new THREE.Vector3();
 const _r = new THREE.Vector3();
@@ -86,6 +87,7 @@ export class PlayerController {
       const lim = CFG.arenaRadius - 0.7;
       const rr = Math.hypot(this.pos.x, this.pos.z);
       if (rr > lim) { this.pos.x *= lim / rr; this.pos.z *= lim / rr; }
+      if (this.pillars) avoidPillars(this.pos);
       this.stepPhase += dt * speed * 2.1;
       if (this.stepPhase > 1) {
         this.stepPhase = 0;

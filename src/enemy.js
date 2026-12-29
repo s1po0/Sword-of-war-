@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CFG } from './config.js';
+import { avoidPillars } from './nav.js';
 
 const _f = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
@@ -60,7 +61,9 @@ export class EnemyController {
     let vx = 0, vz = 0, moving = false;
     if (!pose.attacking && this.blockTimer <= 0) {
       if (this.state === 'approach' && dist > 1.35) {
-        vx = dx / dist * this.speed; vz = dz / dist * this.speed;
+        const goal = this.nav ? this.nav.next(this.pos, pp) : pp;
+        const gx = goal.x - this.pos.x, gz = goal.z - this.pos.z, gd = Math.hypot(gx, gz) || 1;
+        vx = gx / gd * this.speed; vz = gz / gd * this.speed;
         moving = true;
       } else if (this.state === 'circle') {
         const rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw);
@@ -75,6 +78,7 @@ export class EnemyController {
     const lim = CFG.arenaRadius - 0.7;
     const rr = Math.hypot(this.pos.x, this.pos.z);
     if (rr > lim) { this.pos.x *= lim / rr; this.pos.z *= lim / rr; }
+    if (this.nav) avoidPillars(this.pos);
     const sep = Math.hypot(this.pos.x - pp.x, this.pos.z - pp.z);
     if (sep < 0.8 && sep > 1e-4) {
       const push = 0.8 - sep;

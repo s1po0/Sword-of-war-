@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { CFG } from './config.js';
+import { PILLARS } from './nav.js';
 
 const NOISE = /* glsl */`
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -138,6 +139,11 @@ export function buildArena(scene, world) {
   for (let i = 0; i < n; i += 2) {
     const a = i * step;
     put(Math.cos(a) * W, 3.36, Math.sin(a) * W, Math.PI / 2 - a, len * 0.9, 0.55, 0.66);
+  }
+  // Pillars inside the ring: cover to circle around.
+  for (const p of PILLARS) {
+    for (let row = 0; row < 2; row++) put(p.x, 0.22 + row * 0.44, p.z, row * 0.12, p.r * 1.4, 0.43, p.r * 1.4);
+    put(p.x, 0.98, p.z, 0.72, p.r * 1.8, 0.2, p.r * 1.8);
   }
   // Round towers behind the wall.
   const roofMat = surface(STONE, { color: 0x7a3426 });

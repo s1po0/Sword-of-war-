@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Wounds, hitKind, addGash } from './wounds.js';
+import { buildNav } from './nav.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import './style.css';
@@ -120,6 +121,10 @@ function setupRound(showcase) {
     const eDef = WEAPONS[Math.floor(Math.random() * WEAPONS.length)];
     enemy = makeFighter(cloneCharacter(visualBind), new THREE.Vector3(0, 0, -2), 0, groupsB, groupsSB, eDef, false);
     playerCtrl.enemyCtrl = new EnemyController(round);
+    // Pillars exist only in the built arena.
+    const pillars = ui.selectedCastle === 'arena';
+    playerCtrl.pillars = pillars;
+    playerCtrl.enemyCtrl.nav = pillars ? nav : null;
   } else {
     enemy = null;
   }
@@ -146,6 +151,7 @@ const _tipV = new THREE.Vector3();
 const _point = new THREE.Vector3();
 const _dir = new THREE.Vector3();
 let lastClang = 0;
+const nav = await buildNav().catch(() => null);
 let hitStop = 0;
 
 function impact(power, mine) {
