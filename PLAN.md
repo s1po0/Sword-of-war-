@@ -35,6 +35,6 @@
 
 ## قۆناغ ٨ — خێرایی و جوانی
 - [x] قەڵای خوێناوی، bloom (postprocessing)، دووکەڵ و پزیسک (three.quarks)
-- [ ] ئەنیمەیشنی شەڕ لە Universal Animation Library 2 (CC0)
+- [x] ئەنیمەیشنی شەڕ لە Universal Animation Library Standard (Quaternius, CC0)
 - Castle Kit بەکارنایەت: قەڵاکان دەبێت ڕاستەقینە بن
 - [ ] ٣٠+ fps لەسەر مۆبایل، هەنگاو بە IK، bloom و تۆز

@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { frameAt } from './anims.js';
+
+const LOWER = ['Spine', 'Spine1', 'Spine2', 'Neck', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'];
 
 const _q = new THREE.Quaternion();
 const _q2 = new THREE.Quaternion();
@@ -53,25 +56,15 @@ export class PoseDriver {
     this.blockBlend = 0;
     this.thrustBlend = 0;
 
-    this.mixer = new THREE.AnimationMixer(ghost.scene);
-    this.idleAction = null;
-    this.walkAction = null;
-    const rename = (clip) => {
-      const c = clip.clone();
-      c.tracks.forEach((t) => { t.name = t.name.replace(/mixamorig:/g, 'mixamorig'); });
-      return c;
-    };
-    for (const clip of clips) {
-      const n = (clip.name || '').toLowerCase();
-      if (n.includes('idle') && !this.idleAction) this.idleAction = this.mixer.clipAction(rename(clip));
-      else if (n.includes('walk') && !this.walkAction) this.walkAction = this.mixer.clipAction(rename(clip));
-    }
-    if (this.idleAction) this.idleAction.play();
-    if (this.walkAction) { this.walkAction.play(); this.walkAction.weight = 0; }
+    this.clips = clips;
+    this.clock = Math.random() * 2;
+    this.flinchClip = null;
+    this.flinchT = 0;
   }
 
   setRoot(pos, yaw, bob = 0) {
-    this.ghost.scene.position.set(pos.x, pos.y + bob, pos.z);
+    this.baseY = pos.y + bob;
+    this.ghost.scene.position.set(pos.x, this.baseY, pos.z);
     this.ghost.scene.rotation.set(0, yaw, 0);
     this.ghost.scene.updateMatrixWorld(true);
     this.rootQ = this.ghost.scene.quaternion.clone();
@@ -89,26 +82,24 @@ export class PoseDriver {
   }
 
   // Heavier weapons (speed < 1) swing slower.
-  startAttack(dir = 'down') { this.cut = CUTS[dir]; this.attackT = 0; }
+  startAttack(dir = 'down') { this.cutName = dir; this.cut = CUTS[dir]; this.attackT = 0; }
   // Blade was stopped: skip straight to recovery.
   recoil() {
     const { windup, strike } = this.attackDur;
     if (this.attackT >= 0 && this.attackT < windup + strike) this.attackT = windup + strike;
   }
   get striking() { return this.attackT > this.attackDur.windup * 0.8 && this.attackT < this.attackDur.windup + this.attackDur.strike + 0.05; }
+  flinch(part) {
+    this.flinchClip = this.clips[part === 'head' ? 'Hit_Head' : 'Hit_Chest'];
+    this.flinchT = 0;
+  }
   get attacking() { return this.attackT >= 0; }
 
   update(dt, opts) {
     const { moveBlend = 0, t = 0 } = opts;
     this.blockAge = this.mode === 'block' ? (this.blockAge || 0) + dt : 0;
     this.walkPhase += dt * (4.4 + moveBlend * 3.2) * Math.max(moveBlend, 0.12);
-    if (this.idleAction && this.walkAction) {
-      this.idleAction.weight = 1 - moveBlend;
-      this.walkAction.weight = moveBlend;
-    }
-    this.mixer.update(dt);
-    // The supplied model has no idle/walk clips, so legs and the free arm are posed in code.
-    if (!this.walkAction) this.updateBody(moveBlend, -this.sideR);
+    this.updateBody(dt, moveBlend);
     this.updateRightArm(dt, this.sideR);
     this.gripWithLeft(-this.sideR);
   }
@@ -135,22 +126,65 @@ export class PoseDriver {
     this.aim('LeftHand', fore.applyQuaternion(inv));
   }
 
-  updateBody(move, sL) {
-    const v = (x, y, z) => new THREE.Vector3(x, y, z);
-    for (const [side, s, phase] of [['Left', sL, 0], ['Right', -sL, Math.PI]]) {
-      const w = Math.sin(this.walkPhase + phase) * move;
-      const lift = Math.max(0, Math.cos(this.walkPhase + phase)) * move;
-      const lead = (side === 'Left' ? 0.28 : -0.18) * (1 - move);
-      this.aim(side + 'UpLeg', v(s * 0.16, -1, lead + 0.08 + w * 0.5));
-      this.aim(side + 'Leg', v(s * 0.06, -1, lead * 0.3 - 0.1 + w * 0.3 - lift * 0.6));
-      this.aim(side + 'Foot', v(s * 0.1, -0.55, 0.83));
+  // Legs and torso from the library: sword idle, blending into walk and then jog.
+  updateBody(dt, move) {
+    const { Sword_Idle: idle, Walk_Loop: walk, Jog_Fwd_Loop: jog } = this.clips;
+    this.clock += dt;
+    const step = this.walkPhase / (Math.PI * 2); // one stride per phase cycle
+    const a = frameAt(idle, this.clock);
+    const w = frameAt(walk, step * walk.duration);
+    const j = frameAt(jog, step * jog.duration);
+    const toWalk = Math.min(1, move / 0.6);
+    const toJog = THREE.MathUtils.clamp((move - 0.65) / 0.35, 0, 1);
+    const mix = (x, y, z) => THREE.MathUtils.lerp(THREE.MathUtils.lerp(x, y, toWalk), z, toJog);
+
+    this.ghost.scene.position.y = this.baseY + mix(a.hip, w.hip, j.hip) * 0.25 * this.bind.Hips.pos.y;
+    this.ghost.scene.updateMatrixWorld(true);
+
+    let hit = null, hitW = 0;
+    if (this.flinchClip) {
+      this.flinchT += dt;
+      if (this.flinchT >= this.flinchClip.duration) this.flinchClip = null;
+      else {
+        hit = frameAt(this.flinchClip, this.flinchT, false);
+        hitW = Math.sin((this.flinchT / this.flinchClip.duration) * Math.PI);
+      }
     }
+    const dir = new THREE.Vector3();
+    for (const bone of LOWER) {
+      // The library's idle is a deep, wide crouch that puts fighters out of reach: take only a hint of it.
+      dir.copy(this.bind[bone].dir).lerp(a.dirs[bone], 0.3).lerp(w.dirs[bone], toWalk).lerp(j.dirs[bone], toJog);
+      if (hit && !bone.includes('Leg') && !bone.includes('Foot')) dir.lerp(hit.dirs[bone], hitW);
+      this.aim(bone, dir);
+    }
+  }
+
+  // The library's sword swing, with its wind-up, strike and recovery fitted to our timings.
+  clipCut() {
+    const { windup, strike, recover } = this.attackDur;
+    const t = this.attackT;
+    const time = t < windup ? (t / windup) * 0.31
+      : t < windup + strike ? 0.31 + ((t - windup) / strike) * 0.3
+        : 0.61 + ((t - windup - strike) / recover) * 0.92;
+    const f = frameAt(this.clips.Sword_Attack, time, false);
+    // Ease in from and out to our guard so the arm does not jump.
+    const k = Math.min(1, t / 0.2, (windup + strike + recover - t) / 0.3);
+    const G = this.guardDirs(this.sideR);
+    const blend = (from, to) => from.clone().lerp(to, Math.max(0, k)).normalize();
+    this.aim('RightArm', blend(G.up, f.dirs.RightArm));
+    this.aim('RightForeArm', blend(G.fore, f.dirs.RightForeArm));
+    this.aim('RightHand', blend(G.hand, f.dirs.RightHand));
   }
 
   updateRightArm(dt, sR) {
     if (this.attackT >= 0) {
       this.attackT += dt * (this.speed || 1);
       const { windup, strike, recover } = this.attackDur;
+      if (this.cutName === 'right') {
+        if (this.attackT >= windup + strike + recover) this.attackT = -1;
+        else this.clipCut();
+        return;
+      }
       const dirs = (list) => { const [up, fore, hand] = list.map(([x, y, z]) => new THREE.Vector3(x * sR, y, z).normalize()); return { up, fore, hand }; };
       const W = dirs(this.cut.w);
       const S = dirs(this.cut.s);

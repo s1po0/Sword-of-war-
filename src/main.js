@@ -6,6 +6,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import './style.css';
 import { CFG, WEAPONS, CASTLES } from './config.js';
 import { loadAllAssets, cloneCharacter, loadCastle, skeletonHeight, scaleSkeleton } from './assets.js';
+import { loadAnims } from './anims.js';
 import { buildArena } from './arena.js';
 import { buildPost } from './atmosphere.js';
 import { Ragdoll } from './ragdoll.js';
@@ -88,7 +89,7 @@ let player = null, enemy = null;
 function makeFighter(visualChar, spawnPos, yaw, groups, swordGroups, weaponDef, isPlayer) {
   const ghost = cloneCharacter(bindChar);
   const ragdoll = new Ragdoll(world, visualChar, bindChar, ghost, registry, groups, spawnPos, yaw, (r) => onDeath(r, isPlayer));
-  const pose = new PoseDriver(bindChar, ghost, assets.character.animations);
+  const pose = new PoseDriver(bindChar, ghost, anims);
   pose.speed = weaponDef.speedMul;
   const weapon = assets.weapons[weaponDef.id];
   const sword = new Sword(world, ragdoll, weapon, weaponDef, registry, swordGroups);
@@ -152,6 +153,7 @@ const _tipV = new THREE.Vector3();
 const _point = new THREE.Vector3();
 const _dir = new THREE.Vector3();
 let lastClang = 0;
+const anims = await loadAnims(import.meta.env.BASE_URL + 'game/anims.glb');
 const nav = await buildNav().catch(() => null);
 let hitStop = 0;
 
@@ -219,6 +221,7 @@ function swordHitPart(swordEntry, partEntry, c1, c2) {
   const victim = target === player.ragdoll ? player : enemy;
   const what = victim.wounds.hit(partEntry.part, dmg, kind, target);
   const applied = target.takeHit(partEntry.part, dmg, _dir, _point);
+  if (dmg > 7) victim.pose.flinch(partEntry.part);
   if (kind === 'blunt') target.staggerTimer *= 1.8;
   else addGash(victim, partEntry.part, _point, _dir);
   effects.stain(_point, 0.08 + dmg * 0.004);
