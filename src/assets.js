@@ -149,12 +149,40 @@ export async function loadCastle(url, footprint) {
   return scene;
 }
 
+// Code-built sword used when no GLB is supplied. Blade points along +Y, centred on the origin.
+export function makeSword(id, length) {
+  const steel = new THREE.MeshStandardMaterial({ color: 0xcfd4da, metalness: 0.9, roughness: 0.25 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x3a2618, roughness: 0.8 });
+  const trim = new THREE.MeshStandardMaterial({ color: id === 'ornate' ? 0xd9a93a : 0x6d6f75, metalness: 0.8, roughness: 0.4 });
+  const pivot = new THREE.Group();
+  const add = (geo, mat, y) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.y = y;
+    m.castShadow = true;
+    pivot.add(m);
+    return m;
+  };
+  const half = length / 2;
+  const grip = length * 0.2;
+  const width = id === 'heavy' ? 0.085 : id === 'katana' ? 0.04 : 0.058;
+  const bladeLen = length - grip - 0.09;
+  add(new THREE.CylinderGeometry(0.018, 0.018, grip, 8), dark, -half + grip / 2);
+  add(new THREE.SphereGeometry(0.03, 10, 8), trim, -half);
+  add(new THREE.BoxGeometry(id === 'katana' ? 0.08 : 0.24, 0.028, 0.045), trim, -half + grip);
+  add(new THREE.BoxGeometry(width, bladeLen, 0.012), steel, -half + grip + bladeLen / 2);
+  const tip = add(new THREE.ConeGeometry(width / 2, 0.09, 4), steel, half - 0.045);
+  tip.scale.z = 0.012 / width;
+  const wrap = new THREE.Group();
+  wrap.add(pivot);
+  return { scene: wrap, length, halfLen: half };
+}
+
 export async function loadAllAssets(weaponDefs) {
   const base = import.meta.env.BASE_URL + 'game/';
   const character = await loadCharacter(base + 'character.glb');
   const weapons = {};
   for (const w of weaponDefs) {
-    weapons[w.id] = await loadWeapon(base + w.file, w.length);
+    weapons[w.id] = await loadWeapon(base + w.file, w.length).catch(() => makeSword(w.id, w.length));
   }
   return { character, weapons };
 }

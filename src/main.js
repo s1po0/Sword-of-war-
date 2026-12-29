@@ -54,11 +54,12 @@ async function showCastle(id) {
   if (currentCastle) scene.remove(currentCastle);
   if (!castleCache[def.id]) {
     ui.loadText('بارکردنی ' + def.name + '...');
-    castleCache[def.id] = await loadCastle(import.meta.env.BASE_URL + 'game/' + def.file, def.footprint);
+    // No castle model supplied: fall back to the built-in arena walls.
+    castleCache[def.id] = await loadCastle(import.meta.env.BASE_URL + 'game/' + def.file, def.footprint).catch(() => null);
   }
   currentCastle = castleCache[def.id];
-  scene.add(currentCastle);
-  arena.wallGroup.visible = false;
+  if (currentCastle) scene.add(currentCastle);
+  arena.wallGroup.visible = !currentCastle;
 }
 await showCastle(ui.selectedCastle);
 

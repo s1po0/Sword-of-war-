@@ -7,6 +7,7 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const errors = [];
 const browser = await puppeteer.launch({
+  executablePath: process.env.CHROME,
   headless: 'new',
   args: ['--no-sandbox', '--disable-setuid-sandbox', '--enable-unsafe-swiftshader', '--window-size=1280,720'],
 });
