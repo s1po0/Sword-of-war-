@@ -3,6 +3,7 @@ import { Wounds, hitKind, addGash } from './wounds.js';
 import { canSever, sever, updateGibs, removeGibs } from './sever.js';
 import { Shield, wearArmor, armorFactor } from './gear.js';
 import { dress } from './outfit.js';
+import { career, result } from './career.js';
 import { buildNav } from './nav.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -158,11 +159,12 @@ function onDeath(ragdoll, isPlayer) {
   slowmoTimer = 1.0;
   if (!endScheduled && state === 'playing') {
     endScheduled = true;
+    const pay = result(!isPlayer);
     setTimeout(() => {
       state = 'end';
       timeScale = 1;
       audio.fanfare(!isPlayer);
-      ui.showEnd(!isPlayer, round);
+      ui.showEnd(!isPlayer, round, pay);
     }, 1400);
   }
 }
@@ -421,27 +423,31 @@ ui.onStart = async (weaponId) => {
   document.getElementById('loading').style.display = '';
   await showCastle(ui.selectedCastle);
   ui.hideLoading();
-  round = 1;
+  round = career.fight;
   setupRound(false);
   state = 'playing';
   ui.hideMenu();
   ui.hideEnd();
   ui.showHUD();
-  ui.banner('ڕاوندی ١', 'دوژمن: ' + playerCtrl.enemyCtrl.style.name);
+  ui.banner('شەڕی ' + round, 'دوژمن: ' + playerCtrl.enemyCtrl.style.name);
 };
 
 ui.onRestart = () => {
   audio.ensure();
-  if (player && enemy && enemy.ragdoll.dead) round++;
-  else round = 1;
+  round = career.fight;
   setupRound(false);
   state = 'playing';
   ui.hideEnd();
   ui.showHUD();
-  ui.banner('ڕاوندی ' + round, 'دوژمن: ' + playerCtrl.enemyCtrl.style.name);
+  ui.banner('شەڕی ' + round, 'دوژمن: ' + playerCtrl.enemyCtrl.style.name);
 };
 
 ui.onMute = () => audio.toggleMute();
+document.getElementById('shop-btn').addEventListener('click', () => {
+  state = 'menu';
+  setupRound(true);
+  ui.showMenu();
+});
 
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyR' && state === 'end') ui.onRestart();
