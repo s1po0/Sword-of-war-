@@ -18,10 +18,17 @@ unzip -o -q assets/raw/body.zip   -x "/" -d assets/raw/body
 unzip -o -q assets/raw/weapon.zip -x "/" -d assets/raw/weapon
 unzip -o -q assets/raw/castle.zip -x "/" -d assets/raw/castle
 
+echo "== playable character (clean Mixamo rig) =="
+# The author's injured_super_human model has a broken Sketchfab rig (skeleton/mesh scale
+# mismatch). Use the clean three.js Soldier (Mixamo) as the playable character.
+curl -sL "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/Soldier.glb" -o public/game/character.glb
+
 echo "== decimating heavy meshes (Blender) =="
 blender -b -P tools/decimate.py -- "$(pwd)/assets/raw/weapon/sword.glb" "$(pwd)/assets/raw/weapon/sword_decimated.glb" 0.05
-blender -b -P tools/decimate.py -- "$(pwd)/assets/raw/castle/roman_fort_with_gatehouse.glb" "$(pwd)/assets/raw/castle/fort_decimated.glb" 0.12
 
-echo "== optimizing =="
+echo "== optimizing weapons =="
 bash tools/optimize_assets.sh
+
+echo "== optimizing castles (full quality) =="
+bash tools/optimize_castles_hq.sh
 echo "Done. Assets in public/game/"

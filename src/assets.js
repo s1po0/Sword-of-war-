@@ -52,7 +52,7 @@ export async function loadCharacter(url) {
     }
   });
   const bones = mapBones(scene);
-  return { scene, bones, height: CFG.charHeight };
+  return { scene, bones, height: CFG.charHeight, animations: gltf.animations };
 }
 
 export function skeletonHeight(char) {
