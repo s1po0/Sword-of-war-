@@ -6,6 +6,7 @@ import { dress } from './outfit.js';
 import { career, result } from './career.js';
 import { MEN, loadMan, wear } from './rig.js';
 import { buildZakho } from './zakho.js';
+import { initQuality } from './quality.js';
 import { buildNav } from './nav.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -498,6 +499,7 @@ const _pp = new THREE.Vector3(), _ep = new THREE.Vector3();
 
 const composer = buildPost(renderer, scene, duelCam.camera);
 arena.plant(assets.weapons);
+const quality = initQuality({ renderer, scene, composer, camera: duelCam.camera, button: document.getElementById('quality-btn') });
 
 function frame(now) {
   requestAnimationFrame(frame);
@@ -507,6 +509,7 @@ function frame(now) {
   fpsTime += realDt;
   if (fpsTime >= 1) {
     ui.setFps(frames);
+    if (state === 'playing') quality.report(frames);
     frames = 0;
     fpsTime = 0;
   }
@@ -529,6 +532,6 @@ function frame(now) {
   else _ep.set(0, 0, -3);
   arena.update(now / 1000, realDt);
   duelCam.update(realDt, _pp, _ep, state === 'menu');
-  composer.render(realDt);
+  quality.render(realDt);
 }
 requestAnimationFrame(frame);
