@@ -79,7 +79,7 @@ let player = null, enemy = null;
 function makeFighter(visualChar, spawnPos, yaw, groups, swordGroups, weaponDef, isPlayer) {
   const ghost = cloneCharacter(bindChar);
   const ragdoll = new Ragdoll(world, visualChar, bindChar, ghost, registry, groups, spawnPos, yaw, (r) => onDeath(r, isPlayer));
-  const pose = new PoseDriver(bindChar, ghost);
+  const pose = new PoseDriver(bindChar, ghost, assets.character.animations);
   const weapon = assets.weapons[weaponDef.id];
   const sword = new Sword(world, ragdoll, weapon, weaponDef, registry, swordGroups);
   scene.add(visualChar.scene);
