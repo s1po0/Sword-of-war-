@@ -5,14 +5,14 @@ export const CFG = {
   arenaRadius: 7.5,
 
   ragdoll: {
-    kpRot: 260,
-    kdRot: 22,
-    kpPos: 900,
-    kdPos: 55,
-    maxForceMul: 3.2,
+    kpRot: 6,
+    kdRot: 6,
+    kpPos: 20,
+    kdPos: 20,
+    maxForceMul: 3,
     staggerTime: 0.6,
     staggerStrength: 0.12,
-    useRevoluteLimbs: true,
+    useRevoluteLimbs: false,
   },
 
   sword: {
@@ -58,6 +58,13 @@ export const CFG = {
     limbMul: 0.65,
   },
 };
+
+export const CASTLES = [
+  { id: 'fort', file: 'castle_fort.glb', name: 'قەڵای ڕۆمانی', nameEn: 'Roman Fort', footprint: 42 },
+  { id: 'larache', file: 'castle_larache.glb', name: 'قەڵای لاراش', nameEn: 'Larache Castle', footprint: 58 },
+  { id: 'guimaraes', file: 'castle_guimaraes.glb', name: 'قەڵای گیمارایش', nameEn: 'Guimarães Castle', footprint: 52 },
+  { id: 'timahoe', file: 'castle_timahoe.glb', name: 'قەڵای تیماهۆ', nameEn: 'Timahoe Castle', footprint: 46 },
+];
 
 export const WEAPONS = [
   { id: 'medieval', file: 'sword_medieval.glb', name: 'شمشێری مێژوویی', nameEn: 'Medieval Sword', length: 1.05, massMul: 1.0, dmgMul: 1.0, speedMul: 1.0 },
