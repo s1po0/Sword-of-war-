@@ -116,37 +116,54 @@ export async function loadWeapon(url, targetLength) {
   else if (axis === 'z') pivot.rotation.x = -Math.PI / 2;
   scene.position.sub(center);
   pivot.add(scene);
+  // Grip must sit at -Y. The crossguard is the widest part of a sword, so if the widest
+  // vertex is in the upper half the model is upside down.
+  const flip = new THREE.Group();
+  flip.add(pivot);
+  flip.updateMatrixWorld(true);
+  const v = new THREE.Vector3();
+  let widest = -1, widestY = 0;
+  flip.traverse((o) => {
+    if (!o.isMesh) return;
+    for (let i = 0; i < o.geometry.attributes.position.count; i++) {
+      o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld);
+      const r = v.x * v.x + v.z * v.z;
+      if (r > widest) { widest = r; widestY = v.y; }
+    }
+  });
+  if (widestY > 0) flip.rotation.x = Math.PI;
   const wrap = new THREE.Group();
-  wrap.add(pivot);
+  wrap.add(flip);
   wrap.updateMatrixWorld(true);
   return { scene: wrap, axis, length: targetLength, halfLen: targetLength / 2 };
 }
 
-export async function loadCastle(url, footprint) {
-  const gltf = await load(url);
-  const scene = gltf.scene;
-  scene.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(scene);
-  const size = box.getSize(new THREE.Vector3());
-  const horiz = Math.max(size.x, size.z);
-  const s = footprint / horiz;
-  scene.scale.setScalar(s);
-  scene.updateMatrixWorld(true);
-  const box2 = new THREE.Box3().setFromObject(scene);
-  const center = box2.getCenter(new THREE.Vector3());
-  scene.position.x -= center.x;
-  scene.position.z -= center.z;
-  scene.position.y -= box2.min.y;
-  scene.updateMatrixWorld(true);
-  scene.traverse((o) => {
-    if (o.isMesh) {
-      o.receiveShadow = true;
-      o.castShadow = false;
-      o.frustumCulled = false;
-      if (o.material) o.material.side = THREE.DoubleSide;
-    }
-  });
-  return scene;
+// Code-built sword used when no GLB is supplied. Blade points along +Y, centred on the origin.
+export function makeSword(id, length) {
+  const steel = new THREE.MeshStandardMaterial({ color: 0xcfd4da, metalness: 0.9, roughness: 0.25 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x3a2618, roughness: 0.8 });
+  const trim = new THREE.MeshStandardMaterial({ color: id === 'ornate' ? 0xd9a93a : 0x6d6f75, metalness: 0.8, roughness: 0.4 });
+  const pivot = new THREE.Group();
+  const add = (geo, mat, y) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.y = y;
+    m.castShadow = true;
+    pivot.add(m);
+    return m;
+  };
+  const half = length / 2;
+  const grip = length * 0.2;
+  const width = id === 'heavy' ? 0.085 : id === 'katana' ? 0.04 : 0.058;
+  const bladeLen = length - grip - 0.09;
+  add(new THREE.CylinderGeometry(0.018, 0.018, grip, 8), dark, -half + grip / 2);
+  add(new THREE.SphereGeometry(0.03, 10, 8), trim, -half);
+  add(new THREE.BoxGeometry(id === 'katana' ? 0.08 : 0.24, 0.028, 0.045), trim, -half + grip);
+  add(new THREE.BoxGeometry(width, bladeLen, 0.012), steel, -half + grip + bladeLen / 2);
+  const tip = add(new THREE.ConeGeometry(width / 2, 0.09, 4), steel, half - 0.045);
+  tip.scale.z = 0.012 / width;
+  const wrap = new THREE.Group();
+  wrap.add(pivot);
+  return { scene: wrap, length, halfLen: half };
 }
 
 export async function loadAllAssets(weaponDefs) {
@@ -154,7 +171,7 @@ export async function loadAllAssets(weaponDefs) {
   const character = await loadCharacter(base + 'character.glb');
   const weapons = {};
   for (const w of weaponDefs) {
-    weapons[w.id] = await loadWeapon(base + w.file, w.length);
+    weapons[w.id] = await loadWeapon(base + w.file, w.length).catch(() => makeSword(w.id, w.length));
   }
   return { character, weapons };
 }

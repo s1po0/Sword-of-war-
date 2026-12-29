@@ -181,7 +181,16 @@ export class Ragdoll {
     return this.pos(_v3).y < 0.55;
   }
 
+  // Rapier keeps user forces/torques until they are reset; clear them before each step.
+  resetForces() {
+    for (const key in this.parts) {
+      this.parts[key].body.resetForces(true);
+      this.parts[key].body.resetTorques(true);
+    }
+  }
+
   applyControl(dt) {
+    this.resetForces();
     if (this.dead) return;
     const g = this.ghost;
     g.scene.updateMatrixWorld(true);

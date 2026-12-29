@@ -32,6 +32,7 @@ export class Sword {
       RAPIER.RigidBodyDesc.dynamic()
         .setTranslation(center.x, center.y, center.z)
         .setRotation({ x: quat.x, y: quat.y, z: quat.z, w: quat.w })
+        .setGravityScale(0.5) // the arm controller does not carry the blade's full weight
         .setLinearDamping(0.1)
         .setAngularDamping(0.25)
         .setCanSleep(false)

@@ -116,7 +116,7 @@ export function buildArena(scene, world) {
     torchLights.push({ light, flame, seed: Math.random() * 10 });
   }
 
-  const hemi = new THREE.HemisphereLight(0x8d9bb5, 0x4a3f2e, 0.75);
+  const hemi = new THREE.HemisphereLight(0xc3cfe8, 0x7a684c, 1.2);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffe3b8, 2.2);
   sun.position.set(6, 10, 4);
@@ -129,6 +129,9 @@ export function buildArena(scene, world) {
   sun.shadow.camera.far = 30;
   sun.shadow.bias = -0.0015;
   scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xbcd0ff, 0.6);
+  fill.position.set(-5, 6, -6);
+  scene.add(fill);
 
   scene.background = new THREE.Color(0x1a2030);
   scene.fog = new THREE.Fog(0x1a2030, 14, 34);

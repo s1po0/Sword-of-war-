@@ -91,7 +91,23 @@ export class PoseDriver {
       this.walkAction.weight = moveBlend;
     }
     this.mixer.update(dt);
+    // The supplied model has no idle/walk clips, so legs and the free arm are posed in code.
+    if (!this.walkAction) this.updateBody(moveBlend, -this.sideR);
     this.updateRightArm(dt, this.sideR);
+  }
+
+  updateBody(move, sL) {
+    const v = (x, y, z) => new THREE.Vector3(x, y, z);
+    for (const [side, s, phase] of [['Left', sL, 0], ['Right', -sL, Math.PI]]) {
+      const w = Math.sin(this.walkPhase + phase) * move;
+      const lift = Math.max(0, Math.cos(this.walkPhase + phase)) * move;
+      this.aim(side + 'UpLeg', v(s * 0.1, -1, 0.08 + w * 0.5));
+      this.aim(side + 'Leg', v(s * 0.04, -1, -0.08 + w * 0.3 - lift * 0.6));
+      this.aim(side + 'Foot', v(s * 0.1, -0.55, 0.83));
+    }
+    this.aim('LeftArm', v(sL * 0.3, -0.85, 0.3));
+    this.aim('LeftForeArm', v(sL * 0.05, -0.2, 0.95));
+    this.aim('LeftHand', v(0, 0, 1));
   }
 
   updateRightArm(dt, sR) {

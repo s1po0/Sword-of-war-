@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import './style.css';
-import { CFG, WEAPONS, CASTLES } from './config.js';
-import { loadAllAssets, cloneCharacter, loadCastle, skeletonHeight, scaleSkeleton } from './assets.js';
+import { CFG, WEAPONS } from './config.js';
+import { loadAllAssets, cloneCharacter, skeletonHeight, scaleSkeleton } from './assets.js';
 import { buildArena } from './arena.js';
 import { Ragdoll } from './ragdoll.js';
 import { PoseDriver } from './poses.js';
@@ -13,6 +14,7 @@ import { DuelCamera } from './camera.js';
 import { PlayerController } from './player.js';
 import { EnemyController } from './enemy.js';
 import { UI } from './ui.js';
+import { initTouch } from './touch.js';
 
 const ui = new UI();
 ui.loadText('ئامادەکردنی فیزیک...');
@@ -29,6 +31,8 @@ renderer.toneMappingExposure = 1.05;
 document.getElementById('app').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; // metal needs reflections
+scene.environmentIntensity = 0.15;
 const world = new RAPIER.World({ x: 0, y: CFG.gravity, z: 0 });
 world.timestep = CFG.physDt;
 const eventQueue = new RAPIER.EventQueue(true);
@@ -39,28 +43,14 @@ const effects = new Effects(scene);
 const audio = new GameAudio();
 const duelCam = new DuelCamera(window.innerWidth / window.innerHeight);
 const playerCtrl = new PlayerController(renderer.domElement);
+initTouch(playerCtrl, renderer.domElement);
 
 ui.loadText('دابەزاندنی مۆدێلەکان...');
 const assets = await loadAllAssets(WEAPONS);
 const bindChar = cloneCharacter(assets.character);
 const SKEL_K = CFG.charHeight / Math.max(skeletonHeight(assets.character), 1e-4);
 scaleSkeleton(bindChar, SKEL_K);
-const visualBind = cloneCharacter(assets.character);
-
-const castleCache = {};
-let currentCastle = null;
-async function showCastle(id) {
-  const def = CASTLES.find((c) => c.id === id) || CASTLES[0];
-  if (currentCastle) scene.remove(currentCastle);
-  if (!castleCache[def.id]) {
-    ui.loadText('بارکردنی ' + def.name + '...');
-    castleCache[def.id] = await loadCastle(import.meta.env.BASE_URL + 'game/' + def.file, def.footprint);
-  }
-  currentCastle = castleCache[def.id];
-  scene.add(currentCastle);
-  arena.wallGroup.visible = false;
-}
-await showCastle(ui.selectedCastle);
+const visualBind = cloneCharacter(bindChar); // must share the centred bind pose
 
 const G_WORLD = 1, G_A = 2, G_B = 4, G_SA = 8, G_SB = 16;
 const groupsA = (G_A << 16) | (G_WORLD | G_B | G_SB);
@@ -231,10 +221,9 @@ function stepSim(dt) {
   }
 }
 
-ui.onStart = async (weaponId) => {
+ui.onStart = (weaponId) => {
   audio.ensure();
   ui.selected = weaponId;
-  await showCastle(ui.selectedCastle);
   round = 1;
   setupRound(false);
   state = 'playing';
@@ -269,7 +258,6 @@ setupRound(true);
 window.__game = { get player() { return player; }, get enemy() { return enemy; }, world, registry, bindChar, assets };
 ui.hideLoading();
 ui.buildWeaponCards(WEAPONS);
-ui.buildCastleCards(CASTLES);
 ui.showMenu();
 
 let last = performance.now();
