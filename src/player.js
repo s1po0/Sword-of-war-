@@ -13,7 +13,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 export class PlayerController {
   constructor(dom) {
     this.keys = new Set();
-    this.mouse = new THREE.Vector2(0, 0.2);
+    this.mouse = new THREE.Vector2(0.15, -0.55);
     this.lmb = false;
     this.rmb = false;
     this.pos = new THREE.Vector3(0, 0, 2);
@@ -101,7 +101,7 @@ export class PlayerController {
       const cam = duelCam.camera;
       _ray.setFromCamera(this.mouse, cam);
       duelCam.forward(_f);
-      const planePoint = new THREE.Vector3(this.pos.x, 1.35, this.pos.z).addScaledVector(_f, -0.45);
+      const planePoint = new THREE.Vector3(this.pos.x, 1.35, this.pos.z).addScaledVector(_f, 0.45); // swing plane in front of the body, towards the enemy
       _plane.setFromNormalAndCoplanarPoint(_f, planePoint);
       if (_ray.ray.intersectPlane(_plane, _hit)) {
         _shoulderW.copy(pose.shoulderR).applyAxisAngle(UP, this.yaw).add(this.pos);

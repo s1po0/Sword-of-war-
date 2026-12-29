@@ -189,78 +189,38 @@ export class Ragdoll {
     }
   }
 
+  // Velocity-matching active ragdoll: each body is steered straight onto its animated pose,
+  // blended with free physics by `strength` (1 = in control, 0 = limp).
   applyControl(dt) {
     this.resetForces();
     if (this.dead) return;
-    const g = this.ghost;
-    g.scene.updateMatrixWorld(true);
-    const rootQ = g.scene.getWorldQuaternion(_q2.clone());
-
+    this.ghost.scene.updateMatrixWorld(true);
     if (this.staggerTimer > 0) {
       this.staggerTimer -= dt;
       this.strength = CFG.ragdoll.staggerStrength;
     } else {
-      this.strength = Math.min(1, this.strength + dt * 2.2);
+      this.strength = Math.min(1, this.strength + dt * 1.8);
     }
-    if (this.isFallen()) this.getUpBoost = Math.min(this.getUpBoost + dt, 1.2);
-    else this.getUpBoost = Math.max(0, this.getUpBoost - dt * 2);
-
     const s = this.strength;
-    const { kpRot, kdRot, kpPos, kdPos, maxForceMul } = CFG.ragdoll;
-    const boost = 1 + this.getUpBoost * 1.6;
-
     for (const key in this.parts) {
       const p = this.parts[key];
       const body = p.body;
+      _m1.copy(p.offsetM).invert().premultiply(p.ghostBone.matrixWorld).decompose(_v1, _q1, _v2);
+      const t = body.translation();
+      const r = body.rotation();
       const lv = body.linvel();
-      const ls = Math.hypot(lv.x, lv.y, lv.z);
-      if (ls > 12) body.setLinvel({ x: lv.x * 12 / ls, y: lv.y * 12 / ls, z: lv.z * 12 / ls }, true);
-      const av0 = body.angvel();
-      const as = Math.hypot(av0.x, av0.y, av0.z);
-      if (as > 25) body.setAngvel({ x: av0.x * 25 / as, y: av0.y * 25 / as, z: av0.z * 25 / as }, true);
-      const rot = body.rotation();
-      _q1.set(rot.x, rot.y, rot.z, rot.w);
-
-      const targetBoneQ = p.ghostBone.getWorldQuaternion(_q2.clone());
-      const targetQ = targetBoneQ.multiply(p.quatOffset.clone().invert());
-      const err = targetQ.multiply(_q1.clone().invert());
-      if (err.w < 0) { err.x *= -1; err.y *= -1; err.z *= -1; err.w *= -1; }
-      const ang = 2 * Math.acos(Math.min(1, err.w));
-      const sinHalf = Math.sqrt(Math.max(1 - err.w * err.w, 1e-8));
-      const mass = body.mass();
-      const stiff = kpRot * mass * 0.05 * s;
-      const damp = kdRot * mass * 0.05 * s;
       const av = body.angvel();
-      const a = Math.min(ang, 1.2) / sinHalf;
-      let tx = err.x * a * stiff - av.x * damp;
-      let ty = err.y * a * stiff - av.y * damp;
-      let tz = err.z * a * stiff - av.z * damp;
-      const tcap = 20 * mass * s + 0.5;
-      const tmag = Math.sqrt(tx * tx + ty * ty + tz * tz);
-      if (tmag > tcap) { const f = tcap / tmag; tx *= f; ty *= f; tz *= f; }
-      body.addTorque({ x: tx, y: ty, z: tz }, true);
-      body.addForce({ x: 0, y: mass * 9.81 * s, z: 0 }, true);
 
-      if (p.def.support > 0) {
-        const bonePos = p.ghostBone.getWorldPosition(_v2.clone());
-        const target = bonePos.add(p.supportOffset.clone().applyQuaternion(rootQ));
-        const t = body.translation();
-        const v = body.linvel();
-        const tv = _v3.copy(target).sub(p.prevTarget).divideScalar(Math.max(dt, 1e-4));
-        tv.clampLength(0, 5);
-        p.prevTarget.copy(target);
-        const anchor = p.def.key === 'pelvis' ? 12 : 1;
-        const kp = kpPos * mass * 0.3 * s * p.def.support * boost * anchor;
-        const kd = kdPos * mass * 0.3 * s * p.def.support * anchor;
-        let fx = (target.x - t.x) * kp + (tv.x - v.x) * kd;
-        let fy = (target.y - t.y) * kp + (tv.y - v.y) * kd;
-        let fz = (target.z - t.z) * kp + (tv.z - v.z) * kd;
-        const capMass = p.def.key === 'pelvis' ? this.totalMass : mass;
-        const cap = maxForceMul * capMass * 9.81 * s * boost + 0.5;
-        const mag = Math.sqrt(fx * fx + fy * fy + fz * fz);
-        if (mag > cap) { const f = cap / mag; fx *= f; fy *= f; fz *= f; }
-        body.addForce({ x: fx, y: fy, z: fz }, true);
-      }
+      _v3.set(_v1.x - t.x, _v1.y - t.y, _v1.z - t.z).multiplyScalar(0.6 / dt).clampLength(0, 8);
+      body.setGravityScale(1 - s, true);
+      body.setLinvel({ x: lv.x + (_v3.x - lv.x) * s, y: lv.y + (_v3.y - lv.y) * s, z: lv.z + (_v3.z - lv.z) * s }, true);
+
+      _q2.set(r.x, r.y, r.z, r.w).invert().premultiply(_q1);
+      if (_q2.w < 0) _q2.set(-_q2.x, -_q2.y, -_q2.z, -_q2.w);
+      const sin = Math.hypot(_q2.x, _q2.y, _q2.z);
+      const k = sin > 1e-6 ? (2 * Math.atan2(sin, _q2.w) / sin) * (0.5 / dt) : 0;
+      _v3.set(_q2.x * k, _q2.y * k, _q2.z * k).clampLength(0, 18);
+      body.setAngvel({ x: av.x + (_v3.x - av.x) * s, y: av.y + (_v3.y - av.y) * s, z: av.z + (_v3.z - av.z) * s }, true);
     }
   }
 
@@ -300,6 +260,7 @@ export class Ragdoll {
     this.strength = 0;
     for (const key in this.parts) {
       const b = this.parts[key].body;
+      b.setGravityScale(1, true);
       b.setLinearDamping(0.12);
       b.setAngularDamping(0.25);
     }

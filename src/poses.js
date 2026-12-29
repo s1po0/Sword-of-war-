@@ -94,6 +94,29 @@ export class PoseDriver {
     // The supplied model has no idle/walk clips, so legs and the free arm are posed in code.
     if (!this.walkAction) this.updateBody(moveBlend, -this.sideR);
     this.updateRightArm(dt, this.sideR);
+    this.gripWithLeft(-this.sideR);
+  }
+
+  // Two-bone IK: bring the left hand onto the hilt, just below the right hand.
+  gripWithLeft(sL) {
+    const bones = this.ghost.bones;
+    const rh = bones.RightHand.getWorldPosition(new THREE.Vector3());
+    const rq = bones.RightForeArm.getWorldPosition(new THREE.Vector3());
+    const target = rh.clone().addScaledVector(rh.clone().sub(rq).normalize(), -0.07);
+    const shoulder = bones.LeftArm.getWorldPosition(new THREE.Vector3());
+    const l1 = this.bind.LeftArm.len, l2 = this.bind.LeftForeArm.len;
+    const to = target.sub(shoulder);
+    const d = THREE.MathUtils.clamp(to.length(), 0.08, (l1 + l2) * 0.999);
+    to.normalize();
+    const pole = new THREE.Vector3(sL * 0.6, -1, 0).applyQuaternion(this.rootQ);
+    pole.addScaledVector(to, -pole.dot(to)).normalize();
+    const cos = THREE.MathUtils.clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1);
+    const upper = to.clone().multiplyScalar(cos).addScaledVector(pole, Math.sqrt(1 - cos * cos));
+    const fore = to.clone().multiplyScalar(d).addScaledVector(upper, -l1).normalize();
+    const inv = this.rootQ.clone().invert();
+    this.aim('LeftArm', upper.applyQuaternion(inv));
+    this.aim('LeftForeArm', fore.clone().applyQuaternion(inv));
+    this.aim('LeftHand', fore.applyQuaternion(inv));
   }
 
   updateBody(move, sL) {
@@ -101,13 +124,11 @@ export class PoseDriver {
     for (const [side, s, phase] of [['Left', sL, 0], ['Right', -sL, Math.PI]]) {
       const w = Math.sin(this.walkPhase + phase) * move;
       const lift = Math.max(0, Math.cos(this.walkPhase + phase)) * move;
-      this.aim(side + 'UpLeg', v(s * 0.1, -1, 0.08 + w * 0.5));
-      this.aim(side + 'Leg', v(s * 0.04, -1, -0.08 + w * 0.3 - lift * 0.6));
+      const lead = (side === 'Left' ? 0.28 : -0.18) * (1 - move);
+      this.aim(side + 'UpLeg', v(s * 0.16, -1, lead + 0.08 + w * 0.5));
+      this.aim(side + 'Leg', v(s * 0.06, -1, lead * 0.3 - 0.1 + w * 0.3 - lift * 0.6));
       this.aim(side + 'Foot', v(s * 0.1, -0.55, 0.83));
     }
-    this.aim('LeftArm', v(sL * 0.3, -0.85, 0.3));
-    this.aim('LeftForeArm', v(sL * 0.05, -0.2, 0.95));
-    this.aim('LeftHand', v(0, 0, 1));
   }
 
   updateRightArm(dt, sR) {
@@ -182,9 +203,9 @@ export class PoseDriver {
 
   guardDirs(sR) {
     return {
-      up: new THREE.Vector3(sR * 0.45, -0.35, 0.8),
-      fore: new THREE.Vector3(sR * 0.15, 0.25, 0.95),
-      hand: new THREE.Vector3(sR * 0.05, 0.2, 0.98),
+      up: new THREE.Vector3(sR * 0.1, -0.75, 0.6),
+      fore: new THREE.Vector3(sR * -0.55, 0.15, 0.8),
+      hand: new THREE.Vector3(sR * -0.15, 0.75, 0.65),
     };
   }
 }

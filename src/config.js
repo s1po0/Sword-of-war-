@@ -10,8 +10,8 @@ export const CFG = {
     kpPos: 20,
     kdPos: 20,
     maxForceMul: 3,
-    staggerTime: 0.6,
-    staggerStrength: 0.12,
+    staggerTime: 0.35,
+    staggerStrength: 0.25,
     useRevoluteLimbs: false,
   },
 
