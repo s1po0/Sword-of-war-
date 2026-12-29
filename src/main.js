@@ -13,6 +13,7 @@ import { DuelCamera } from './camera.js';
 import { PlayerController } from './player.js';
 import { EnemyController } from './enemy.js';
 import { UI } from './ui.js';
+import { initTouch } from './touch.js';
 
 const ui = new UI();
 ui.loadText('ئامادەکردنی فیزیک...');
@@ -39,6 +40,7 @@ const effects = new Effects(scene);
 const audio = new GameAudio();
 const duelCam = new DuelCamera(window.innerWidth / window.innerHeight);
 const playerCtrl = new PlayerController(renderer.domElement);
+initTouch(playerCtrl, renderer.domElement);
 
 ui.loadText('دابەزاندنی مۆدێلەکان...');
 const assets = await loadAllAssets(WEAPONS);
