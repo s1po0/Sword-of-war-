@@ -1,153 +1,232 @@
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { CFG } from './config.js';
 
-function stoneTexture(base = '#6b6257', mortar = '#3d372f', n = 8) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 512;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = mortar;
-  ctx.fillRect(0, 0, 512, 512);
-  const cell = 512 / n;
-  for (let y = 0; y < n; y++) {
-    const off = (y % 2) * cell * 0.5;
-    for (let x = -1; x < n + 1; x++) {
-      const px = x * cell + off, py = y * cell;
-      const v = 0.82 + Math.random() * 0.36;
-      const col = new THREE.Color(base).multiplyScalar(v);
-      ctx.fillStyle = `#${col.getHexString()}`;
-      ctx.fillRect(px + 3, py + 3, cell - 6, cell - 6);
-      for (let i = 0; i < 40; i++) {
-        ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.12})`;
-        ctx.fillRect(px + 3 + Math.random() * (cell - 6), py + 3 + Math.random() * (cell - 6), 2, 2);
-      }
-    }
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+const NOISE = /* glsl */`
+float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+  return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+1.0), f.x), f.y); }
+float fbm(vec2 p){ float a = 0.5, s = 0.0; for(int i=0;i<5;i++){ s += a*vnoise(p); p *= 2.03; a *= 0.5; } return s; }
+`;
+
+// Standard PBR material whose colour, roughness and bumps are generated in the shader from world position.
+function surface(body, params = {}) {
+  const m = new THREE.MeshStandardMaterial(params);
+  m.customProgramCacheKey = () => body;
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vW;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 wp = vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+          wp = instanceMatrix * wp;
+        #endif
+        vW = (modelMatrix * wp).xyz;`);
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vW;\n${NOISE}\nfloat gH; float gR;`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${body}`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gR;')
+      .replace('#include <normal_fragment_maps>', `
+        { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+          vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
+          float det = dot(sx, r1);
+          vec3 grad = sign(det) * (dFdx(gH) * r1 + dFdy(gH) * r2);
+          normal = normalize(abs(det) * normal - grad); }`);
+  };
+  return m;
 }
 
-function sandTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 512;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#8a7a5c';
-  ctx.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 9000; i++) {
-    const v = Math.random();
-    ctx.fillStyle = v > 0.5 ? `rgba(60,50,35,${v * 0.25})` : `rgba(200,185,150,${v * 0.3})`;
-    ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.repeat.set(6, 6);
-  return tex;
-}
+// Cobblestones (jittered Voronoi cells) with dirt and moss in the joints.
+const COBBLE = /* glsl */`
+  vec2 p = vW.xz * 2.4 + 0.18 * vec2(vnoise(vW.xz*3.0), vnoise(vW.zx*3.0+7.0));
+  vec2 i = floor(p), f = fract(p); float d1 = 8.0, d2 = 8.0, id = 0.0;
+  for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g = vec2(x,y);
+    vec2 o = vec2(h21(i+g), h21(i+g+19.1))*0.8+0.1; float d = length(g+o-f);
+    if(d<d1){ d2=d1; d1=d; id=h21(i+g+3.7); } else if(d<d2) d2=d; }
+  float stone = smoothstep(0.03, 0.16, d2-d1);
+  float grain = fbm(vW.xz*11.0);
+  vec3 col = mix(vec3(0.20,0.17,0.14), vec3(0.42,0.38,0.32), id) * (0.65 + 0.7*grain);
+  vec3 dirt = mix(vec3(0.11,0.08,0.05), vec3(0.07,0.11,0.03), smoothstep(0.5,0.75,fbm(vW.xz*0.7))) * (0.7+grain*0.6);
+  float sand = smoothstep(0.48, 0.72, fbm(vW.xz*0.35+4.0));
+  diffuseColor.rgb = mix(mix(dirt, col, stone), vec3(0.34,0.25,0.15)*(0.7+grain*0.6), sand*0.75);
+  gH = (stone * (0.045 + 0.02*(1.0-d1)) + grain*0.012) * (1.0 - sand*0.6);
+  gR = mix(1.0, 0.72, stone*(1.0-sand));
+`;
+
+// Weathered masonry: per-block tint, pitting, damp and moss near the ground.
+const STONE = /* glsl */`
+  vec2 q = vec2(vW.x + vW.z, vW.y);
+  float grain = fbm(q*5.0), pit = fbm(q*19.0), broad = fbm(q*0.6+11.0);
+  diffuseColor.rgb *= (0.55 + 0.9*grain) * (0.8 + 0.4*broad);
+  float moss = smoothstep(0.45, 0.7, fbm(q*1.7)) * (1.0 - smoothstep(0.2, 2.2, vW.y));
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.07,0.12,0.03), moss*0.8);
+  gH = grain*0.05 + pit*0.015;
+  gR = 0.93;
+`;
+
+const SKY_FS = /* glsl */`
+  uniform float time; varying vec3 vD;
+  ${NOISE}
+  void main(){
+    vec3 d = normalize(vD); vec3 sun = normalize(vec3(0.6,0.42,0.4));
+    float h = max(d.y, 0.0);
+    vec3 col = mix(vec3(0.86,0.62,0.42), vec3(0.16,0.30,0.55), pow(h, 0.45));
+    float s = max(dot(d, sun), 0.0);
+    col += vec3(1.0,0.75,0.45) * (pow(s, 600.0)*6.0 + pow(s, 8.0)*0.25);
+    vec2 uv = d.xz / (h + 0.18) * 1.6 + time*0.008;
+    float c = smoothstep(0.48, 0.82, fbm(uv + fbm(uv*1.7)*0.6));
+    col = mix(col, mix(vec3(0.55,0.45,0.45), vec3(1.0,0.9,0.78), fbm(uv*3.0)), c * smoothstep(0.0,0.18,h) * 0.9);
+    gl_FragColor = vec4(col, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
+
+const FLAME_VS = /* glsl */`
+  uniform float time; varying vec2 vUv;
+  void main(){ vUv = uv;
+    vec4 mv = modelViewMatrix * vec4(0.0,0.0,0.0,1.0);
+    vec2 o = position.xy; o.x += sin(time*9.0 + position.y*7.0) * 0.05 * uv.y;
+    mv.xy += o; gl_Position = projectionMatrix * mv; }`;
+const FLAME_FS = /* glsl */`
+  uniform float time; varying vec2 vUv;
+  ${NOISE}
+  void main(){
+    vec2 u = vUv;
+    float n = fbm(vec2(u.x*4.0, u.y*3.0 - time*3.5));
+    float shape = 1.0 - smoothstep(0.1, 0.5, length((u - vec2(0.5,0.3)) * vec2(1.0 + u.y*1.2, 0.75)) + (n-0.5)*0.45*u.y);
+    vec3 col = mix(vec3(1.0,0.2,0.02), vec3(1.0,0.85,0.4), shape*shape) * 2.2;
+    gl_FragColor = vec4(col, shape);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }`;
 
 export function buildArena(scene, world) {
   const R = CFG.arenaRadius;
+  const W = 11.5; // visible wall radius, outside the fight ring so the camera stays inside
+  const group = new THREE.Group();
+  scene.add(group);
+  const uniforms = { time: { value: 0 } };
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const add = (mesh, cast = true) => { mesh.castShadow = cast; mesh.receiveShadow = true; group.add(mesh); return mesh; };
 
-  const groundTex = sandTexture();
-  const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(R + 0.4, 48),
-    new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 })
-  );
+  const ground = add(new THREE.Mesh(new THREE.CircleGeometry(W + 1, 64), surface(COBBLE)), false);
   ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
-  world.createCollider(RAPIER.ColliderDesc.cuboid(R + 2, 0.1, R + 2).setTranslation(0, -0.1, 0).setFriction(0.9));
+  world.createCollider(RAPIER.ColliderDesc.cuboid(W, 0.1, W).setTranslation(0, -0.1, 0).setFriction(0.9));
 
-  const wallTex = stoneTexture();
-  wallTex.repeat.set(10, 1.4);
-  const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9 });
-  const wallGroup = new THREE.Group();
-  scene.add(wallGroup);
-  const segs = 18;
-  const wallH = 1.15;
-  for (let i = 0; i < segs; i++) {
-    const a = (i / segs) * Math.PI * 2;
-    const a2 = ((i + 1) / segs) * Math.PI * 2;
-    const mid = (a + a2) / 2;
-    const chord = 2 * (R + 0.35) * Math.sin(Math.PI / segs) + 0.12;
-    const x = Math.cos(mid) * (R + 0.35), z = Math.sin(mid) * (R + 0.35);
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(chord, wallH, 0.45), wallMat);
-    wall.position.set(x, wallH / 2, z);
-    wall.rotation.y = -mid + Math.PI / 2;
-    wall.castShadow = wall.receiveShadow = true;
-    wallGroup.add(wall);
-    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -mid + Math.PI / 2, 0));
-    world.createCollider(
-      RAPIER.ColliderDesc.cuboid(chord / 2, wallH / 2, 0.225)
-        .setTranslation(x, wallH / 2, z)
-        .setRotation({ x: q.x, y: q.y, z: q.z, w: q.w })
-        .setFriction(0.7)
-    );
+  // Physics ring matching the movement limit.
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2;
+    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2 - a);
+    world.createCollider(RAPIER.ColliderDesc.cuboid((R + 3) * Math.PI / 24, 1, 0.2)
+      .setTranslation(Math.cos(a) * (R + 3), 1, Math.sin(a) * (R + 3)).setRotation(q));
   }
 
-  const pillarTex = stoneTexture('#7a7062', '#403a30', 5);
-  pillarTex.repeat.set(2, 4);
-  const pillarMat = new THREE.MeshStandardMaterial({ map: pillarTex, roughness: 0.85 });
-  const torchLights = [];
+  const stoneMat = surface(STONE);
+  const block = new RoundedBoxGeometry(1, 1, 1, 2, 0.07);
+  const blocks = [];
+  const put = (x, y, z, ry, sx, sy, sz) => blocks.push({ x, y, z, ry, sx, sy, sz });
+  // Curtain wall in staggered courses, with battlements.
+  const n = 58, step = (Math.PI * 2) / n, len = W * step;
+  for (let row = 0; row < 7; row++) {
+    for (let i = 0; i < n; i++) {
+      const a = (i + (row % 2) * 0.5) * step, r = W + rnd() * 0.07;
+      put(Math.cos(a) * r, 0.22 + row * 0.44, Math.sin(a) * r, Math.PI / 2 - a, len * 0.98, 0.43, 0.62 + rnd() * 0.1);
+    }
+  }
+  for (let i = 0; i < n; i += 2) {
+    const a = i * step;
+    put(Math.cos(a) * W, 3.36, Math.sin(a) * W, Math.PI / 2 - a, len * 0.9, 0.55, 0.66);
+  }
+  // Round towers behind the wall.
+  const roofMat = surface(STONE, { color: 0x7a3426 });
+  for (let t = 0; t < 6; t++) {
+    const a = (t / 6) * Math.PI * 2 + 0.5, cx = Math.cos(a) * (W + 1), cz = Math.sin(a) * (W + 1);
+    for (let row = 0; row < 12; row++) {
+      for (let i = 0; i < 14; i++) {
+        const b = ((i + (row % 2) * 0.5) / 14) * Math.PI * 2;
+        put(cx + Math.cos(b) * 1.5, 0.22 + row * 0.44, cz + Math.sin(b) * 1.5, Math.PI / 2 - b, 0.66, 0.43, 0.45);
+      }
+    }
+    const roof = add(new THREE.Mesh(new THREE.ConeGeometry(2.2, 2.6, 20), roofMat));
+    roof.position.set(cx, 6.55, cz);
+  }
+  const stones = add(new THREE.InstancedMesh(block, stoneMat, blocks.length));
+  const d = new THREE.Object3D();
+  const tint = new THREE.Color();
+  blocks.forEach((b, i) => {
+    d.position.set(b.x, b.y, b.z);
+    d.rotation.set(0, b.ry, 0);
+    d.scale.set(b.sx, b.sy, b.sz);
+    d.updateMatrix();
+    stones.setMatrixAt(i, d.matrix);
+    stones.setColorAt(i, tint.setHSL(0.07 + rnd() * 0.04, 0.12 + rnd() * 0.08, 0.26 + rnd() * 0.2));
+  });
+
+  // Banners that ripple in the wind.
+  const flagMat = new THREE.MeshStandardMaterial({ color: 0x7d1717, roughness: 0.85, side: THREE.DoubleSide });
+  flagMat.onBeforeCompile = (s) => {
+    s.uniforms.time = uniforms.time;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float time;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        float k = 0.5 - uv.y; transformed.z += sin(uv.y*8.0 + time*2.5 + uv.x*2.0) * 0.14 * k;`);
+  };
   for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2 + 0.3;
-    const x = Math.cos(a) * (R + 0.3), z = Math.sin(a) * (R + 0.3);
-    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 3.1, 10), pillarMat);
-    pillar.position.set(x, 1.55, z);
-    pillar.castShadow = true;
-    scene.add(pillar);
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.22, 0.8), pillarMat);
-    cap.position.set(x, 3.2, z);
-    scene.add(cap);
-    world.createCollider(RAPIER.ColliderDesc.cylinder(1.55, 0.34).setTranslation(x, 1.55, z));
-
-    const flame = new THREE.Mesh(
-      new THREE.SphereGeometry(0.13, 8, 8),
-      new THREE.MeshBasicMaterial({ color: 0xffa63d })
-    );
-    flame.position.set(x, 3.45, z);
-    flame.scale.y = 1.6;
-    scene.add(flame);
-    const light = new THREE.PointLight(0xff8c33, 14, 9, 1.8);
-    light.position.set(x, 3.5, z);
-    scene.add(light);
-    torchLights.push({ light, flame, seed: Math.random() * 10 });
+    const a = (i / 6) * Math.PI * 2 + 0.5 + Math.PI / 6;
+    const f = add(new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2.2, 8, 20), flagMat));
+    f.position.set(Math.cos(a) * (W - 0.5), 1.95, Math.sin(a) * (W - 0.5));
+    f.lookAt(0, 1.95, 0);
   }
 
-  const hemi = new THREE.HemisphereLight(0xc3cfe8, 0x7a684c, 1.2);
-  scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffe3b8, 2.2);
-  sun.position.set(6, 10, 4);
+  // Torches with shader flames.
+  const flameMat = new THREE.ShaderMaterial({ uniforms, vertexShader: FLAME_VS, fragmentShader: FLAME_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const wood = new THREE.MeshStandardMaterial({ color: 0x2b1b10, roughness: 0.9 });
+  const lights = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const x = Math.cos(a) * (R + 2.4), z = Math.sin(a) * (R + 2.4);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.8, 8), wood)).position.set(x, 0.9, z);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.1, 0.22, 10), wood)).position.set(x, 1.85, z);
+    const flame = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.95), flameMat);
+    flame.position.set(x, 2.3, z);
+    group.add(flame);
+    if (i % 2 === 0) {
+      const l = new THREE.PointLight(0xff7a22, 12, 9, 1.8);
+      l.position.set(x, 2.3, z);
+      group.add(l);
+      lights.push(l);
+    }
+  }
+
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), new THREE.ShaderMaterial({
+    uniforms, side: THREE.BackSide, depthWrite: false, fog: false, fragmentShader: SKY_FS,
+    vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  }));
+  scene.add(sky);
+  scene.fog = new THREE.Fog(0xb89a82, 22, 90);
+
+  scene.add(new THREE.HemisphereLight(0xbfd2ff, 0x5a4530, 0.9));
+  const sun = new THREE.DirectionalLight(0xffd3a0, 3.0);
+  sun.position.set(9, 7, 6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.left = -10;
-  sun.shadow.camera.right = 10;
-  sun.shadow.camera.top = 10;
-  sun.shadow.camera.bottom = -10;
-  sun.shadow.camera.far = 30;
-  sun.shadow.bias = -0.0015;
+  Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, far: 45 });
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.03;
   scene.add(sun);
-  const fill = new THREE.DirectionalLight(0xbcd0ff, 0.6);
-  fill.position.set(-5, 6, -6);
-  scene.add(fill);
-
-  scene.background = new THREE.Color(0x1a2030);
-  scene.fog = new THREE.Fog(0x1a2030, 14, 34);
-
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 16), new THREE.MeshBasicMaterial({ color: 0xdfe6f5 }));
-  moon.position.set(-18, 16, -24);
-  scene.add(moon);
+  // Shadow catcher used when a castle scan replaces the built arena.
+  const catcher = new THREE.Mesh(new THREE.CircleGeometry(R, 48), new THREE.ShadowMaterial({ opacity: 0.35 }));
+  catcher.rotation.x = -Math.PI / 2;
+  catcher.position.y = 0.02;
+  catcher.receiveShadow = true;
+  scene.add(catcher);
 
   return {
-    wallGroup,
+    setCastle(on) { group.visible = !on; catcher.visible = on; },
     update(t) {
-      for (const tl of torchLights) {
-        const f = 0.8 + 0.25 * Math.sin(t * 9 + tl.seed) + 0.1 * Math.sin(t * 23 + tl.seed * 2);
-        tl.light.intensity = 14 * f;
-        tl.flame.scale.set(1, 1.4 + 0.3 * f, 1);
-      }
+      uniforms.time.value = t % 1000;
+      lights.forEach((l, i) => { l.intensity = 12 + 2.5 * Math.sin(t * 11 + i * 2) + Math.sin(t * 27 + i); });
     },
   };
 }

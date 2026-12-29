@@ -49,6 +49,9 @@ export async function loadCharacter(url) {
       o.castShadow = true;
       o.receiveShadow = false;
       o.frustumCulled = false;
+      o.material.roughness = Math.max(o.material.roughness, 0.72);
+      o.material.metalness = 0;
+      o.material.roughnessMap = o.material.metalnessMap = null;
     }
   });
   const bones = mapBones(scene);
@@ -164,6 +167,76 @@ export function makeSword(id, length) {
   const wrap = new THREE.Group();
   wrap.add(pivot);
   return { scene: wrap, length, halfLen: half };
+}
+
+// Scans have no marked floor. Build a 1 m height grid and pick the flattest open spot
+// (preferring the middle) so the duel happens on real ground, not inside a wall.
+function findCourtyard(scene, radius = 6) {
+  const cells = new Map();
+  const v = new THREE.Vector3();
+  const tri = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const mark = (p) => {
+    const k = Math.round(p.x) + ',' + Math.round(p.z);
+    if (!cells.has(k) || p.y > cells.get(k)) cells.set(k, p.y);
+  };
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const idx = o.geometry.index;
+    const n = idx ? idx.count : o.geometry.attributes.position.count;
+    for (let i = 0; i + 2 < n; i += 3) {
+      for (let j = 0; j < 3; j++) {
+        o.getVertexPosition(idx ? idx.getX(i + j) : i + j, tri[j]).applyMatrix4(o.matrixWorld);
+        mark(tri[j]);
+      }
+      mark(v.copy(tri[0]).add(tri[1]).add(tri[2]).divideScalar(3));
+    }
+  });
+  let best = null;
+  for (let x = -20; x <= 20; x += 2) {
+    for (let z = -20; z <= 20; z += 2) {
+      const h = [];
+      let total = 0;
+      for (let dx = -radius; dx <= radius; dx++) {
+        for (let dz = -radius; dz <= radius; dz++) {
+          if (dx * dx + dz * dz > radius * radius) continue;
+          total++;
+          const y = cells.get(x + dx + ',' + (z + dz));
+          if (y !== undefined) h.push(y);
+        }
+      }
+      if (h.length < total * 0.6) continue;
+      h.sort((a, b) => a - b);
+      const floor = h[h.length >> 1];
+      const bumps = h.filter((y) => Math.abs(y - floor) > 0.6).length / h.length;
+      const score = bumps * 100 + (total - h.length) / total * 50 + Math.hypot(x, z) * 0.3 + floor * 5; // strongly prefer ground level over ramparts and roofs
+      if (!best || score < best.score) best = { x, z, y: floor, score };
+    }
+  }
+  return best || { x: 0, z: 0, y: 0 };
+}
+
+export async function loadCastle(url, footprint) {
+  const { scene } = await load(url);
+  scene.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(scene);
+  const size = box.getSize(new THREE.Vector3());
+  scene.scale.setScalar(footprint / Math.max(size.x, size.z));
+  scene.updateMatrixWorld(true);
+  const box2 = new THREE.Box3().setFromObject(scene);
+  const center = box2.getCenter(new THREE.Vector3());
+  scene.position.set(-center.x, -box2.min.y, -center.z);
+  scene.updateMatrixWorld(true);
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    o.receiveShadow = true;
+    if (o.material) o.material.side = THREE.DoubleSide;
+  });
+  const spot = findCourtyard(scene);
+  scene.position.x -= spot.x;
+  scene.position.y -= spot.y;
+  scene.position.z -= spot.z;
+  scene.updateMatrixWorld(true);
+  return scene;
 }
 
 export async function loadAllAssets(weaponDefs) {

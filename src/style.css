@@ -99,3 +99,11 @@ body.touch #hud[style*="block"] ~ #touch-ui { display: block; }
 body.touch #hint, body.touch .controls-help { display: none; }
 #menu { overflow-y: auto; }
 .menu-inner { margin: auto; }
+
+#castle-cards { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
+.castle-card {
+  width: 150px; padding: 12px 10px; cursor: pointer; border-radius: 10px; text-align: center;
+  background: rgba(22, 27, 40, 0.9); border: 1px solid #2c3550; transition: all 0.15s;
+}
+.castle-card:hover { border-color: #6b7899; transform: translateY(-2px); }
+.castle-card.selected { border-color: #d4af6a; box-shadow: 0 0 18px rgba(212, 175, 106, 0.25); }

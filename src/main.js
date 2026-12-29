@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import './style.css';
-import { CFG, WEAPONS } from './config.js';
-import { loadAllAssets, cloneCharacter, skeletonHeight, scaleSkeleton } from './assets.js';
+import { CFG, WEAPONS, CASTLES } from './config.js';
+import { loadAllAssets, cloneCharacter, loadCastle, skeletonHeight, scaleSkeleton } from './assets.js';
 import { buildArena } from './arena.js';
 import { Ragdoll } from './ragdoll.js';
 import { PoseDriver } from './poses.js';
@@ -51,6 +51,22 @@ const bindChar = cloneCharacter(assets.character);
 const SKEL_K = CFG.charHeight / Math.max(skeletonHeight(assets.character), 1e-4);
 scaleSkeleton(bindChar, SKEL_K);
 const visualBind = cloneCharacter(bindChar); // must share the centred bind pose
+
+const castleCache = {};
+let currentCastle = null;
+async function showCastle(id) {
+  const def = CASTLES.find((c) => c.id === id) || CASTLES[0];
+  if (currentCastle) scene.remove(currentCastle);
+  if (!castleCache[def.id]) {
+    ui.loadText('بارکردنی ' + def.name + '...');
+    // If a model fails to load, fight on plain sand.
+    castleCache[def.id] = def.file && await loadCastle(import.meta.env.BASE_URL + 'game/' + def.file, def.footprint).catch(() => null);
+  }
+  currentCastle = castleCache[def.id];
+  if (currentCastle) scene.add(currentCastle);
+  arena.setCastle(!!currentCastle);
+}
+await showCastle(ui.selectedCastle);
 
 const G_WORLD = 1, G_A = 2, G_B = 4, G_SA = 8, G_SB = 16;
 const groupsA = (G_A << 16) | (G_WORLD | G_B | G_SB);
@@ -221,9 +237,13 @@ function stepSim(dt) {
   }
 }
 
-ui.onStart = (weaponId) => {
+ui.onStart = async (weaponId) => {
   audio.ensure();
   ui.selected = weaponId;
+  ui.hideMenu();
+  document.getElementById('loading').style.display = '';
+  await showCastle(ui.selectedCastle);
+  ui.hideLoading();
   round = 1;
   setupRound(false);
   state = 'playing';
@@ -258,6 +278,7 @@ setupRound(true);
 window.__game = { get player() { return player; }, get enemy() { return enemy; }, world, registry, bindChar, assets };
 ui.hideLoading();
 ui.buildWeaponCards(WEAPONS);
+ui.buildCastleCards(CASTLES);
 ui.showMenu();
 
 let last = performance.now();
@@ -290,10 +311,10 @@ function frame(now) {
   }
   if (steps === 4) acc = 0;
   effects.update(realDt * timeScale);
-  arena.update(now / 1000);
   player.ragdoll.pos(_pp);
   if (enemy) enemy.ragdoll.pos(_ep);
   else _ep.set(0, 0, -3);
+  arena.update(now / 1000);
   duelCam.update(realDt, _pp, _ep, state === 'menu');
   renderer.render(scene, duelCam.camera);
 }
