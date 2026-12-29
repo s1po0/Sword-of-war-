@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Wounds, hitKind, addGash } from './wounds.js';
 import { canSever, sever, updateGibs, removeGibs } from './sever.js';
+import { Shield, wearArmor, armorFactor } from './gear.js';
 import { buildNav } from './nav.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -17,7 +18,7 @@ import { Effects } from './effects.js';
 import { GameAudio } from './audio.js';
 import { DuelCamera } from './camera.js';
 import { PlayerController } from './player.js';
-import { EnemyController } from './enemy.js';
+import { EnemyController, STYLES } from './enemy.js';
 import { UI } from './ui.js';
 import { initTouch } from './touch.js';
 
@@ -104,8 +105,18 @@ function disposeFighter(f) {
   f.sword.dispose(registry);
   f.ragdoll.dispose(world, registry);
   scene.remove(f.sword.visual);
+  f.shield?.dispose(registry);
   removeGibs(f);
   if (f.visualChar !== assets.character) scene.remove(f.visualChar.scene);
+}
+
+function equip(f, shield, armor, swordGroups, foeSword) {
+  if (armor) { wearArmor(f.ragdoll); f.armor = true; }
+  if (shield) {
+    // Touches nothing but the other fighter's weapon.
+    f.shield = new Shield(world, scene, f.ragdoll, registry, (swordGroups & 0xffff0000) | foeSword);
+    f.pose.shield = true;
+  }
 }
 
 function setupRound(showcase) {
@@ -125,6 +136,9 @@ function setupRound(showcase) {
     const eDef = WEAPONS[Math.floor(Math.random() * WEAPONS.length)];
     enemy = makeFighter(cloneCharacter(visualBind), new THREE.Vector3(0, 0, -2), 0, groupsB, groupsSB, eDef, false);
     playerCtrl.enemyCtrl = new EnemyController(round);
+    // The enemy armours up from round 2; the defender always carries a shield.
+    equip(player, ui.gear.shield, ui.gear.armor, groupsSA, G_SB);
+    equip(enemy, playerCtrl.enemyCtrl.style === STYLES[1], round > 1, groupsSB, G_SA);
     // Pillars exist only in the built arena.
     const pillars = ui.selectedCastle === 'arena';
     playerCtrl.pillars = pillars;
@@ -136,7 +150,7 @@ function setupRound(showcase) {
 
 function onDeath(ragdoll, isPlayer) {
   const f = isPlayer ? player : enemy;
-  if (f) f.sword.drop();
+  if (f) { f.sword.drop(); f.shield?.drop(); }
   audio.death();
   timeScale = 0.28;
   slowmoTimer = 1.0;
@@ -241,6 +255,7 @@ function dismember(victim, part) {
   const loseSword = keys.includes('handR');
   const leg = keys.some((k) => k.startsWith('foot'));
   if (loseSword) { victim.noSword = true; victim.sword.drop(); }
+  if (keys.includes('handL')) victim.shield?.drop();
   if (keys.includes('handL')) victim.pose.speed *= 0.7; // one-handed now
   if (leg) { victim.ragdoll.knockTimer = 999; victim.crippled = 'leg'; }
   else if (loseSword) victim.crippled = 'arm';
@@ -276,7 +291,9 @@ function swordHitPart(swordEntry, partEntry, c1, c2) {
   const victim = target === player.ragdoll ? player : enemy;
   if (target.severed.has(partEntry.part)) return;
   const riposte = victim.openUntil > simTime ? 1.8 : 1;
-  const dmg = riposte * (kind === 'blunt' ? 0.6 : kind === 'pierce' ? 1.15 : 1) * Math.min((speed - CFG.sword.minDamageSpeed) * CFG.sword.damageScale * sword.def.dmgMul, CFG.sword.maxDamage);
+  const guard = victim.armor ? armorFactor(partEntry.part, kind) : 1;
+  if (guard < 1) { effects.clangSparks(_point); audio.clang(0.7); }
+  const dmg = guard * riposte * (kind === 'blunt' ? 0.6 : kind === 'pierce' ? 1.15 : 1) * Math.min((speed - CFG.sword.minDamageSpeed) * CFG.sword.damageScale * sword.def.dmgMul, CFG.sword.maxDamage);
   impact(Math.min(1, dmg / CFG.sword.maxDamage), true);
   victim.openUntil = 0;
   const what = victim.wounds.hit(partEntry.part, dmg, kind, target);
@@ -284,7 +301,7 @@ function swordHitPart(swordEntry, partEntry, c1, c2) {
   if (dmg > 7) victim.pose.flinch(partEntry.part);
   if (!target.dead && canSever(target, partEntry.part, dmg, kind)) dismember(victim, partEntry.part);
   if (kind === 'blunt') target.staggerTimer *= 1.8;
-  else addGash(victim, partEntry.part, _point, _dir);
+  else if (guard === 1) addGash(victim, partEntry.part, _point, _dir);
   effects.stain(_point, 0.08 + dmg * 0.004);
   const me = victim === player;
   if (what.disarm) {
@@ -316,6 +333,26 @@ function processEvents() {
         effects.clangSparks(_point);
         audio.clang(Math.min(1.5, rel / 8));
         if (player && enemy) deflect(player, enemy);
+      }
+    } else if ((e1?.kind === 'shield' && e2?.kind === 'sword') || (e2?.kind === 'shield' && e1?.kind === 'sword')) {
+      const sword = (e1.sword || e2.sword), shield = (e1.shield || e2.shield);
+      if (simTime - lastClang > 0.18) {
+        lastClang = simTime;
+        sword.tipPos(_point);
+        effects.clangSparks(_point);
+        audio.clang(0.8);
+        if (player && enemy) {
+          const def = shield.owner === player.ragdoll ? player : enemy;
+          const att = def === player ? enemy : player;
+          if (att.pose.striking) {
+            att.pose.recoil();
+            if (def.pose.mode === 'block' && def.pose.blockAge < 0.35) {
+              att.ragdoll.staggerTimer = 0.9;
+              att.openUntil = simTime + 1.3;
+              if (def === player) ui.banner('پاڕی! 🛡️', 'ئێستا لێی بدە', 800);
+            }
+          }
+        }
       }
     } else if ((e1?.kind === 'sword' && !e2) || (e2?.kind === 'sword' && !e1)) {
       const s = (e1 || e2).sword;
@@ -361,12 +398,14 @@ function stepSim(dt) {
   player.ragdoll.driveSkeleton();
   player.sword.update();
   updateGibs(player);
+  player.shield?.update(playerCtrl.yaw);
   const pSpeed = player.sword.tipVel(_tipV).length();
   if (pSpeed > 9) audio.whoosh(pSpeed);
   if (enemy) {
     enemy.ragdoll.driveSkeleton();
     enemy.sword.update();
     updateGibs(enemy);
+    enemy.shield?.update(playerCtrl.enemyCtrl.yaw);
     const eSpeed = enemy.sword.tipVel(_tipV).length();
     if (eSpeed > 9) audio.whoosh(eSpeed);
     ui.updateHUD(player.ragdoll.health, enemy.ragdoll.health, playerCtrl.stamina, round);

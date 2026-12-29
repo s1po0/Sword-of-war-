@@ -105,7 +105,15 @@ export class PoseDriver {
     this.walkPhase += dt * (4.4 + moveBlend * 3.2) * Math.max(moveBlend, 0.12);
     this.updateBody(dt, moveBlend);
     this.updateRightArm(dt, this.sideR);
-    this.gripWithLeft(-this.sideR);
+    if (this.shield) this.holdShield(-this.sideR);
+    else this.gripWithLeft(-this.sideR);
+  }
+
+  holdShield(sL) {
+    const up = this.mode === 'block';
+    this.aim('LeftArm', new THREE.Vector3(sL * 0.25, up ? 0 : -0.6, 0.8));
+    this.aim('LeftForeArm', new THREE.Vector3(sL * -0.75, up ? 0.45 : 0.15, 0.55));
+    this.aim('LeftHand', new THREE.Vector3(sL * -0.8, up ? 0.4 : 0.1, 0.5));
   }
 
   // Two-bone IK: bring the left hand onto the hilt, just below the right hand.

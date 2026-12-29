@@ -1,3 +1,4 @@
+import { makePolearm } from './gear.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -244,7 +245,7 @@ export async function loadAllAssets(weaponDefs) {
   const character = await loadCharacter(base + 'character.glb');
   const weapons = {};
   for (const w of weaponDefs) {
-    weapons[w.id] = await loadWeapon(base + w.file, w.length).catch(() => makeSword(w.id, w.length));
+    weapons[w.id] = !w.file ? makePolearm(w.id, w.length) : await loadWeapon(base + w.file, w.length).catch(() => makeSword(w.id, w.length));
   }
   return { character, weapons };
 }

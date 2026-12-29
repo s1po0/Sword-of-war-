@@ -46,7 +46,7 @@ export function hitKind(sword, point, tipVel) {
   const t = sword.body.translation();
   const axis = new THREE.Vector3(0, 1, 0).applyQuaternion(new THREE.Quaternion().copy(sword.body.rotation()));
   const along = new THREE.Vector3().subVectors(point, t).dot(axis) / sword.halfLen;
-  if (along < -0.3) return 'blunt';
+  if (along < (sword.def.head ?? -0.3)) return 'blunt';
   if (along > 0.55 && Math.abs(axis.dot(tipVel.clone().normalize())) > 0.6) return 'pierce';
   return 'cut';
 }

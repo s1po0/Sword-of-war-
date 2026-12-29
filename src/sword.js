@@ -25,7 +25,7 @@ export class Sword {
     const handQ = new THREE.Quaternion(hr.x, hr.y, hr.z, hr.w);
     const bladeDir = Y.clone().applyQuaternion(handQ);
 
-    const center = handPos.clone().add(bladeDir.clone().multiplyScalar(this.halfLen - 0.06));
+    const center = handPos.clone().add(bladeDir.clone().multiplyScalar(this.halfLen - (def.grip ?? 0.06)));
     const quat = new THREE.Quaternion().setFromUnitVectors(Y, bladeDir);
 
     this.body = world.createRigidBody(
@@ -39,7 +39,7 @@ export class Sword {
         .setCcdEnabled(true)
     );
     this.collider = world.createCollider(
-      RAPIER.ColliderDesc.capsule(this.halfLen * 0.78, 0.022)
+      RAPIER.ColliderDesc.capsule(this.halfLen * (def.head ? 0.96 : 0.78), 0.022)
         .setMass(CFG.sword.mass * def.massMul)
         .setFriction(0.4)
         .setRestitution(0.15)

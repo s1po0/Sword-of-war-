@@ -9,6 +9,14 @@ export class UI {
     this.bannerTimer = null;
     this.selected = 'medieval';
     this.selectedCastle = 'arena';
+    this.gear = { shield: false, armor: false };
+    for (const b of document.querySelectorAll('[data-gear]')) {
+      b.addEventListener('click', () => {
+        const k = b.dataset.gear;
+        this.gear[k] = !this.gear[k];
+        b.classList.toggle('selected', this.gear[k]);
+      });
+    }
     this.onStart = null;
     this.onRestart = null;
     this.el['start-btn'].addEventListener('click', () => this.onStart && this.onStart(this.selected));
