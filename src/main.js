@@ -4,6 +4,7 @@ import { canSever, sever, updateGibs, removeGibs } from './sever.js';
 import { Shield, wearArmor, armorFactor } from './gear.js';
 import { dress } from './outfit.js';
 import { career, result } from './career.js';
+import { MEN, loadMan, wear } from './rig.js';
 import { buildNav } from './nav.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -60,6 +61,12 @@ const SKEL_K = CFG.charHeight / Math.max(skeletonHeight(assets.character), 1e-4)
 scaleSkeleton(bindChar, SKEL_K);
 const visualBind = cloneCharacter(bindChar); // must share the centred bind pose
 
+const men = {};
+await Promise.all(Object.keys(MEN).map(async (id) => {
+  men[id] = await loadMan(import.meta.env.BASE_URL + `game/man_${id}.glb`, id, visualBind).catch((e) => { console.error(e); return null; });
+}));
+const FOES = ['raider', 'elder', 'brawler'];
+
 const castleCache = {};
 let currentCastle = null;
 async function showCastle(id) {
@@ -91,16 +98,19 @@ let endScheduled = false;
 let player = null, enemy = null;
 
 function makeFighter(visualChar, spawnPos, yaw, groups, swordGroups, weaponDef, isPlayer) {
-  dress(visualChar, isPlayer ? 'blue' : 'red');
+  const man = men[isPlayer ? 'knight' : FOES[(round - 1) % FOES.length]];
+  if (man) wear(visualChar, man);
+  else dress(visualChar, isPlayer ? 'blue' : 'red'); // the model failed to load
   const ghost = cloneCharacter(bindChar);
   const ragdoll = new Ragdoll(world, visualChar, bindChar, ghost, registry, groups, spawnPos, yaw, (r) => onDeath(r, isPlayer));
   const pose = new PoseDriver(bindChar, ghost, anims);
   pose.speed = weaponDef.speedMul;
   const weapon = assets.weapons[weaponDef.id];
+  const dressed = !!man;
   const sword = new Sword(world, ragdoll, weapon, weaponDef, registry, swordGroups);
   scene.add(visualChar.scene);
   scene.add(sword.visual);
-  return { ragdoll, pose, sword, ghost, weaponDef, visualChar, swordGroups, wounds: new Wounds() };
+  return { ragdoll, pose, sword, ghost, weaponDef, visualChar, swordGroups, dressed, wounds: new Wounds() };
 }
 
 function disposeFighter(f) {
@@ -114,7 +124,7 @@ function disposeFighter(f) {
 }
 
 function equip(f, shield, armor, swordGroups, foeSword) {
-  if (armor) { wearArmor(f.ragdoll); f.armor = true; }
+  if (armor) { wearArmor(f.ragdoll, f.dressed); f.armor = true; }
   if (shield) {
     // Touches nothing but the other fighter's weapon.
     f.shield = new Shield(world, scene, f.ragdoll, registry, (swordGroups & 0xffff0000) | foeSword);

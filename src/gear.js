@@ -99,7 +99,8 @@ function fit(part, m) {
   return m;
 }
 
-export function wearArmor(ragdoll) {
+// A dressed model already shows its own cuirass, so it only needs the helmet.
+export function wearArmor(ragdoll, dressed) {
   const { head, torso } = ragdoll.parts;
   const dome = mesh(new THREE.SphereGeometry(0.135, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), iron, 0, 0.035, 0);
   const rim = mesh(new THREE.TorusGeometry(0.134, 0.012, 8, 28), dark, 0, 0.027, 0);
@@ -110,7 +111,7 @@ export function wearArmor(ragdoll) {
   const belt = mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.06, 24, 1, true), leather, 0, 0.03 - torso.len * 0.41, 0);
   belt.scale.z = 0.8;
   for (const m of [dome, rim, nasal]) fit(head, m);
-  for (const m of [plate, belt]) fit(torso, m);
+  if (!dressed) for (const m of [plate, belt]) fit(torso, m);
 }
 
 // Metal turns an edge far better than it stops a heavy blow.
