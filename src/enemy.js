@@ -46,7 +46,7 @@ export class EnemyController {
       } else if (dist > CFG.enemy.attackRange * 0.92) {
         this.state = 'approach';
       } else if (this.cooldown <= 0 && Math.random() < agg) {
-        pose.startAttack();
+        pose.startAttack(['down', 'down', 'left', 'right', 'up'][Math.floor(Math.random() * 5)]);
         const [a, b] = CFG.enemy.attackCooldown;
         this.cooldown = (a + Math.random() * (b - a)) * Math.max(0.55, 1 - this.round * 0.08);
         this.state = 'attack';

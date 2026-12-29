@@ -24,6 +24,9 @@ export class PlayerController {
     this.hasTarget = false;
     this.stepPhase = 0;
     this.onStep = null;
+    this.queued = null;
+    this.thrustTime = 0;
+    let down = null;
 
     window.addEventListener('keydown', (e) => {
       this.keys.add(e.code);
@@ -38,14 +41,24 @@ export class PlayerController {
       );
     });
     dom.addEventListener('mousedown', (e) => {
-      if (e.button === 0) this.lmb = true;
+      if (e.button === 0) down = { x: e.clientX, y: e.clientY };
       if (e.button === 2) this.rmb = true;
     });
     window.addEventListener('mouseup', (e) => {
-      if (e.button === 0) this.lmb = false;
+      if (e.button === 0 && down) {
+        const dx = e.clientX - down.x, dy = e.clientY - down.y;
+        if (Math.hypot(dx, dy) > 40) this.swipe(dx, dy);
+        else this.thrustTime = 0.35;
+        down = null;
+      }
       if (e.button === 2) this.rmb = false;
     });
     dom.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  // The cut starts on the side the finger came from.
+  swipe(dx, dy) {
+    this.queued = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'left' : 'right') : (dy > 0 ? 'down' : 'up');
   }
 
   update(dt, duelCam, ragdoll, enemyRagdoll, pose, audio) {
@@ -90,10 +103,17 @@ export class PlayerController {
     const bob = 0.035 * Math.abs(Math.sin(pose.walkPhase)) * this.moveBlend;
     pose.setRoot(this.pos, this.yaw, bob);
 
+    if (this.queued && !pose.attacking && this.stamina > 12) {
+      pose.startAttack(this.queued);
+      this.stamina -= 14;
+      if (audio) audio.whoosh(12);
+    }
+    this.queued = null;
+    this.thrustTime -= dt;
     if (this.rmb) {
       pose.mode = 'block';
       pose.handTarget = null;
-    } else if (this.lmb) {
+    } else if (this.lmb || this.thrustTime > 0) {
       pose.mode = 'thrust';
       pose.handTarget = null;
     } else {
@@ -109,7 +129,7 @@ export class PlayerController {
         const d = _hit.distanceTo(_shoulderW);
         if (d > reach) _hit.sub(_shoulderW).setLength(reach).add(_shoulderW);
         _hit.y = Math.max(_hit.y, 0.25);
-        const effort = this.stamina < 20 ? 4 : 16;
+        const effort = (this.stamina < 20 ? 4 : 16) * (pose.speed || 1) ** 2;
         if (!this.hasTarget) { this.smoothTarget.copy(_hit); this.hasTarget = true; }
         const k = 1 - Math.exp(-effort * dt);
         const prev = this.smoothTarget.clone();

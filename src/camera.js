@@ -11,6 +11,7 @@ export class DuelCamera {
   constructor(aspect) {
     this.camera = new THREE.PerspectiveCamera(58, aspect, 0.1, 120);
     this.dist = CFG.camera.dist;
+    this.shake = 0;
     this.smoothPos = new THREE.Vector3(0, 2.5, 6);
     this.smoothLook = new THREE.Vector3(0, 1.2, 0);
     this.lastDir = new THREE.Vector3(0, 0, 1);
@@ -48,6 +49,11 @@ export class DuelCamera {
     this.smoothLook.lerp(_look, k);
     this.camera.position.copy(this.smoothPos);
     this.camera.lookAt(this.smoothLook);
+    if (this.shake > 0.001) {
+      this.camera.position.x += (Math.random() - 0.5) * this.shake;
+      this.camera.position.y += (Math.random() - 0.5) * this.shake;
+      this.shake *= Math.exp(-12 * dt);
+    }
   }
 
   forward(out = new THREE.Vector3()) {

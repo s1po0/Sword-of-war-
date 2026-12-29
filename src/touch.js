@@ -8,7 +8,7 @@ export function initTouch(ctrl, dom) {
   document.body.appendChild(ui);
   const stick = ui.querySelector('#stick');
   const knob = stick.firstChild;
-  let moveId = null, swordId = null, ox = 0, oy = 0, sx = 0, sy = 0;
+  let moveId = null, swordId = null, ox = 0, oy = 0, sx = 0, sy = 0, startX = 0, startY = 0, startT = 0;
 
   const setKeys = (x, y) => {
     const set = (code, on) => (on ? ctrl.keys.add(code) : ctrl.keys.delete(code));
@@ -24,6 +24,7 @@ export function initTouch(ctrl, dom) {
       stick.style.left = ox + 'px'; stick.style.top = oy + 'px'; stick.style.display = 'block';
     } else if (swordId === null) {
       swordId = e.pointerId; sx = e.clientX; sy = e.clientY;
+      startX = sx; startY = sy; startT = e.timeStamp;
     }
     dom.setPointerCapture(e.pointerId);
   });
@@ -43,7 +44,12 @@ export function initTouch(ctrl, dom) {
   });
   const end = (e) => {
     if (e.pointerId === moveId) { moveId = null; stick.style.display = 'none'; knob.style.transform = ''; setKeys(0, 0); }
-    if (e.pointerId === swordId) swordId = null;
+    if (e.pointerId === swordId) {
+      // Quick flick = directional cut; a slow drag just moves the blade.
+      const dx = e.clientX - startX, dy = e.clientY - startY;
+      if (e.type === 'pointerup' && e.timeStamp - startT < 300 && Math.hypot(dx, dy) > 45) ctrl.swipe(dx, dy);
+      swordId = null;
+    }
   };
   dom.addEventListener('pointerup', end);
   dom.addEventListener('pointercancel', end);

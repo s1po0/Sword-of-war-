@@ -86,6 +86,7 @@ function makeFighter(visualChar, spawnPos, yaw, groups, swordGroups, weaponDef, 
   const ghost = cloneCharacter(bindChar);
   const ragdoll = new Ragdoll(world, visualChar, bindChar, ghost, registry, groups, spawnPos, yaw, (r) => onDeath(r, isPlayer));
   const pose = new PoseDriver(bindChar, ghost, assets.character.animations);
+  pose.speed = weaponDef.speedMul;
   const weapon = assets.weapons[weaponDef.id];
   const sword = new Sword(world, ragdoll, weapon, weaponDef, registry, swordGroups);
   scene.add(visualChar.scene);
@@ -142,6 +143,26 @@ const _tipV = new THREE.Vector3();
 const _point = new THREE.Vector3();
 const _dir = new THREE.Vector3();
 let lastClang = 0;
+let hitStop = 0;
+
+function impact(power, mine) {
+  hitStop = 0.04 + power * 0.06;
+  duelCam.shake = 0.04 + power * 0.14;
+  if (mine) navigator.vibrate?.(Math.round(25 + power * 60));
+}
+
+// A blade met a blade: the attacker bounces off; a late block (parry) leaves them open.
+function deflect(a, b) {
+  for (const [att, def] of [[a, b], [b, a]]) {
+    if (!att.pose.striking) continue;
+    att.pose.recoil();
+    if (def.pose.mode === 'block' && def.pose.blockAge < 0.3) {
+      att.ragdoll.staggerTimer = 0.7;
+      if (def === player) ui.banner('پاڕی! 🛡️', 'ئێستا لێی بدە', 800);
+    }
+    impact(0.5, true);
+  }
+}
 
 function swordHitPart(swordEntry, partEntry, c1, c2) {
   const sword = swordEntry.sword;
@@ -167,6 +188,7 @@ function swordHitPart(swordEntry, partEntry, c1, c2) {
     });
   } catch (e) { /* fallback to body center */ }
 
+  impact(Math.min(1, dmg / CFG.sword.maxDamage), true);
   const applied = target.takeHit(partEntry.part, dmg, _dir, _point);
   effects.hitBlood(_point, _dir, Math.min(44, 12 + Math.round(applied)));
   audio.thud(Math.min(1.4, 0.5 + applied / 30));
@@ -184,12 +206,13 @@ function processEvents() {
     if (e1?.kind === 'sword' && e2?.kind === 'part') swordHitPart(e1, e2, c1, c2);
     else if (e2?.kind === 'sword' && e1?.kind === 'part') swordHitPart(e2, e1, c2, c1);
     else if (e1?.kind === 'sword' && e2?.kind === 'sword' && e1.sword.owner !== e2.sword.owner) {
-      const rel = e1.sword.tipVel(_tipV).length();
+      const rel = Math.max(e1.sword.tipVel(_tipV).length(), e2.sword.tipVel(_tipV).length());
       if (rel > CFG.sword.clangSpeed && simTime - lastClang > 0.18) {
         lastClang = simTime;
         e1.sword.tipPos(_point);
         effects.clangSparks(_point);
         audio.clang(Math.min(1.5, rel / 8));
+        if (player && enemy) deflect(player, enemy);
       }
     } else if ((e1?.kind === 'sword' && !e2) || (e2?.kind === 'sword' && !e1)) {
       const s = (e1 || e2).sword;
@@ -302,7 +325,8 @@ function frame(now) {
     slowmoTimer -= realDt;
     if (slowmoTimer <= 0) timeScale = 1;
   }
-  acc += realDt * timeScale;
+  hitStop -= realDt;
+  acc += realDt * (hitStop > 0 ? 0.08 : timeScale);
   let steps = 0;
   while (acc >= CFG.physDt && steps < 4) {
     stepSim(CFG.physDt);

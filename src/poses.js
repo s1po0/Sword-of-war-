@@ -13,6 +13,14 @@ const CHILD = {
   RightUpLeg: 'RightLeg', RightLeg: 'RightFoot', RightFoot: 'RightToeBase',
 };
 
+// Wind-up (w) and strike (s) directions for upper arm, forearm, hand. x > 0 = outward to the right.
+const CUTS = {
+  down: { w: [[0.55, 0.55, -0.62], [0.3, 0.85, -0.4], [0.2, 0.95, -0.2]], s: [[-0.1, -0.2, 0.97], [0, -0.42, 0.9], [0, -0.5, 0.86]] },
+  right: { w: [[0.9, 0.1, -0.1], [0.8, 0.3, 0.2], [0.9, 0.2, -0.3]], s: [[-0.35, -0.1, 0.9], [-0.7, 0, 0.7], [-0.9, -0.05, 0.4]] },
+  left: { w: [[-0.35, 0, 0.8], [-0.85, 0.35, 0.35], [-0.85, 0.5, -0.2]], s: [[0.5, 0, 0.85], [0.65, 0, 0.75], [0.9, -0.05, 0.4]] },
+  up: { w: [[0.4, -0.9, -0.2], [0.3, -0.85, 0.3], [0.2, -0.9, -0.3]], s: [[0, 0.35, 0.93], [-0.2, 0.7, 0.7], [-0.2, 0.85, 0.45]] },
+};
+
 function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 function lerpDir(a, b, t, out) { return out.copy(a).lerp(b, t).normalize(); }
 
@@ -80,11 +88,19 @@ export class PoseDriver {
     b.updateMatrixWorld(true);
   }
 
-  startAttack() { this.attackT = 0; }
+  // Heavier weapons (speed < 1) swing slower.
+  startAttack(dir = 'down') { this.cut = CUTS[dir]; this.attackT = 0; }
+  // Blade was stopped: skip straight to recovery.
+  recoil() {
+    const { windup, strike } = this.attackDur;
+    if (this.attackT >= 0 && this.attackT < windup + strike) this.attackT = windup + strike;
+  }
+  get striking() { return this.attackT > this.attackDur.windup * 0.8 && this.attackT < this.attackDur.windup + this.attackDur.strike + 0.05; }
   get attacking() { return this.attackT >= 0; }
 
   update(dt, opts) {
     const { moveBlend = 0, t = 0 } = opts;
+    this.blockAge = this.mode === 'block' ? (this.blockAge || 0) + dt : 0;
     this.walkPhase += dt * (4.4 + moveBlend * 3.2) * Math.max(moveBlend, 0.12);
     if (this.idleAction && this.walkAction) {
       this.idleAction.weight = 1 - moveBlend;
@@ -133,10 +149,11 @@ export class PoseDriver {
 
   updateRightArm(dt, sR) {
     if (this.attackT >= 0) {
-      this.attackT += dt;
+      this.attackT += dt * (this.speed || 1);
       const { windup, strike, recover } = this.attackDur;
-      const W = { up: new THREE.Vector3(sR * 0.55, 0.55, -0.62), fore: new THREE.Vector3(sR * 0.3, 0.85, -0.4), hand: new THREE.Vector3(sR * 0.2, 0.95, -0.2) };
-      const S = { up: new THREE.Vector3(sR * -0.1, -0.2, 0.97), fore: new THREE.Vector3(0, -0.42, 0.9), hand: new THREE.Vector3(0, -0.5, 0.86) };
+      const dirs = (list) => { const [up, fore, hand] = list.map(([x, y, z]) => new THREE.Vector3(x * sR, y, z).normalize()); return { up, fore, hand }; };
+      const W = dirs(this.cut.w);
+      const S = dirs(this.cut.s);
       const G = this.guardDirs(sR);
       let up, fore, hand;
       if (this.attackT < windup) {
