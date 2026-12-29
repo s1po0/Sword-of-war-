@@ -3,7 +3,15 @@ import { CFG } from './config.js';
 import { avoidPillars } from './nav.js';
 
 const _f = new THREE.Vector3();
-const UP = new THREE.Vector3(0, 1, 0);
+const CUT_DIRS = ['right', 'right', 'down', 'left', 'up'];
+
+// One personality per round, in turn.
+export const STYLES = [
+  { name: 'توندوتیژ', aggression: 1.25, block: 0.6, feint: 0.08, cooldown: 0.75, attackCost: 22, regen: 24 },
+  { name: 'بەرگریکار', aggression: 0.75, block: 1.7, feint: 0.1, cooldown: 1.15, attackCost: 18, regen: 26 },
+  { name: 'فێڵباز', aggression: 1, block: 1, feint: 0.45, cooldown: 1, attackCost: 18, regen: 24 },
+];
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 export class EnemyController {
   constructor(round = 1) {
@@ -19,9 +27,32 @@ export class EnemyController {
     this.speed = CFG.enemy.walkSpeed + (round - 1) * 0.18;
     this.stepPhase = 0;
     this.onStep = null;
+    this.style = STYLES[(round - 1) % STYLES.length];
+    this.stamina = 100;
+    this.tired = false;
+    this.feintAt = null;
+    this.seen = { up: 0, down: 0, left: 0, right: 0 }; // the player's cuts so far
+    this.playerWasAttacking = false;
   }
 
-  update(dt, playerRagdoll, playerSword, ragdoll, pose, audio) {
+  // Remember the player's cuts; a favourite one gets read and blocked far more often.
+  watch(playerPose, dist) {
+    const now = !!playerPose?.attacking;
+    if (now && !this.playerWasAttacking) {
+      const dir = playerPose.cutName;
+      this.seen[dir]++;
+      const total = Object.values(this.seen).reduce((a, b) => a + b, 0);
+      const habit = total >= 4 ? this.seen[dir] / total : 0;
+      const chance = CFG.enemy.blockChance * this.style.block + Math.max(0, habit - 0.35);
+      if (dist < 2.4 && this.stamina > 25 && !this.helpless && Math.random() < Math.min(0.85, chance)) {
+        this.blockTimer = 0.55;
+        this.stamina -= 3;
+      }
+    }
+    this.playerWasAttacking = now;
+  }
+
+  update(dt, playerRagdoll, playerSword, ragdoll, pose, audio, playerPose) {
     if (ragdoll.dead) {
       pose.mode = 'guard';
       return;
@@ -36,20 +67,36 @@ export class EnemyController {
     this.thinkTimer -= dt;
     if (this.blockTimer > 0) this.blockTimer -= dt;
 
+    const style = this.style;
+    if (!pose.attacking) this.stamina = Math.min(100, this.stamina + style.regen * dt * (this.blockTimer > 0 ? 0.3 : 1));
+    if (this.stamina < 15) this.tired = true;
+    else if (this.stamina > 45) this.tired = false;
+    this.watch(playerPose, dist);
+    if (this.feintAt !== null && pose.attackT >= this.feintAt) {
+      pose.feint(pick(['down', 'left', 'right', 'up'].filter((d) => d !== pose.cutName)));
+      this.feintAt = null;
+    }
+    if (!pose.attacking) this.feintAt = null;
+
     const playerThreat = playerSword && !playerSword.dropped && playerSword.tipVel().length() > 7 && dist < 2.4;
 
     if (this.thinkTimer <= 0 && !pose.attacking) {
       this.thinkTimer = 0.14 + Math.random() * 0.1;
-      const agg = CFG.enemy.aggression + this.round * 0.05;
-      if (playerThreat && Math.random() < CFG.enemy.blockChance) {
+      const agg = (CFG.enemy.aggression + this.round * 0.05) * style.aggression;
+      // Free mouse swings have no named direction: react to the blade itself.
+      if (playerThreat && !playerPose?.attacking && Math.random() < CFG.enemy.blockChance * style.block) {
         this.blockTimer = 0.4 + Math.random() * 0.3;
         this.state = 'block';
+      } else if (this.tired) {
+        this.state = 'retreat';
       } else if (dist > CFG.enemy.attackRange * 0.92) {
         this.state = 'approach';
       } else if (this.cooldown <= 0 && Math.random() < agg) {
-        pose.startAttack(['right', 'right', 'down', 'left', 'up'][Math.floor(Math.random() * 5)]);
+        pose.startAttack(pick(CUT_DIRS));
+        this.stamina -= style.attackCost;
+        if (Math.random() < style.feint) this.feintAt = pose.attackDur.windup * 0.7;
         const [a, b] = CFG.enemy.attackCooldown;
-        this.cooldown = (a + Math.random() * (b - a)) * Math.max(0.55, 1 - this.round * 0.08);
+        this.cooldown = (a + Math.random() * (b - a)) * style.cooldown * Math.max(0.55, 1 - this.round * 0.08);
         this.state = 'attack';
       } else {
         this.state = 'circle';
@@ -64,6 +111,9 @@ export class EnemyController {
         const goal = this.nav ? this.nav.next(this.pos, pp) : pp;
         const gx = goal.x - this.pos.x, gz = goal.z - this.pos.z, gd = Math.hypot(gx, gz) || 1;
         vx = gx / gd * this.speed; vz = gz / gd * this.speed;
+        moving = true;
+      } else if (this.state === 'retreat' && dist < 3) {
+        vx = -dx / (dist || 1) * this.speed * 0.6; vz = -dz / (dist || 1) * this.speed * 0.6;
         moving = true;
       } else if (this.state === 'circle') {
         const rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw);

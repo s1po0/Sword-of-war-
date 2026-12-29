@@ -83,6 +83,8 @@ export class PoseDriver {
 
   // Heavier weapons (speed < 1) swing slower.
   startAttack(dir = 'down') { this.cutName = dir; this.cut = CUTS[dir]; this.attackT = 0; }
+  // Fake: abandon the wind-up and cut from another side.
+  feint(dir) { this.cutName = dir; this.cut = CUTS[dir]; this.attackT = this.attackDur.windup * 0.4; }
   // Blade was stopped: skip straight to recovery.
   recoil() {
     const { windup, strike } = this.attackDur;

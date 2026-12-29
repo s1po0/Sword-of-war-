@@ -276,7 +276,7 @@ function stepSim(dt) {
     tickWounds(enemy, playerCtrl.enemyCtrl, dt);
     renderer.domElement.style.filter = player.wounds.dizzy > 0 && !player.ragdoll.dead ? 'blur(2.5px) saturate(0.6)' : '';
     playerCtrl.update(dt, duelCam, player.ragdoll, enemy.ragdoll, player.pose, audio);
-    playerCtrl.enemyCtrl.update(dt, player.ragdoll, player.sword, enemy.ragdoll, enemy.pose, audio);
+    playerCtrl.enemyCtrl.update(dt, player.ragdoll, player.sword, enemy.ragdoll, enemy.pose, audio, player.pose);
     enemy.pose.update(dt, { moveBlend: playerCtrl.enemyCtrl.moveBlend, t: simTime });
   } else {
     player.pose.setRoot(playerCtrl.pos, playerCtrl.yaw, 0);
@@ -318,7 +318,7 @@ ui.onStart = async (weaponId) => {
   ui.hideMenu();
   ui.hideEnd();
   ui.showHUD();
-  ui.banner('ڕاوندی ١', 'بجەنگە! ⚔️');
+  ui.banner('ڕاوندی ١', 'دوژمن: ' + playerCtrl.enemyCtrl.style.name);
 };
 
 ui.onRestart = () => {
@@ -329,7 +329,7 @@ ui.onRestart = () => {
   state = 'playing';
   ui.hideEnd();
   ui.showHUD();
-  ui.banner('ڕاوندی ' + round, 'بجەنگە! ⚔️');
+  ui.banner('ڕاوندی ' + round, 'دوژمن: ' + playerCtrl.enemyCtrl.style.name);
 };
 
 ui.onMute = () => audio.toggleMute();
