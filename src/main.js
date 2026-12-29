@@ -388,6 +388,12 @@ function processEvents() {
   });
 }
 
+function grip(f) {
+  if (f.sword.dropped) return;
+  f.ragdoll.holdHilt('R');
+  if (!f.shield) f.ragdoll.holdHilt('L', 0.09);
+}
+
 function stepSim(dt) {
   simTime += dt;
   if (state === 'playing' && enemy) {
@@ -417,6 +423,7 @@ function stepSim(dt) {
   processEvents();
 
   player.ragdoll.driveSkeleton();
+  grip(player);
   player.sword.update();
   updateGibs(player);
   player.shield?.update(playerCtrl.yaw);
@@ -424,6 +431,7 @@ function stepSim(dt) {
   if (pSpeed > 9) audio.whoosh(pSpeed);
   if (enemy) {
     enemy.ragdoll.driveSkeleton();
+    grip(enemy);
     enemy.sword.update();
     updateGibs(enemy);
     enemy.shield?.update(playerCtrl.enemyCtrl.yaw);

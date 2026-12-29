@@ -122,7 +122,7 @@ export function wearArmor(ragdoll, dressed) {
   plate.scale.z = 0.78;
   const belt = mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.06, 24, 1, true), leather, 0, 0.03 - torso.len * 0.41, 0);
   belt.scale.z = 0.8;
-  for (const m of [dome, rim, nasal]) fit(head, m);
+  for (const m of [dome, rim, nasal]) { if (dressed) m.position.y -= 0.022; fit(head, m); }
   if (!dressed) for (const m of [plate, belt]) fit(torso, m);
 }
 

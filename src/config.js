@@ -70,10 +70,10 @@ export const CASTLES = [
 
 export const WEAPONS = [
   { id: 'khanjar', name: 'خەنجەر', nameEn: 'Khanjar', length: 0.55, grip: 0.07, massMul: 0.5, dmgMul: 1.15, speedMul: 1.3 },
-  { id: 'medieval', file: 'sword_medieval.glb', name: 'شمشێری مێژوویی', nameEn: 'Medieval Sword', length: 1.05, massMul: 1.0, dmgMul: 1.0, speedMul: 1.0 },
-  { id: 'ornate', file: 'sword_ornate.glb', name: 'شمشێری نەخشێنراو', nameEn: 'Ornate Sword', length: 1.12, massMul: 1.1, dmgMul: 1.15, speedMul: 0.9 },
-  { id: 'katana', file: 'katana.glb', name: 'کاتانا', nameEn: 'Katana', length: 1.0, massMul: 0.8, dmgMul: 1.05, speedMul: 1.2 },
-  { id: 'heavy', file: 'sword_heavy.glb', name: 'شمشێری قورس', nameEn: 'Heavy Sword', length: 1.25, massMul: 1.5, dmgMul: 1.35, speedMul: 0.75 },
+  { id: 'medieval', file: 'sword_medieval.glb', name: 'شمشێری مێژوویی', nameEn: 'Medieval Sword', length: 1.05, grip: 0.25, massMul: 1.0, dmgMul: 1.0, speedMul: 1.0 },
+  { id: 'ornate', file: 'sword_ornate.glb', name: 'شمشێری نەخشێنراو', nameEn: 'Ornate Sword', length: 1.12, grip: 0.17, massMul: 1.1, dmgMul: 1.15, speedMul: 0.9 },
+  { id: 'katana', file: 'katana.glb', name: 'کاتانا', nameEn: 'Katana', length: 1.0, grip: 0.23, massMul: 0.8, dmgMul: 1.05, speedMul: 1.2 },
+  { id: 'heavy', file: 'sword_heavy.glb', name: 'شمشێری قورس', nameEn: 'Heavy Sword', length: 1.25, grip: 0.23, massMul: 1.5, dmgMul: 1.35, speedMul: 0.75 },
   // grip: hand's distance from the butt. head: how far up the shaft the sharp part starts (-1..1).
   { id: 'spear', name: 'ڕم', nameEn: 'Spear', length: 1.3 * 1.45, grip: 0.55, head: 0.65, massMul: 1.0, dmgMul: 1.1, speedMul: 0.95 },
   { id: 'axe', name: 'تەور', nameEn: 'War Axe', length: 1.0, grip: 0.1, head: 0.45, massMul: 1.4, dmgMul: 1.4, speedMul: 0.8 },

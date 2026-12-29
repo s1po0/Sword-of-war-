@@ -58,6 +58,16 @@ export async function loadMan(url, id, bind) {
     return lo > hi ? 0 : (lo + hi) / 2;
   };
 
+  // Close the open hand: roll everything past the knuckles round a grip, palm downwards.
+  const curl = (p, axis) => {
+    const along = p.dot(axis), knuckle = 0.075 * k, r = 0.026;
+    if (along <= knuckle) return;
+    const up = new THREE.Vector3(0, 1, 0).addScaledVector(axis, -axis.y).normalize();
+    const h = p.dot(up), a = Math.min((along - knuckle) / r, 3.6);
+    p.addScaledVector(axis, knuckle + (r + h) * Math.sin(a) - along);
+    p.addScaledVector(up, -r + (r + h) * Math.cos(a) - h);
+  };
+
   const segments = [];
   for (const [side, sign] of [['Left', left], ['Right', -left]]) {
     for (const [name, end, from, to, radius] of LIMBS) {
@@ -69,10 +79,12 @@ export async function loadMan(url, id, bind) {
       const turn = new THREE.Quaternion().setFromUnitVectors(da.clone().normalize(), dB.clone().normalize());
       segments.push({
         bone: side + name, a, b, radius, sign, arm: name.includes('Arm') || name === 'Hand',
-        move(q, out) {
-          out.copy(q).sub(a).applyQuaternion(turn);
+        fist: name === 'Hand', shoulder: name === 'Arm',
+        move(q, out, f = 1) { // f < 1: swung only part of the way, for skin round the shoulder
+          out.copy(q).sub(a).applyQuaternion(f < 1 ? new THREE.Quaternion().slerp(turn, f) : turn);
           const axis = dB.clone().normalize(), along = out.dot(axis);
           out.addScaledVector(axis, -along).multiplyScalar(k).addScaledVector(axis, along * dB.length() / da.length());
+          if (name === 'Hand') curl(out, axis);
           return out.add(A);
         },
       });
@@ -124,11 +136,25 @@ export async function loadMan(url, id, bind) {
     const best = scores.slice(0, 3);
     const total = best.reduce((t, x) => t + x[0], 0);
     sum.set(0, 0, 0);
-    best.forEach(([w, n], j) => {
+    const mix = best.map(([w, n]) => [w / total, n]);
+    // Shoulder plates stay with the chest; the arm takes over gradually below the joint.
+    let spare = 0;
+    const bake = mix.map(([w, n]) => [w, n, 1]);
+    for (const [j, m] of mix.entries()) {
+      const s = segments[m[1]];
+      if (!s.shoulder) continue;
+      const dir = s.b.clone().sub(s.a).normalize();
+      const f = THREE.MathUtils.smoothstep(v.clone().sub(s.a).dot(dir), -0.02, 0.13);
+      spare += m[0] * (1 - f);
+      bake[j][2] = f;
+      m[0] *= f;
+    }
+    if (spare > 0) mix.push([spare, names.indexOf('Spine2')]);
+    mix.forEach(([w, n], j) => {
       skinIndex[i * 4 + j] = n;
-      skinWeight[i * 4 + j] = w / total;
-      sum.addScaledVector(segments[n].move(v, out), w / total);
+      skinWeight[i * 4 + j] = w;
     });
+    for (const [w, n, f] of bake) sum.addScaledVector(segments[n].move(v, out, f), w);
     sum.toArray(pos, i * 3);
   }
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(skinIndex, 4));

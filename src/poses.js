@@ -120,9 +120,11 @@ export class PoseDriver {
   gripWithLeft(sL) {
     const bones = this.ghost.bones;
     const rh = bones.RightHand.getWorldPosition(new THREE.Vector3());
-    const rq = bones.RightForeArm.getWorldPosition(new THREE.Vector3());
-    const target = rh.clone().addScaledVector(rh.clone().sub(rq).normalize(), -0.07);
     const shoulder = bones.LeftArm.getWorldPosition(new THREE.Vector3());
+    // Just below the right fist on the hilt, the wrist a little short of it.
+    const blade = bones.RightHandIndex1.getWorldPosition(new THREE.Vector3()).sub(rh).normalize();
+    const target = rh.clone().addScaledVector(blade, -0.04);
+    target.addScaledVector(target.clone().sub(shoulder).normalize(), -0.06);
     const l1 = this.bind.LeftArm.len, l2 = this.bind.LeftForeArm.len;
     const to = target.sub(shoulder);
     const d = THREE.MathUtils.clamp(to.length(), 0.08, (l1 + l2) * 0.999);

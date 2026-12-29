@@ -133,6 +133,7 @@ export class Ragdoll {
         def, body, collider, bone, len,
         ghostBone: ghost.bones[def.bone],
         offsetM, quatOffset,
+        boneQ, boneDir: dir,
         supportOffset: mid.clone().sub(p0),
         bindMid: mid,
         depth: boneDepth(bone),
@@ -255,6 +256,35 @@ export class Ragdoll {
       _m2.decompose(p.bone.position, p.bone.quaternion, p.bone.scale);
       p.bone.updateMatrixWorld(true);
     }
+  }
+
+  // Looks only: the physics hand lies along the hilt, so turn the drawn hand to cross it,
+  // fist on the grip. `back` is how far down the hilt this hand sits.
+  holdHilt(side, back = 0) {
+    const hand = this.parts['hand' + side];
+    if (this.dead || this.severed.has('hand' + side)) return;
+    const main = this.parts.handR.body;
+    const blade = new THREE.Vector3(0, 1, 0).applyQuaternion(_q1.copy(main.rotation()));
+    const grip = new THREE.Vector3().copy(main.translation()).addScaledVector(blade, -back);
+    const elbow = this.parts['forearm' + side].bone.getWorldPosition(new THREE.Vector3());
+    const want = grip.clone().sub(elbow).normalize();
+    want.addScaledVector(blade, -want.dot(blade));
+    if (want.lengthSq() < 0.05) want.y -= 0.3;
+    want.normalize();
+    // The fist was baked with the thumb forward (+Z) and palm down: lay the thumb along the blade.
+    const basis = (finger, thumb) => {
+      const z = thumb.clone().addScaledVector(finger, -thumb.dot(finger)).normalize();
+      return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(finger, new THREE.Vector3().crossVectors(z, finger), z));
+    };
+    const turn = basis(want, blade).multiply(basis(hand.boneDir, new THREE.Vector3(0, 0, 1)).invert());
+    const palm = new THREE.Vector3(0, -0.026, 0).applyQuaternion(turn);
+    const wrist = grip.clone().addScaledVector(want, -0.075).sub(palm);
+    const bone = hand.bone;
+    if (wrist.distanceTo(bone.getWorldPosition(_v1)) > 0.3) return; // arm is elsewhere
+    const q = turn.multiply(hand.boneQ);
+    bone.quaternion.copy(bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q));
+    bone.position.copy(bone.parent.worldToLocal(wrist));
+    bone.updateMatrixWorld(true);
   }
 
   knockTimer = 0;
