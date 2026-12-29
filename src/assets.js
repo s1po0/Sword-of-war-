@@ -34,32 +34,8 @@ export async function loadCharacter(url) {
   const gltf = await load(url);
   const scene = gltf.scene;
   scene.updateMatrixWorld(true);
-
-  // Sketchfab FBX conversion left the skeleton ~90x smaller than the mesh.
-  // Rescale bone translations to match the mesh, then rebuild skinning inverses.
-  const allBones = [];
-  const skinned = [];
-  scene.traverse((o) => {
-    if (o.isBone) allBones.push(o);
-    if (o.isSkinnedMesh) skinned.push(o);
-  });
-  const meshBox = new THREE.Box3();
-  for (const m of skinned) {
-    m.geometry.computeBoundingBox();
-    meshBox.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld));
-  }
-  const skelBox = new THREE.Box3();
-  const wp = new THREE.Vector3();
-  for (const b of allBones) skelBox.expandByPoint(b.getWorldPosition(wp));
-  const meshH = meshBox.getSize(new THREE.Vector3()).y;
-  const skelH = skelBox.getSize(new THREE.Vector3()).y;
-  const k = skelH > 1e-6 ? meshH / skelH : 1;
-  if (k > 2 || k < 0.5) {
-    for (const b of allBones) b.position.multiplyScalar(k);
-    scene.updateMatrixWorld(true);
-    for (const m of skinned) m.skeleton.calculateInverses();
-  }
-
+  // The source model renders at full size via its skinning matrices; normalize by the
+  // skinned bounds (setFromObject), leaving the original skinning untouched.
   const box = new THREE.Box3().setFromObject(scene);
   const size = box.getSize(new THREE.Vector3());
   const s = CFG.charHeight / size.y;
@@ -77,6 +53,30 @@ export async function loadCharacter(url) {
   });
   const bones = mapBones(scene);
   return { scene, bones, height: CFG.charHeight };
+}
+
+export function skeletonHeight(char) {
+  char.scene.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  const wp = new THREE.Vector3();
+  char.scene.traverse((o) => { if (o.isBone) box.expandByPoint(o.getWorldPosition(wp)); });
+  return box.getSize(new THREE.Vector3()).y;
+}
+
+// The visual skeleton is tiny (the mesh is enlarged by skinning matrices). Physics needs a
+// human-scale skeleton, so we scale a clone's bone translations by K around the armature root.
+export function scaleSkeleton(char, k) {
+  const inner = char.scene.children[0] || char.scene;
+  char.scene.traverse((o) => { if (o.isBone) o.position.multiplyScalar(k); });
+  char.scene.updateMatrixWorld(true);
+  const box = new THREE.Box3();
+  const wp = new THREE.Vector3();
+  char.scene.traverse((o) => { if (o.isBone) box.expandByPoint(o.getWorldPosition(wp)); });
+  const c = box.getCenter(new THREE.Vector3());
+  inner.position.x -= c.x;
+  inner.position.z -= c.z;
+  inner.position.y -= box.min.y;
+  char.scene.updateMatrixWorld(true);
 }
 
 export function cloneCharacter(char) {
@@ -122,14 +122,14 @@ export async function loadWeapon(url, targetLength) {
   return { scene: wrap, axis, length: targetLength, halfLen: targetLength / 2 };
 }
 
-export async function loadFort(url) {
+export async function loadCastle(url, footprint) {
   const gltf = await load(url);
   const scene = gltf.scene;
   scene.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(scene);
   const size = box.getSize(new THREE.Vector3());
   const horiz = Math.max(size.x, size.z);
-  const s = 36 / horiz;
+  const s = footprint / horiz;
   scene.scale.setScalar(s);
   scene.updateMatrixWorld(true);
   const box2 = new THREE.Box3().setFromObject(scene);
@@ -156,7 +156,5 @@ export async function loadAllAssets(weaponDefs) {
   for (const w of weaponDefs) {
     weapons[w.id] = await loadWeapon(base + w.file, w.length);
   }
-  let fort = null;
-  try { fort = await loadFort(base + 'fort.glb'); } catch (e) { console.warn('fort unavailable', e); }
-  return { character, weapons, fort };
+  return { character, weapons };
 }
