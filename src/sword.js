@@ -90,6 +90,7 @@ export class Sword {
   drop() {
     if (this.dropped) return;
     this.dropped = true;
+    this.body.setGravityScale(1, true);
     try { this.world.removeImpulseJoint(this.joint, true); } catch (e) { /* gone */ }
   }
 

@@ -50,9 +50,27 @@ export class Effects {
     this.blood = new ParticlePool(scene, 700, 0x7a0d0d, 0.055);
     this.sparks = new ParticlePool(scene, 250, 0xffcf7a, 0.04, THREE.AdditiveBlending);
     this.sparks.gravity = -4;
+    const geo = new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshStandardMaterial({ color: 0x3d0303, roughness: 0.25, transparent: true, opacity: 0.85, depthWrite: false });
+    this.splats = Array.from({ length: 60 }, () => {
+      const m = new THREE.Mesh(geo, mat);
+      m.visible = false;
+      scene.add(m);
+      return m;
+    });
+    this.splat = 0;
   }
 
   hitBlood(p, dir, amount = 26) { this.blood.spawn(p, dir, amount); }
+  // Pool of blood left on the floor under a point.
+  stain(p, size = 0.1) {
+    const m = this.splats[this.splat = (this.splat + 1) % this.splats.length];
+    m.position.set(p.x + (Math.random() - 0.5) * 0.4, 0.052 + this.splat * 1e-4, p.z + (Math.random() - 0.5) * 0.4);
+    m.scale.set(size * (0.6 + Math.random()), 1, size * (0.6 + Math.random()));
+    m.rotation.y = Math.random() * 6.28;
+    m.visible = true;
+  }
+  clearStains() { for (const m of this.splats) m.visible = false; }
   clangSparks(p) { this.sparks.spawn(p, new THREE.Vector3(0, 0.6, 0), 16, 2.4, 1.6); }
   update(dt) { this.blood.update(dt); this.sparks.update(dt); }
 }

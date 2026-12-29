@@ -56,6 +56,7 @@ export class EnemyController {
       }
     }
 
+    if (this.helpless) this.cooldown = Math.max(this.cooldown, 0.8);
     let vx = 0, vz = 0, moving = false;
     if (!pose.attacking && this.blockTimer <= 0) {
       if (this.state === 'approach' && dist > 1.35) {
@@ -69,8 +70,8 @@ export class EnemyController {
         moving = true;
       }
     }
-    this.pos.x += vx * dt;
-    this.pos.z += vz * dt;
+    this.pos.x += vx * dt * (this.slow ?? 1);
+    this.pos.z += vz * dt * (this.slow ?? 1);
     const lim = CFG.arenaRadius - 0.7;
     const rr = Math.hypot(this.pos.x, this.pos.z);
     if (rr > lim) { this.pos.x *= lim / rr; this.pos.z *= lim / rr; }

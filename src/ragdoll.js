@@ -195,7 +195,10 @@ export class Ragdoll {
     this.resetForces();
     if (this.dead) return;
     this.ghost.scene.updateMatrixWorld(true);
-    if (this.staggerTimer > 0) {
+    if (this.knockTimer > 0) {
+      this.knockTimer -= dt;
+      this.strength = 0;
+    } else if (this.staggerTimer > 0) {
       this.staggerTimer -= dt;
       this.strength = CFG.ragdoll.staggerStrength;
     } else {
@@ -236,6 +239,8 @@ export class Ragdoll {
       p.bone.updateMatrixWorld(true);
     }
   }
+
+  knockTimer = 0;
 
   takeHit(partKey, dmg, dir, point) {
     if (this.dead) return;

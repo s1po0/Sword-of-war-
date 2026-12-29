@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Wounds, hitKind, addGash } from './wounds.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import './style.css';
@@ -91,7 +92,7 @@ function makeFighter(visualChar, spawnPos, yaw, groups, swordGroups, weaponDef, 
   const sword = new Sword(world, ragdoll, weapon, weaponDef, registry, swordGroups);
   scene.add(visualChar.scene);
   scene.add(sword.visual);
-  return { ragdoll, pose, sword, ghost, weaponDef, visualChar };
+  return { ragdoll, pose, sword, ghost, weaponDef, visualChar, swordGroups, wounds: new Wounds() };
 }
 
 function disposeFighter(f) {
@@ -105,6 +106,8 @@ function disposeFighter(f) {
 function setupRound(showcase) {
   disposeFighter(player);
   disposeFighter(enemy);
+  effects.clearStains();
+  renderer.domElement.style.filter = '';
   endScheduled = false;
   timeScale = 1;
   slowmoTimer = 0;
@@ -164,6 +167,22 @@ function deflect(a, b) {
   }
 }
 
+// Injuries tick every step: bleeding, picking the sword back up, slowed or helpless fighters.
+function tickWounds(f, ctrl, dt) {
+  const w = f.wounds, r = f.ragdoll;
+  if (w.update(dt, r)) effects.stain(r.pos(_point), 0.07);
+  if (f.sword.dropped && !r.dead && w.disarmed <= 0 && r.knockTimer <= 0) {
+    f.sword.dispose(registry);
+    scene.remove(f.sword.visual);
+    f.sword = new Sword(world, r, assets.weapons[f.weaponDef.id], f.weaponDef, registry, f.swordGroups);
+    scene.add(f.sword.visual);
+  }
+  const down = r.knockTimer > 0;
+  ctrl.slow = down ? 0 : 1 - w.limp;
+  ctrl.helpless = down || w.disarmed > 0;
+  if (ctrl.helpless) f.pose.attackT = -1;
+}
+
 function swordHitPart(swordEntry, partEntry, c1, c2) {
   const sword = swordEntry.sword;
   const target = partEntry.ragdoll;
@@ -175,7 +194,6 @@ function swordHitPart(swordEntry, partEntry, c1, c2) {
   if (now - last < 0.25) return;
   sword.lastHitAt.set(partEntry.part, now);
 
-  const dmg = Math.min((speed - CFG.sword.minDamageSpeed) * CFG.sword.damageScale * sword.def.dmgMul, CFG.sword.maxDamage);
   _dir.copy(_tipV).normalize();
   const body = target.parts[partEntry.part].body;
   const bt = body.translation();
@@ -188,8 +206,22 @@ function swordHitPart(swordEntry, partEntry, c1, c2) {
     });
   } catch (e) { /* fallback to body center */ }
 
+  const kind = hitKind(sword, _point, _tipV);
+  const dmg = (kind === 'blunt' ? 0.6 : kind === 'pierce' ? 1.15 : 1) * Math.min((speed - CFG.sword.minDamageSpeed) * CFG.sword.damageScale * sword.def.dmgMul, CFG.sword.maxDamage);
   impact(Math.min(1, dmg / CFG.sword.maxDamage), true);
+  const victim = target === player.ragdoll ? player : enemy;
+  const what = victim.wounds.hit(partEntry.part, dmg, kind, target);
   const applied = target.takeHit(partEntry.part, dmg, _dir, _point);
+  if (kind === 'blunt') target.staggerTimer *= 1.8;
+  else addGash(victim, partEntry.part, _point, _dir);
+  effects.stain(_point, 0.08 + dmg * 0.004);
+  const me = victim === player;
+  if (what.disarm) {
+    victim.sword.drop();
+    ui.banner(me ? 'چەکەکەت کەوت! 🖐️' : 'چەکی دوژمن کەوت!', '', 900);
+  } else if (what.knock) ui.banner(me ? 'کەوتیت!' : 'دوژمن کەوت!', '', 800);
+  else if (what.dizzy && !me) ui.banner('دوژمن گێژ بوو 💫', '', 700);
+  else if (what.limp && me) ui.banner('قاچت بریندارە 🦵', '', 700);
   effects.hitBlood(_point, _dir, Math.min(44, 12 + Math.round(applied)));
   audio.thud(Math.min(1.4, 0.5 + applied / 30));
   audio.clang(0.35);
@@ -230,6 +262,9 @@ function processEvents() {
 function stepSim(dt) {
   simTime += dt;
   if (state === 'playing' && enemy) {
+    tickWounds(player, playerCtrl, dt);
+    tickWounds(enemy, playerCtrl.enemyCtrl, dt);
+    renderer.domElement.style.filter = player.wounds.dizzy > 0 && !player.ragdoll.dead ? 'blur(2.5px) saturate(0.6)' : '';
     playerCtrl.update(dt, duelCam, player.ragdoll, enemy.ragdoll, player.pose, audio);
     playerCtrl.enemyCtrl.update(dt, player.ragdoll, player.sword, enemy.ragdoll, enemy.pose, audio);
     enemy.pose.update(dt, { moveBlend: playerCtrl.enemyCtrl.moveBlend, t: simTime });

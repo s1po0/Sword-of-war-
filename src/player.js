@@ -79,7 +79,7 @@ export class PlayerController {
     if (this.keys.has('KeyA')) _wish.sub(_r);
     const moving = _wish.lengthSq() > 0;
     const running = this.keys.has('ShiftLeft') && this.stamina > 5;
-    const speed = running ? CFG.player.runSpeed : CFG.player.walkSpeed;
+    const speed = (running ? CFG.player.runSpeed : CFG.player.walkSpeed) * (this.slow ?? 1);
     if (moving) {
       _wish.normalize();
       this.pos.addScaledVector(_wish, speed * dt);
@@ -103,6 +103,7 @@ export class PlayerController {
     const bob = 0.035 * Math.abs(Math.sin(pose.walkPhase)) * this.moveBlend;
     pose.setRoot(this.pos, this.yaw, bob);
 
+    if (this.helpless) { this.queued = null; this.thrustTime = 0; pose.mode = 'guard'; pose.handTarget = null; return; }
     if (this.queued && !pose.attacking && this.stamina > 12) {
       pose.startAttack(this.queued);
       this.stamina -= 14;
