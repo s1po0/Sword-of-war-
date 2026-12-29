@@ -102,8 +102,8 @@ export class Ragdoll {
         RAPIER.RigidBodyDesc.dynamic()
           .setTranslation(wMid.x, wMid.y, wMid.z)
           .setRotation({ x: wQuat.x, y: wQuat.y, z: wQuat.z, w: wQuat.w })
-          .setLinearDamping(0.4)
-          .setAngularDamping(0.7)
+          .setLinearDamping(3.0)
+          .setAngularDamping(3.0)
           .setCanSleep(false)
           .setCcdEnabled(true)
       );
@@ -120,11 +120,11 @@ export class Ragdoll {
       );
       registry.set(collider.handle, { kind: 'part', ragdoll: this, part: def.key });
 
-      const bodyM = new THREE.Matrix4().compose(wMid, wQuat, new THREE.Vector3(1, 1, 1));
+      const bodyM = new THREE.Matrix4().compose(mid, quat, new THREE.Vector3(1, 1, 1));
       const boneM = bone.matrixWorld.clone();
       const offsetM = bodyM.clone().invert().multiply(boneM);
       const boneQ = bindBone.getWorldQuaternion(new THREE.Quaternion());
-      const quatOffset = wQuat.clone().invert().multiply(boneQ);
+      const quatOffset = quat.clone().invert().multiply(boneQ);
 
       this.parts[def.key] = {
         def, body, collider, bone, len,
@@ -156,6 +156,7 @@ export class Ragdoll {
     }
 
     this.driveOrder = Object.values(this.parts).sort((a, b) => a.depth - b.depth);
+    this.totalMass = Object.values(this.parts).reduce((s, p) => s + p.def.mass, 0);
   }
 
   toLocal(part, worldPoint) {
@@ -200,6 +201,12 @@ export class Ragdoll {
     for (const key in this.parts) {
       const p = this.parts[key];
       const body = p.body;
+      const lv = body.linvel();
+      const ls = Math.hypot(lv.x, lv.y, lv.z);
+      if (ls > 12) body.setLinvel({ x: lv.x * 12 / ls, y: lv.y * 12 / ls, z: lv.z * 12 / ls }, true);
+      const av0 = body.angvel();
+      const as = Math.hypot(av0.x, av0.y, av0.z);
+      if (as > 25) body.setAngvel({ x: av0.x * 25 / as, y: av0.y * 25 / as, z: av0.z * 25 / as }, true);
       const rot = body.rotation();
       _q1.set(rot.x, rot.y, rot.z, rot.w);
 
@@ -210,17 +217,18 @@ export class Ragdoll {
       const ang = 2 * Math.acos(Math.min(1, err.w));
       const sinHalf = Math.sqrt(Math.max(1 - err.w * err.w, 1e-8));
       const mass = body.mass();
-      if (ang > 1e-4) {
-        const av = body.angvel();
-        const k = (kpRot * s * mass) / sinHalf * Math.min(ang, 1.2) * 0.5;
-        let tx = err.x * k - av.x * kdRot * s * mass * 0.1;
-        let ty = err.y * k - av.y * kdRot * s * mass * 0.1;
-        let tz = err.z * k - av.z * kdRot * s * mass * 0.1;
-        const cap = 90 * mass * s + 1;
-        const mag = Math.sqrt(tx * tx + ty * ty + tz * tz);
-        if (mag > cap) { const f = cap / mag; tx *= f; ty *= f; tz *= f; }
-        body.addTorque({ x: tx, y: ty, z: tz }, true);
-      }
+      const stiff = kpRot * mass * 0.05 * s;
+      const damp = kdRot * mass * 0.05 * s;
+      const av = body.angvel();
+      const a = Math.min(ang, 1.2) / sinHalf;
+      let tx = err.x * a * stiff - av.x * damp;
+      let ty = err.y * a * stiff - av.y * damp;
+      let tz = err.z * a * stiff - av.z * damp;
+      const tcap = 20 * mass * s + 0.5;
+      const tmag = Math.sqrt(tx * tx + ty * ty + tz * tz);
+      if (tmag > tcap) { const f = tcap / tmag; tx *= f; ty *= f; tz *= f; }
+      body.addTorque({ x: tx, y: ty, z: tz }, true);
+      body.addForce({ x: 0, y: mass * 9.81 * s * 0.5, z: 0 }, true);
 
       if (p.def.support > 0) {
         const bonePos = p.ghostBone.getWorldPosition(_v2.clone());
@@ -228,13 +236,16 @@ export class Ragdoll {
         const t = body.translation();
         const v = body.linvel();
         const tv = _v3.copy(target).sub(p.prevTarget).divideScalar(Math.max(dt, 1e-4));
+        tv.clampLength(0, 5);
         p.prevTarget.copy(target);
-        const kp = kpPos * s * p.def.support * boost;
-        const kd = kdPos * s * p.def.support;
+        const anchor = p.def.key === 'pelvis' ? 12 : 1;
+        const kp = kpPos * mass * 0.3 * s * p.def.support * boost * anchor;
+        const kd = kdPos * mass * 0.3 * s * p.def.support * anchor;
         let fx = (target.x - t.x) * kp + (tv.x - v.x) * kd;
         let fy = (target.y - t.y) * kp + (tv.y - v.y) * kd;
         let fz = (target.z - t.z) * kp + (tv.z - v.z) * kd;
-        const cap = maxForceMul * mass * 9.81 * s * boost + 1;
+        const capMass = p.def.key === 'pelvis' ? this.totalMass : mass;
+        const cap = maxForceMul * capMass * 9.81 * s * boost + 0.5;
         const mag = Math.sqrt(fx * fx + fy * fy + fz * fz);
         if (mag > cap) { const f = cap / mag; fx *= f; fy *= f; fz *= f; }
         body.addForce({ x: fx, y: fy, z: fz }, true);
