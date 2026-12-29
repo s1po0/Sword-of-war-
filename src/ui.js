@@ -1,14 +1,13 @@
 export class UI {
   constructor() {
     this.el = {};
-    for (const id of ['loading', 'load-text', 'menu', 'weapon-cards', 'castle-cards', 'start-btn', 'hud',
+    for (const id of ['loading', 'load-text', 'menu', 'weapon-cards', 'start-btn', 'hud',
       'hp-player', 'hp-enemy', 'stamina', 'round-label', 'banner', 'banner-title', 'banner-sub',
       'end', 'end-title', 'end-sub', 'restart-btn', 'vignette', 'mute-btn', 'fps', 'hint']) {
       this.el[id] = document.getElementById(id);
     }
     this.bannerTimer = null;
     this.selected = 'medieval';
-    this.selectedCastle = 'fort';
     this.onStart = null;
     this.onRestart = null;
     this.el['start-btn'].addEventListener('click', () => this.onStart && this.onStart(this.selected));
@@ -36,23 +35,6 @@ export class UI {
       card.addEventListener('click', () => {
         this.selected = w.id;
         wrap.querySelectorAll('.weapon-card').forEach((c) => c.classList.remove('selected'));
-        card.classList.add('selected');
-      });
-      wrap.appendChild(card);
-    }
-  }
-
-  buildCastleCards(castles) {
-    const wrap = this.el['castle-cards'];
-    if (!wrap) return;
-    wrap.innerHTML = '';
-    for (const c of castles) {
-      const card = document.createElement('div');
-      card.className = 'castle-card' + (c.id === this.selectedCastle ? ' selected' : '');
-      card.innerHTML = `<div class="wname">${c.name}</div><div class="wname-en">${c.nameEn}</div>`;
-      card.addEventListener('click', () => {
-        this.selectedCastle = c.id;
-        wrap.querySelectorAll('.castle-card').forEach((x) => x.classList.remove('selected'));
         card.classList.add('selected');
       });
       wrap.appendChild(card);

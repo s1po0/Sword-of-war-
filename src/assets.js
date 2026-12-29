@@ -116,37 +116,26 @@ export async function loadWeapon(url, targetLength) {
   else if (axis === 'z') pivot.rotation.x = -Math.PI / 2;
   scene.position.sub(center);
   pivot.add(scene);
-  const wrap = new THREE.Group();
-  wrap.add(pivot);
-  wrap.updateMatrixWorld(true);
-  return { scene: wrap, axis, length: targetLength, halfLen: targetLength / 2 };
-}
-
-export async function loadCastle(url, footprint) {
-  const gltf = await load(url);
-  const scene = gltf.scene;
-  scene.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(scene);
-  const size = box.getSize(new THREE.Vector3());
-  const horiz = Math.max(size.x, size.z);
-  const s = footprint / horiz;
-  scene.scale.setScalar(s);
-  scene.updateMatrixWorld(true);
-  const box2 = new THREE.Box3().setFromObject(scene);
-  const center = box2.getCenter(new THREE.Vector3());
-  scene.position.x -= center.x;
-  scene.position.z -= center.z;
-  scene.position.y -= box2.min.y;
-  scene.updateMatrixWorld(true);
-  scene.traverse((o) => {
-    if (o.isMesh) {
-      o.receiveShadow = true;
-      o.castShadow = false;
-      o.frustumCulled = false;
-      if (o.material) o.material.side = THREE.DoubleSide;
+  // Grip must sit at -Y. The crossguard is the widest part of a sword, so if the widest
+  // vertex is in the upper half the model is upside down.
+  const flip = new THREE.Group();
+  flip.add(pivot);
+  flip.updateMatrixWorld(true);
+  const v = new THREE.Vector3();
+  let widest = -1, widestY = 0;
+  flip.traverse((o) => {
+    if (!o.isMesh) return;
+    for (let i = 0; i < o.geometry.attributes.position.count; i++) {
+      o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld);
+      const r = v.x * v.x + v.z * v.z;
+      if (r > widest) { widest = r; widestY = v.y; }
     }
   });
-  return scene;
+  if (widestY > 0) flip.rotation.x = Math.PI;
+  const wrap = new THREE.Group();
+  wrap.add(flip);
+  wrap.updateMatrixWorld(true);
+  return { scene: wrap, axis, length: targetLength, halfLen: targetLength / 2 };
 }
 
 // Code-built sword used when no GLB is supplied. Blade points along +Y, centred on the origin.

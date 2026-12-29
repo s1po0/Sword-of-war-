@@ -6,9 +6,8 @@
 - [ ] ٤. باشترکردنی شەڕ: AIی دوژمن و هەستی لێدان
 - [ ] ٥. زرێ و کڵاو بۆ شەڕکەران
 
-## مۆدێلی خۆت
-فایلی GLB بخە ناو `public/game/` بەم ناوانە، خۆکار بەکاردێت:
-`character.glb` (ئێسکەبەندی Mixamo)، `sword_medieval.glb`، `sword_ornate.glb`، `katana.glb`، `sword_heavy.glb`،
-`castle_fort.glb`، `castle_larache.glb`، `castle_guimaraes.glb`، `castle_timahoe.glb`
+## مۆدێلەکان (`public/game/`)
+- `character.glb` — injured_super_human (چاککراو بە `tools/fix_rig.mjs`)
+- `sword_medieval.glb`، `sword_ornate.glb`، `katana.glb`، `sword_heavy.glb`
 
-`character.glb` = Soldier.glb لە نموونەکانی three.js.
+بەکارنەهاتوون: male_body_base_mesh (ئێسکەبەند و ڕەنگی نییە)، human_eye (کاراکتەرەکە خۆی چاوی هەیە).
