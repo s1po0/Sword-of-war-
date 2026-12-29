@@ -61,6 +61,7 @@ export const CFG = {
 
 export const CASTLES = [
   { id: 'arena', name: 'قەڵای خوێناوی', nameEn: 'Blood Keep' },
+  { id: 'zakho', name: 'پردی دەلال — زاخۆ', nameEn: 'Delal Bridge, Zakho' },
   { id: 'fort', file: 'castle_fort.glb', name: 'قەڵای ڕۆمانی', nameEn: 'Roman Fort', footprint: 72 },
   { id: 'larache', file: 'castle_larache.glb', name: 'قەڵای لاراش', nameEn: 'Larache Castle', footprint: 58 },
   { id: 'guimaraes', file: 'castle_guimaraes.glb', name: 'قەڵای گیمارایش', nameEn: 'Guimarães Castle', footprint: 52 },
@@ -68,6 +69,7 @@ export const CASTLES = [
 ];
 
 export const WEAPONS = [
+  { id: 'khanjar', name: 'خەنجەر', nameEn: 'Khanjar', length: 0.55, grip: 0.07, massMul: 0.5, dmgMul: 1.15, speedMul: 1.3 },
   { id: 'medieval', file: 'sword_medieval.glb', name: 'شمشێری مێژوویی', nameEn: 'Medieval Sword', length: 1.05, massMul: 1.0, dmgMul: 1.0, speedMul: 1.0 },
   { id: 'ornate', file: 'sword_ornate.glb', name: 'شمشێری نەخشێنراو', nameEn: 'Ornate Sword', length: 1.12, massMul: 1.1, dmgMul: 1.15, speedMul: 0.9 },
   { id: 'katana', file: 'katana.glb', name: 'کاتانا', nameEn: 'Katana', length: 1.0, massMul: 0.8, dmgMul: 1.05, speedMul: 1.2 },

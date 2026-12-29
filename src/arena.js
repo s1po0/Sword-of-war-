@@ -263,6 +263,7 @@ export function buildArena(scene, world) {
         group.add(s);
       }
     },
+    hideCatcher() { catcher.visible = false; },
     setCastle(on) { group.visible = !on; catcher.visible = on; },
     update(t, dt) {
       if (group.visible) fire.update(dt);

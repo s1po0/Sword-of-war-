@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { Wounds, hitKind, addGash } from './wounds.js';
 import { canSever, sever, updateGibs, removeGibs } from './sever.js';
-import { Shield, wearArmor, armorFactor } from './gear.js';
+import { Shield, wearArmor, armorFactor, wearKurdish } from './gear.js';
 import { dress } from './outfit.js';
 import { career, result } from './career.js';
 import { MEN, loadMan, wear } from './rig.js';
+import { buildZakho } from './zakho.js';
 import { buildNav } from './nav.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -49,6 +50,7 @@ const registry = new Map();
 
 const arena = buildArena(scene, world);
 const effects = new Effects(scene);
+const zakho = buildZakho(scene);
 const audio = new GameAudio();
 const duelCam = new DuelCamera(window.innerWidth / window.innerHeight);
 const playerCtrl = new PlayerController(renderer.domElement);
@@ -79,7 +81,9 @@ async function showCastle(id) {
   }
   currentCastle = castleCache[def.id];
   if (currentCastle) scene.add(currentCastle);
-  arena.setCastle(!!currentCastle);
+  zakho.visible = def.id === 'zakho';
+  arena.setCastle(!!currentCastle || zakho.visible);
+  if (zakho.visible) arena.hideCatcher();
 }
 await showCastle(ui.selectedCastle);
 
@@ -98,7 +102,8 @@ let endScheduled = false;
 let player = null, enemy = null;
 
 function makeFighter(visualChar, spawnPos, yaw, groups, swordGroups, weaponDef, isPlayer) {
-  const man = men[isPlayer ? 'knight' : FOES[(round - 1) % FOES.length]];
+  const kurdish = isPlayer && ui.gear.kurdish;
+  const man = men[isPlayer ? (kurdish ? 'elder' : 'knight') : FOES[(round - 1) % FOES.length]];
   if (man) wear(visualChar, man);
   else dress(visualChar, isPlayer ? 'blue' : 'red'); // the model failed to load
   const ghost = cloneCharacter(bindChar);
@@ -150,7 +155,8 @@ function setupRound(showcase) {
     enemy = makeFighter(cloneCharacter(visualBind), new THREE.Vector3(0, 0, -2), 0, groupsB, groupsSB, eDef, false);
     playerCtrl.enemyCtrl = new EnemyController(round);
     // The enemy armours up from round 2; the defender always carries a shield.
-    equip(player, ui.gear.shield, ui.gear.armor, groupsSA, G_SB);
+    // The jamadani takes the helmet's place.
+    equip(player, ui.gear.shield, ui.gear.armor && !ui.gear.kurdish, groupsSA, G_SB);
     equip(enemy, playerCtrl.enemyCtrl.style === STYLES[1], round > 1, groupsSB, G_SA);
     // Pillars exist only in the built arena.
     const pillars = ui.selectedCastle === 'arena';
@@ -159,6 +165,7 @@ function setupRound(showcase) {
   } else {
     enemy = null;
   }
+  if (ui.gear.kurdish) wearKurdish(player.ragdoll);
 }
 
 function onDeath(ragdoll, isPlayer) {

@@ -1,6 +1,6 @@
 // Tournament and shop: five fights make a cup, wins pay gold, gold buys gear. Saved on the device.
 export const FIGHTS = 5;
-export const PRICES = { medieval: 0, katana: 200, spear: 250, axe: 250, ornate: 300, heavy: 400, shield: 150, armor: 300 };
+export const PRICES = { medieval: 0, katana: 200, spear: 250, axe: 250, ornate: 300, heavy: 400, shield: 150, armor: 300, khanjar: 180, kurdish: 200 };
 const KEY = 'sow-career';
 
 export const career = { gold: 0, owned: ['medieval'], fight: 1, cups: 0 };

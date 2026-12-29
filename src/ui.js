@@ -10,7 +10,7 @@ export class UI {
     this.bannerTimer = null;
     this.selected = 'medieval';
     this.selectedCastle = 'arena';
-    this.gear = { shield: false, armor: false };
+    this.gear = { shield: false, armor: false, kurdish: false };
     for (const b of document.querySelectorAll('[data-gear]')) {
       b.addEventListener('click', () => {
         const k = b.dataset.gear;

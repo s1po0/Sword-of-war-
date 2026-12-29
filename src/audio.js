@@ -1,3 +1,4 @@
+import { startMusic } from './music.js';
 export class GameAudio {
   constructor() {
     this.ctx = null;
@@ -13,6 +14,7 @@ export class GameAudio {
     this.master.gain.value = 0.5;
     this.master.connect(this.ctx.destination);
     this.startAmbient();
+    startMusic(this.ctx, this.master);
   }
 
   toggleMute() {

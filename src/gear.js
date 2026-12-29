@@ -18,6 +18,18 @@ const mesh = (geo, mat, x = 0, y = 0, z = 0) => {
 export function makePolearm(id, length) {
   const g = new THREE.Group();
   const half = length / 2;
+  if (id === 'khanjar') {
+    const s = new THREE.Shape();
+    s.moveTo(-0.028, 0);
+    s.quadraticCurveTo(-0.03, 0.24, 0.085, 0.4);
+    s.quadraticCurveTo(0.04, 0.22, 0.028, 0);
+    const blade = new THREE.ExtrudeGeometry(s, { depth: 0.006, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 1 });
+    g.add(mesh(blade, iron, 0, -half + 0.14, -0.003), mesh(new THREE.BoxGeometry(0.085, 0.022, 0.03), dark, 0, -half + 0.13),
+      mesh(new THREE.CylinderGeometry(0.017, 0.021, 0.11, 10), leather, 0, -half + 0.065), mesh(new THREE.SphereGeometry(0.027, 10, 8), dark, 0, -half));
+    const w = new THREE.Group();
+    w.add(g);
+    return { scene: w, axis: 'y', length, halfLen: half };
+  }
   g.add(mesh(new THREE.CylinderGeometry(0.018, 0.021, length * 0.94, 10), wood, 0, -length * 0.03));
   if (id === 'spear') {
     const tip = mesh(new THREE.ConeGeometry(0.045, 0.26, 4), iron, 0, half - 0.13);
@@ -112,6 +124,35 @@ export function wearArmor(ragdoll, dressed) {
   belt.scale.z = 0.8;
   for (const m of [dome, rim, nasal]) fit(head, m);
   if (!dressed) for (const m of [plate, belt]) fit(torso, m);
+}
+
+// Kurdish dress: the checked jamadani wound round the head and the wide sash (pshten).
+export function wearKurdish(ragdoll) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const x = c.getContext('2d');
+  x.fillStyle = '#ddd6c8';
+  x.fillRect(0, 0, 64, 64);
+  x.fillStyle = '#1b1b1f';
+  for (let i = 0; i < 64; i += 8) for (let j = (i / 8) % 2 * 8; j < 64; j += 16) x.fillRect(i, j, 8, 8);
+  const map = new THREE.CanvasTexture(c);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(6, 2);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const check = new THREE.MeshStandardMaterial({ map, roughness: 0.95 });
+  const sashMat = new THREE.MeshStandardMaterial({ color: 0x8c1f1a, roughness: 0.9 });
+  const { head, torso, pelvis } = ragdoll.parts;
+  for (const [y, r, t, tilt] of [[0.05, 0.11, 0.036, 0.12], [0.092, 0.093, 0.038, -0.1], [0.125, 0.06, 0.035, 0]]) {
+    const ring = mesh(new THREE.TorusGeometry(r, t, 10, 26), check, 0, y, 0);
+    ring.rotation.set(Math.PI / 2 + tilt, 0, 0);
+    fit(head, ring);
+  }
+  for (const [y, r] of [[-torso.len * 0.36, 0.178], [-torso.len * 0.27, 0.172], [-torso.len * 0.19, 0.166]]) {
+    const band = mesh(new THREE.TorusGeometry(r, 0.032, 8, 30), sashMat, 0, y, 0);
+    band.rotation.x = Math.PI / 2;
+    band.scale.y = 0.78;
+    fit(torso, band);
+  }
 }
 
 // Metal turns an edge far better than it stops a heavy blow.
