@@ -75,11 +75,13 @@ export class Ragdoll {
       const bone = char.bones[def.bone];
       const bindBone = bindChar.bones[def.bone];
       const bindChild = bindChar.bones[def.child];
-      if (!bone || !bindBone || !bindChild) {
-        throw new Error(`missing bone ${def.bone}/${def.child} | visual=${!!bone} bind=${!!bindBone}/${!!bindChild} | keys: ${Object.keys(bindChar.bones).join(',')}`);
+      if (!bone || !bindBone) {
+        throw new Error(`missing bone ${def.bone} | visual=${!!bone} bind=${!!bindBone} | keys: ${Object.keys(bindChar.bones).join(',')}`);
       }
       const p0 = bindBone.getWorldPosition(new THREE.Vector3());
-      const p1 = bindChild.getWorldPosition(new THREE.Vector3());
+      const p1 = bindChild
+        ? bindChild.getWorldPosition(new THREE.Vector3())
+        : p0.clone().add(new THREE.Vector3(0, 0.22, 0));
       const dir = p1.clone().sub(p0);
       const len = Math.max(dir.length(), 0.06);
       dir.normalize();
@@ -228,7 +230,7 @@ export class Ragdoll {
       const tmag = Math.sqrt(tx * tx + ty * ty + tz * tz);
       if (tmag > tcap) { const f = tcap / tmag; tx *= f; ty *= f; tz *= f; }
       body.addTorque({ x: tx, y: ty, z: tz }, true);
-      body.addForce({ x: 0, y: mass * 9.81 * s * 0.5, z: 0 }, true);
+      body.addForce({ x: 0, y: mass * 9.81 * s, z: 0 }, true);
 
       if (p.def.support > 0) {
         const bonePos = p.ghostBone.getWorldPosition(_v2.clone());
