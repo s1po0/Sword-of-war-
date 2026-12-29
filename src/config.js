@@ -5,8 +5,8 @@ export const CFG = {
   arenaRadius: 7.5,
 
   ragdoll: {
-    kpRot: 6,
-    kdRot: 6,
+    kpRot: 20,
+    kdRot: 12,
     kpPos: 20,
     kdPos: 20,
     maxForceMul: 3,

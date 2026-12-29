@@ -5,14 +5,6 @@ const _q2 = new THREE.Quaternion();
 const _v = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
 
-const ORDER = [
-  'Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head',
-  'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand',
-  'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand',
-  'LeftUpLeg', 'LeftLeg', 'LeftFoot',
-  'RightUpLeg', 'RightLeg', 'RightFoot',
-];
-
 const CHILD = {
   Hips: 'Spine', Spine: 'Spine1', Spine1: 'Spine2', Spine2: 'Neck', Neck: 'Head', Head: 'HeadTop_End',
   LeftArm: 'LeftForeArm', LeftForeArm: 'LeftHand', LeftHand: 'LeftHandIndex1',
@@ -25,15 +17,15 @@ function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 function lerpDir(a, b, t, out) { return out.copy(a).lerp(b, t).normalize(); }
 
 export class PoseDriver {
-  constructor(char, ghost) {
+  constructor(char, ghost, clips = []) {
     this.ghost = ghost;
     this.bind = {};
     char.scene.updateMatrixWorld(true);
-    for (const k of ORDER) {
+    for (const k of Object.keys(CHILD)) {
       const b = char.bones[k], c = char.bones[CHILD[k]];
-      if (!b || !c) continue;
+      if (!b) continue;
       const p0 = b.getWorldPosition(new THREE.Vector3());
-      const p1 = c.getWorldPosition(new THREE.Vector3());
+      const p1 = c ? c.getWorldPosition(new THREE.Vector3()) : p0.clone().add(new THREE.Vector3(0, 0.2, 0));
       this.bind[k] = {
         pos: p0,
         quat: b.getWorldQuaternion(new THREE.Quaternion()),
@@ -52,6 +44,22 @@ export class PoseDriver {
     this.handTarget = null;
     this.blockBlend = 0;
     this.thrustBlend = 0;
+
+    this.mixer = new THREE.AnimationMixer(ghost.scene);
+    this.idleAction = null;
+    this.walkAction = null;
+    const rename = (clip) => {
+      const c = clip.clone();
+      c.tracks.forEach((t) => { t.name = t.name.replace(/mixamorig:/g, 'mixamorig'); });
+      return c;
+    };
+    for (const clip of clips) {
+      const n = (clip.name || '').toLowerCase();
+      if (n.includes('idle') && !this.idleAction) this.idleAction = this.mixer.clipAction(rename(clip));
+      else if (n.includes('walk') && !this.walkAction) this.walkAction = this.mixer.clipAction(rename(clip));
+    }
+    if (this.idleAction) this.idleAction.play();
+    if (this.walkAction) { this.walkAction.play(); this.walkAction.weight = 0; }
   }
 
   setRoot(pos, yaw, bob = 0) {
@@ -78,43 +86,19 @@ export class PoseDriver {
   update(dt, opts) {
     const { moveBlend = 0, t = 0 } = opts;
     this.walkPhase += dt * (4.4 + moveBlend * 3.2) * Math.max(moveBlend, 0.12);
-    const ph = this.walkPhase;
-    const mb = moveBlend;
-    const sR = this.sideR, sL = -sR;
-    const breathe = Math.sin(t * 1.7) * 0.02;
-
-    this.aim('Hips', _v.set(0, 1, 0));
-    this.aim('Spine', _v.set(0, 0.99, 0.1 * mb + breathe));
-    this.aim('Spine1', _v.set(0, 1, 0.04 * mb));
-    this.aim('Spine2', _v.set(0, 1, 0));
-    this.aim('Neck', _v.set(0, 1, 0.1));
-    this.aim('Head', _v.set(0, 0.25, 1));
-
-    const legA = 0.55 * mb;
-    const thL = legA * Math.sin(ph);
-    const thR = legA * Math.sin(ph + Math.PI);
-    const knL = 0.85 * mb * Math.max(0, Math.sin(ph - 1.1));
-    const knR = 0.85 * mb * Math.max(0, Math.sin(ph + Math.PI - 1.1));
-    this.aim('LeftUpLeg', _v.set(0, -Math.cos(thL), Math.sin(thL)));
-    this.aim('LeftLeg', _v.set(0, -Math.cos(thL - knL), Math.sin(thL - knL)));
-    this.aim('LeftFoot', _v.set(0, -0.25, 0.97));
-    this.aim('RightUpLeg', _v.set(0, -Math.cos(thR), Math.sin(thR)));
-    this.aim('RightLeg', _v.set(0, -Math.cos(thR - knR), Math.sin(thR - knR)));
-    this.aim('RightFoot', _v.set(0, -0.25, 0.97));
-
-    const armSwing = 0.3 * mb * Math.sin(ph + Math.PI);
-    this.aim('LeftArm', _v.set(sL * 0.22, -Math.cos(armSwing) * 0.97, Math.sin(armSwing)));
-    this.aim('LeftForeArm', _v.set(sL * 0.1, -0.8, 0.55 + 0.2 * mb));
-    this.aim('LeftHand', _v.set(sL * 0.05, -0.6, 0.8));
-
-    this.updateRightArm(dt, sR);
+    if (this.idleAction && this.walkAction) {
+      this.idleAction.weight = 1 - moveBlend;
+      this.walkAction.weight = moveBlend;
+    }
+    this.mixer.update(dt);
+    this.updateRightArm(dt, this.sideR);
   }
 
   updateRightArm(dt, sR) {
     if (this.attackT >= 0) {
       this.attackT += dt;
       const { windup, strike, recover } = this.attackDur;
-      const W = { up: _v.set(sR * 0.55, 0.55, -0.62).clone(), fore: new THREE.Vector3(sR * 0.3, 0.85, -0.4), hand: new THREE.Vector3(sR * 0.2, 0.95, -0.2) };
+      const W = { up: new THREE.Vector3(sR * 0.55, 0.55, -0.62), fore: new THREE.Vector3(sR * 0.3, 0.85, -0.4), hand: new THREE.Vector3(sR * 0.2, 0.95, -0.2) };
       const S = { up: new THREE.Vector3(sR * -0.1, -0.2, 0.97), fore: new THREE.Vector3(0, -0.42, 0.9), hand: new THREE.Vector3(0, -0.5, 0.86) };
       const G = this.guardDirs(sR);
       let up, fore, hand;
