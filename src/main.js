@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import './style.css';
-import { CFG, WEAPONS } from './config.js';
-import { loadAllAssets, cloneCharacter } from './assets.js';
+import { CFG, WEAPONS, CASTLES } from './config.js';
+import { loadAllAssets, cloneCharacter, loadCastle, skeletonHeight, scaleSkeleton } from './assets.js';
 import { buildArena } from './arena.js';
 import { Ragdoll } from './ragdoll.js';
 import { PoseDriver } from './poses.js';
@@ -42,9 +42,25 @@ const playerCtrl = new PlayerController(renderer.domElement);
 
 ui.loadText('دابەزاندنی مۆدێلەکان...');
 const assets = await loadAllAssets(WEAPONS);
-if (assets.fort) scene.add(assets.fort);
 const bindChar = cloneCharacter(assets.character);
-scene.add(assets.character.scene);
+const SKEL_K = CFG.charHeight / Math.max(skeletonHeight(assets.character), 1e-4);
+scaleSkeleton(bindChar, SKEL_K);
+const visualBind = cloneCharacter(assets.character);
+
+const castleCache = {};
+let currentCastle = null;
+async function showCastle(id) {
+  const def = CASTLES.find((c) => c.id === id) || CASTLES[0];
+  if (currentCastle) scene.remove(currentCastle);
+  if (!castleCache[def.id]) {
+    ui.loadText('بارکردنی ' + def.name + '...');
+    castleCache[def.id] = await loadCastle(import.meta.env.BASE_URL + 'game/' + def.file, def.footprint);
+  }
+  currentCastle = castleCache[def.id];
+  scene.add(currentCastle);
+  arena.wallGroup.visible = false;
+}
+await showCastle(ui.selectedCastle);
 
 const G_WORLD = 1, G_A = 2, G_B = 4, G_SA = 8, G_SB = 16;
 const groupsA = (G_A << 16) | (G_WORLD | G_B | G_SB);
@@ -61,7 +77,7 @@ let endScheduled = false;
 let player = null, enemy = null;
 
 function makeFighter(visualChar, spawnPos, yaw, groups, swordGroups, weaponDef, isPlayer) {
-  const ghost = cloneCharacter(assets.character);
+  const ghost = cloneCharacter(bindChar);
   const ragdoll = new Ragdoll(world, visualChar, bindChar, ghost, registry, groups, spawnPos, yaw, (r) => onDeath(r, isPlayer));
   const pose = new PoseDriver(bindChar, ghost);
   const weapon = assets.weapons[weaponDef.id];
@@ -86,13 +102,13 @@ function setupRound(showcase) {
   timeScale = 1;
   slowmoTimer = 0;
   const pDef = WEAPONS.find((w) => w.id === ui.selected) || WEAPONS[0];
-  player = makeFighter(assets.character, new THREE.Vector3(0, 0, showcase ? 0 : 2), showcase ? 0.6 : Math.PI, groupsA, groupsSA, pDef, true);
+  player = makeFighter(cloneCharacter(visualBind), new THREE.Vector3(0, 0, showcase ? 0 : 2), showcase ? 0.6 : Math.PI, groupsA, groupsSA, pDef, true);
   playerCtrl.pos.set(0, 0, showcase ? 0 : 2);
   playerCtrl.stamina = CFG.player.staminaMax;
   playerCtrl.hasTarget = false;
   if (!showcase) {
     const eDef = WEAPONS[Math.floor(Math.random() * WEAPONS.length)];
-    enemy = makeFighter(cloneCharacter(assets.character), new THREE.Vector3(0, 0, -2), 0, groupsB, groupsSB, eDef, false);
+    enemy = makeFighter(cloneCharacter(visualBind), new THREE.Vector3(0, 0, -2), 0, groupsB, groupsSB, eDef, false);
     playerCtrl.enemyCtrl = new EnemyController(round);
   } else {
     enemy = null;
@@ -215,9 +231,10 @@ function stepSim(dt) {
   }
 }
 
-ui.onStart = (weaponId) => {
+ui.onStart = async (weaponId) => {
   audio.ensure();
   ui.selected = weaponId;
+  await showCastle(ui.selectedCastle);
   round = 1;
   setupRound(false);
   state = 'playing';
@@ -252,6 +269,7 @@ setupRound(true);
 window.__game = { get player() { return player; }, get enemy() { return enemy; }, world, registry, bindChar, assets };
 ui.hideLoading();
 ui.buildWeaponCards(WEAPONS);
+ui.buildCastleCards(CASTLES);
 ui.showMenu();
 
 let last = performance.now();
