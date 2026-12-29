@@ -5,18 +5,22 @@ A physics-based melee combat prototype inspired by **Half Sword**, running entir
 
 ## ✨ Features / تایبەتمەندییەکان
 
-- **Active ragdoll physics** — every character is a full physical skeleton (15 rigid bodies, hinge knees/elbows) driven by PD controllers. They balance, stagger, fall and get back up.
-  **ڕاگدۆڵی چالاک** — هەر کارەکتەرێک ئێسکەبەندی فیزیکی تەواوە (١٥ لەشی ڕەق، ئەژنۆ و ئانیشکی hinge) — هاوسەنگی دەپارێزێت، دەکەوێت، هەڵدەستێتەوە.
-- **Physics-driven sword** — the mouse moves your hand; the blade swings with real momentum. Damage scales with tip speed, not button presses.
-  **شمشێری فیزیکی** — ماوس دەستەکەت دەجوڵێنێت؛ تیغ بە مۆمێنتەمی ڕاستەقینە لێدەدات. زیان بەپێی خێرایی تیغە.
+- **4 real castle arenas** — pick Roman Fort, Larache, Guimarães or Timahoe in the menu. Full-quality 3D scans (2048px textures, no decimation) surround the duel pit.
+  **٤ ئارێنای قەڵای ڕاستەقینە** — لە مێنیو هەڵدەبژێریت، بە کوالیتی ڕەسەن.
+- **Active ragdoll physics** — every character is a full physical skeleton (15 rigid bodies) driven by PD controllers, posed by authored Idle/Walk animations. They balance, stagger and fall.
+  **ڕاگدۆڵی چالاک** — ئێسکەبەندی فیزیکی تەواو بە ئەنیمەیشنی ڕاستەقینە.
+- **Physics-driven sword** — the mouse moves your hand; the blade swings with real momentum. Damage scales with tip speed.
+  **شمشێری فیزیکی** — زیان بەپێی خێرایی تیغ.
 - **4 weapons** (medieval, ornate, katana, heavy) with different mass / speed / damage.
   **٤ چەک** بە کێش و خێرایی و زیانی جیاواز.
 - **Duel AI** — an enemy that approaches, circles, attacks, and blocks. Rounds get harder.
-  **دوژمنی زیرەک** — نزیک دەبێتەوە، هێرش و بەرگری دەکات. ڕاوندەکان قورستر دەبن.
-- **Real castle arena** — a decimated 3D scan of a Roman fort surrounds the duel pit.
-  **ئارێنای قەڵای ڕاستەقینە** — سکانێکی ٣Dی قەڵایەکی ڕۆمانی.
+  **دوژمنی زیرەک** — نزیک دەبێتەوە، هێرش و بەرگری دەکات.
 - Blood particles, sparks, slow-motion kills, synthesized sound (no audio files), Kurdish + English UI.
   خوێن، پریشک، slow-motion، دەنگی دروستکراو، UI بە کوردی و ئینگلیزی.
+
+> **Character note:** the playable character is the clean three.js **Soldier** (Mixamo rig).
+> The author's `injured_super_human` model has a broken Sketchfab rig (skeleton/mesh scale
+> mismatch) that distorts under animation; it is kept in `assets/raw/` for reference.
 
 ## 🎮 Controls / کۆنترۆڵ
 
@@ -39,7 +43,8 @@ npm run dev            # development server → http://localhost:5173
 ```
 
 If you already have the optimized GLBs, drop them into `public/game/`
-(character.glb, sword_medieval.glb, sword_ornate.glb, katana.glb, sword_heavy.glb, fort.glb)
+(character.glb, sword_medieval.glb, sword_ornate.glb, katana.glb, sword_heavy.glb,
+castle_fort.glb, castle_larache.glb, castle_guimaraes.glb, castle_timahoe.glb)
 and skip `fetch-assets`.
 
 Production build:
@@ -65,17 +70,17 @@ Requires a browser with WebGL2 and WebAssembly (any modern browser).
 src/
   main.js       game loop, state, damage events
   ragdoll.js    physical skeleton + PD balance controller
-  poses.js      procedural animation targets (idle/walk/attack/block)
+  poses.js      animation-mixer pose + procedural sword arm
   sword.js      physics blade, grip joint, tip velocity
   player.js     mouse + keyboard control
   enemy.js      duel AI
   arena.js      procedural pit, walls, torches
-  assets.js     GLB loading, normalization, bone mapping
+  assets.js     GLB loading, normalization, bone mapping, castles
   camera.js     duel follow camera
   effects.js    blood / spark particles
   audio.js      WebAudio synthesized SFX
   ui.js         menus + HUD (Kurdish)
-public/game/    optimized GLB assets (character, weapons, fort)
+public/game/    optimized GLB assets (character, weapons, castles)
 tools/          asset inspection / optimization / headless test scripts
 ```
 
@@ -84,8 +89,9 @@ tools/          asset inspection / optimization / headless test scripts
 Raw models live in `assets/raw/` (not committed). To rebuild the optimized assets:
 
 ```bash
-bash tools/fetch_assets.sh                    # download from Dropbox + decimate + optimize
-bash tools/optimize_assets.sh                 # textures → WebP, meshopt compression
+bash tools/fetch_assets.sh                    # download + decimate + optimize everything
+bash tools/optimize_assets.sh                 # weapons: textures → WebP, meshopt
+bash tools/optimize_castles_hq.sh             # castles: full quality, no decimation
 blender -b -P tools/decimate.py -- in.glb out.glb 0.12   # polygon reduction
 ```
 
@@ -99,6 +105,7 @@ node tools/test_game.mjs                      # screenshots → tools/shots/
 
 ## 📜 Asset credits
 
-Character, weapons and castle models are user-provided GLB files (Sketchfab-style scans).
-Check the original license of each model before redistributing. The game code is MIT.
+Castle and weapon models are user-provided GLB files (Sketchfab-style scans); the playable
+character is the three.js Soldier sample. Check the original license of each model before
+redistributing. The game code is MIT.
 مۆدێلەکان لەلایەن بەکارهێنەرەوە دابینکراون — پێش بڵاوکردنەوە مۆڵەتی هەر مۆدێلێک بپشکنە.
