@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { CFG } from './config.js';
+import { buildFire } from './atmosphere.js';
 import { PILLARS } from './nav.js';
 
 const NOISE = /* glsl */`
@@ -53,6 +54,11 @@ const COBBLE = /* glsl */`
   diffuseColor.rgb = mix(mix(dirt, col, stone), vec3(0.34,0.25,0.15)*(0.7+grain*0.6), sand*0.75);
   gH = (stone * (0.045 + 0.02*(1.0-d1)) + grain*0.012) * (1.0 - sand*0.6);
   gR = mix(1.0, 0.72, stone*(1.0-sand));
+  float pool = smoothstep(0.60, 0.68, fbm(vW.xz*0.55+21.0) + 0.12*fbm(vW.xz*4.0));
+  float spat = smoothstep(0.78, 0.84, vnoise(vW.xz*9.0)) * smoothstep(0.4, 0.6, fbm(vW.xz*0.9+3.0));
+  float blood = max(pool, spat);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.11,0.004,0.002)*(0.7+grain), blood*0.93);
+  gR = mix(gR, 0.16, blood);
 `;
 
 // Weathered masonry: per-block tint, pitting, damp and moss near the ground.
@@ -64,6 +70,12 @@ const STONE = /* glsl */`
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.07,0.12,0.03), moss*0.8);
   gH = grain*0.05 + pit*0.015;
   gR = 0.93;
+  float high = smoothstep(2.6, 1.2, vW.y);
+  float splash = smoothstep(0.64, 0.72, fbm(q*1.5+31.0) + 0.1*fbm(q*8.0)) * high;
+  float run = smoothstep(0.68, 0.8, vnoise(vec2(q.x*11.0, q.y*0.7))) * smoothstep(0.5, 0.65, fbm(q*1.5+31.0)) * high;
+  float blood = max(splash, run);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.09,0.004,0.002), blood*0.9);
+  gR = mix(gR, 0.35, blood);
 `;
 
 const SKY_FS = /* glsl */`
@@ -72,12 +84,12 @@ const SKY_FS = /* glsl */`
   void main(){
     vec3 d = normalize(vD); vec3 sun = normalize(vec3(0.6,0.42,0.4));
     float h = max(d.y, 0.0);
-    vec3 col = mix(vec3(0.86,0.62,0.42), vec3(0.16,0.30,0.55), pow(h, 0.45));
+    vec3 col = mix(vec3(0.55,0.17,0.07), vec3(0.04,0.05,0.09), pow(h, 0.45));
     float s = max(dot(d, sun), 0.0);
     col += vec3(1.0,0.75,0.45) * (pow(s, 600.0)*6.0 + pow(s, 8.0)*0.25);
     vec2 uv = d.xz / (h + 0.18) * 1.6 + time*0.008;
     float c = smoothstep(0.48, 0.82, fbm(uv + fbm(uv*1.7)*0.6));
-    col = mix(col, mix(vec3(0.55,0.45,0.45), vec3(1.0,0.9,0.78), fbm(uv*3.0)), c * smoothstep(0.0,0.18,h) * 0.9);
+    col = mix(col, mix(vec3(0.06,0.04,0.05), vec3(0.45,0.2,0.12), fbm(uv*3.0)), c * smoothstep(0.0,0.18,h) * 0.9);
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -146,7 +158,6 @@ export function buildArena(scene, world) {
     put(p.x, 0.98, p.z, 0.72, p.r * 1.8, 0.2, p.r * 1.8);
   }
   // Round towers behind the wall.
-  const roofMat = surface(STONE, { color: 0x7a3426 });
   for (let t = 0; t < 6; t++) {
     const a = (t / 6) * Math.PI * 2 + 0.5, cx = Math.cos(a) * (W + 1), cz = Math.sin(a) * (W + 1);
     for (let row = 0; row < 12; row++) {
@@ -155,8 +166,18 @@ export function buildArena(scene, world) {
         put(cx + Math.cos(b) * 1.5, 0.22 + row * 0.44, cz + Math.sin(b) * 1.5, Math.PI / 2 - b, 0.66, 0.43, 0.45);
       }
     }
-    const roof = add(new THREE.Mesh(new THREE.ConeGeometry(2.2, 2.6, 20), roofMat));
-    roof.position.set(cx, 6.55, cz);
+    for (let i = 0; i < 14; i += 2) {
+      const m = (i / 14) * Math.PI * 2;
+      put(cx + Math.cos(m) * 1.62, 5.75, cz + Math.sin(m) * 1.62, Math.PI / 2 - m, 0.6, 0.7, 0.45);
+    }
+  }
+  // The keep: a tall ruined block with dark windows looming behind the wall.
+  for (let row = 0; row < 24; row++) {
+    for (let i = -5; i <= 5; i++) {
+      const window = (row % 7 === 4 || row % 7 === 5) && Math.abs(i) % 3 === 2;
+      const broken = row > 19 && rnd() < (row - 19) * 0.2;
+      if (!window && !broken) put(i * 0.82 + (row % 2) * 0.2, 0.22 + row * 0.44, -(W + 5) + rnd() * 0.08, 0, 0.81, 0.43, 1.2);
+    }
   }
   const stones = add(new THREE.InstancedMesh(block, stoneMat, blocks.length));
   const d = new THREE.Object3D();
@@ -167,11 +188,11 @@ export function buildArena(scene, world) {
     d.scale.set(b.sx, b.sy, b.sz);
     d.updateMatrix();
     stones.setMatrixAt(i, d.matrix);
-    stones.setColorAt(i, tint.setHSL(0.07 + rnd() * 0.04, 0.12 + rnd() * 0.08, 0.26 + rnd() * 0.2));
+    stones.setColorAt(i, tint.setHSL(0.06 + rnd() * 0.04, 0.06 + rnd() * 0.07, 0.14 + rnd() * 0.16));
   });
 
   // Banners that ripple in the wind.
-  const flagMat = new THREE.MeshStandardMaterial({ color: 0x7d1717, roughness: 0.85, side: THREE.DoubleSide });
+  const flagMat = new THREE.MeshStandardMaterial({ color: 0x2e0505, roughness: 0.85, side: THREE.DoubleSide });
   flagMat.onBeforeCompile = (s) => {
     s.uniforms.time = uniforms.time;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float time;')
@@ -210,10 +231,10 @@ export function buildArena(scene, world) {
     vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   }));
   scene.add(sky);
-  scene.fog = new THREE.Fog(0xb89a82, 22, 90);
+  scene.fog = new THREE.Fog(0x3a1c16, 14, 60);
 
-  scene.add(new THREE.HemisphereLight(0xbfd2ff, 0x5a4530, 0.9));
-  const sun = new THREE.DirectionalLight(0xffd3a0, 3.0);
+  scene.add(new THREE.HemisphereLight(0x8c97c0, 0x3a1d12, 1.0));
+  const sun = new THREE.DirectionalLight(0xff9a62, 2.8);
   sun.position.set(9, 7, 6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -228,9 +249,23 @@ export function buildArena(scene, world) {
   catcher.receiveShadow = true;
   scene.add(catcher);
 
+  const fire = buildFire(group, lights.map((l) => [l.position.x, l.position.y, l.position.z]));
   return {
+    // Fallen swords driven into the ground around the ring.
+    plant(weapons) {
+      const list = Object.values(weapons);
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2 + 0.35, r = CFG.arenaRadius + 0.6 + rnd() * 2;
+        const w = list[i % list.length];
+        const s = w.scene.clone(true);
+        s.rotation.set(Math.PI + (rnd() - 0.5) * 0.5, rnd() * 6, (rnd() - 0.5) * 0.5);
+        s.position.set(Math.cos(a) * r, w.halfLen - 0.3, Math.sin(a) * r);
+        group.add(s);
+      }
+    },
     setCastle(on) { group.visible = !on; catcher.visible = on; },
-    update(t) {
+    update(t, dt) {
+      if (group.visible) fire.update(dt);
       uniforms.time.value = t % 1000;
       lights.forEach((l, i) => { l.intensity = 12 + 2.5 * Math.sin(t * 11 + i * 2) + Math.sin(t * 27 + i); });
     },

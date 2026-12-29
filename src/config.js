@@ -60,7 +60,7 @@ export const CFG = {
 };
 
 export const CASTLES = [
-  { id: 'arena', name: 'گۆڕەپانی شاهانە', nameEn: 'Royal Arena' },
+  { id: 'arena', name: 'قەڵای خوێناوی', nameEn: 'Blood Keep' },
   { id: 'fort', file: 'castle_fort.glb', name: 'قەڵای ڕۆمانی', nameEn: 'Roman Fort', footprint: 72 },
   { id: 'larache', file: 'castle_larache.glb', name: 'قەڵای لاراش', nameEn: 'Larache Castle', footprint: 58 },
   { id: 'guimaraes', file: 'castle_guimaraes.glb', name: 'قەڵای گیمارایش', nameEn: 'Guimarães Castle', footprint: 52 },

@@ -7,6 +7,7 @@ import './style.css';
 import { CFG, WEAPONS, CASTLES } from './config.js';
 import { loadAllAssets, cloneCharacter, loadCastle, skeletonHeight, scaleSkeleton } from './assets.js';
 import { buildArena } from './arena.js';
+import { buildPost } from './atmosphere.js';
 import { Ragdoll } from './ragdoll.js';
 import { PoseDriver } from './poses.js';
 import { Sword } from './sword.js';
@@ -23,7 +24,7 @@ ui.loadText('ئامادەکردنی فیزیک...');
 await RAPIER.init();
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -335,6 +336,7 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setSize(window.innerWidth, window.innerHeight);
   duelCam.resize(window.innerWidth / window.innerHeight);
 });
 
@@ -350,6 +352,9 @@ let acc = 0;
 let frames = 0;
 let fpsTime = 0;
 const _pp = new THREE.Vector3(), _ep = new THREE.Vector3();
+
+const composer = buildPost(renderer, scene, duelCam.camera);
+arena.plant(assets.weapons);
 
 function frame(now) {
   requestAnimationFrame(frame);
@@ -379,8 +384,8 @@ function frame(now) {
   player.ragdoll.pos(_pp);
   if (enemy) enemy.ragdoll.pos(_ep);
   else _ep.set(0, 0, -3);
-  arena.update(now / 1000);
+  arena.update(now / 1000, realDt);
   duelCam.update(realDt, _pp, _ep, state === 'menu');
-  renderer.render(scene, duelCam.camera);
+  composer.render(realDt);
 }
 requestAnimationFrame(frame);
