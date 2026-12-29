@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Wounds, hitKind, addGash } from './wounds.js';
+import { canSever, sever, updateGibs, removeGibs } from './sever.js';
 import { buildNav } from './nav.js';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -103,6 +104,7 @@ function disposeFighter(f) {
   f.sword.dispose(registry);
   f.ragdoll.dispose(world, registry);
   scene.remove(f.sword.visual);
+  removeGibs(f);
   if (f.visualChar !== assets.character) scene.remove(f.visualChar.scene);
 }
 
@@ -168,8 +170,9 @@ function deflect(a, b) {
   for (const [att, def] of [[a, b], [b, a]]) {
     if (!att.pose.striking) continue;
     att.pose.recoil();
-    if (def.pose.mode === 'block' && def.pose.blockAge < 0.3) {
-      att.ragdoll.staggerTimer = 0.7;
+    if (def.pose.mode === 'block' && def.pose.blockAge < 0.35) {
+      att.ragdoll.staggerTimer = 0.9;
+      att.openUntil = simTime + 1.3; // riposte window: the next hit on them lands much harder
       if (def === player) ui.banner('پاڕی! 🛡️', 'ئێستا لێی بدە', 800);
     }
     impact(0.5, true);
@@ -180,16 +183,70 @@ function deflect(a, b) {
 function tickWounds(f, ctrl, dt) {
   const w = f.wounds, r = f.ragdoll;
   if (w.update(dt, r)) effects.stain(r.pos(_point), 0.07);
-  if (f.sword.dropped && !r.dead && w.disarmed <= 0 && r.knockTimer <= 0) {
+  if (f.sword.dropped && !f.noSword && !r.dead && w.disarmed <= 0 && r.knockTimer <= 0) {
     f.sword.dispose(registry);
     scene.remove(f.sword.visual);
     f.sword = new Sword(world, r, assets.weapons[f.weaponDef.id], f.weaponDef, registry, f.swordGroups);
     scene.add(f.sword.visual);
   }
+  if (f.crippled && !r.dead) {
+    r.health -= 9 * dt; // bleeding out
+    if (r.health <= 0) r.die();
+  }
+  if (f.pushT > 0) {
+    f.pushT -= dt;
+    ctrl.pos.addScaledVector(f.pushDir, 3 * dt);
+    const rr = Math.hypot(ctrl.pos.x, ctrl.pos.z), lim = CFG.arenaRadius - 0.7;
+    if (rr > lim) { ctrl.pos.x *= lim / rr; ctrl.pos.z *= lim / rr; }
+  }
+  f.kickCd -= dt;
+  if (f.kickAt > 0 && (f.kickAt -= dt) <= 0) landKick(f);
   const down = r.knockTimer > 0;
   ctrl.slow = down ? 0 : 1 - w.limp;
-  ctrl.helpless = down || w.disarmed > 0;
+  ctrl.helpless = down || w.disarmed > 0 || !!f.noSword;
   if (ctrl.helpless) f.pose.attackT = -1;
+}
+
+function kick(f) {
+  if (f.kickCd > 0 || f.ragdoll.dead || f.ragdoll.knockTimer > 0 || f.crippled === 'leg' || f.pose.attacking) return false;
+  f.kickCd = 1.1;
+  f.kickAt = 0.22;
+  f.pose.kick();
+  return true;
+}
+
+// A boot to the body shoves the other back; against a raised guard it breaks it and floors them.
+function landKick(f) {
+  const foe = f === player ? enemy : player;
+  if (!foe || foe.ragdoll.dead || f.ragdoll.dead) return;
+  const dir = foe.ragdoll.pos(new THREE.Vector3()).sub(f.ragdoll.pos(_point)).setY(0);
+  if (dir.length() > 1.75) return;
+  dir.normalize();
+  const guard = foe.pose.mode === 'block';
+  foe.ragdoll.takeHit('torso', 4, dir, _point);
+  foe.pose.flinch('torso');
+  foe.pose.attackT = -1;
+  foe.ragdoll.staggerTimer = Math.max(foe.ragdoll.staggerTimer, 0.7);
+  if (guard) foe.ragdoll.knockTimer = 1.0;
+  foe.pushT = 0.3;
+  foe.pushDir = dir;
+  impact(0.6, true);
+  audio.hurt();
+  if (guard && foe === enemy) ui.banner('بەرگرییەکەیت شکاند! 🦶', '', 800);
+}
+
+function dismember(victim, part) {
+  const keys = sever(scene, victim, part);
+  const me = victim === player;
+  const loseSword = keys.includes('handR');
+  const leg = keys.some((k) => k.startsWith('foot'));
+  if (loseSword) { victim.noSword = true; victim.sword.drop(); }
+  if (keys.includes('handL')) victim.pose.speed *= 0.7; // one-handed now
+  if (leg) { victim.ragdoll.knockTimer = 999; victim.crippled = 'leg'; }
+  else if (loseSword) victim.crippled = 'arm';
+  victim.wounds.bleed = 3;
+  const limb = keys[0].startsWith('shin') || keys[0].startsWith('foot') ? 'قاچ' : 'دەست';
+  ui.banner(me ? `${limb}ت بڕایەوە! 🩸` : `${limb}ی دوژمن بڕایەوە! 🩸`, '', 1100);
 }
 
 function swordHitPart(swordEntry, partEntry, c1, c2) {
@@ -216,12 +273,16 @@ function swordHitPart(swordEntry, partEntry, c1, c2) {
   } catch (e) { /* fallback to body center */ }
 
   const kind = hitKind(sword, _point, _tipV);
-  const dmg = (kind === 'blunt' ? 0.6 : kind === 'pierce' ? 1.15 : 1) * Math.min((speed - CFG.sword.minDamageSpeed) * CFG.sword.damageScale * sword.def.dmgMul, CFG.sword.maxDamage);
-  impact(Math.min(1, dmg / CFG.sword.maxDamage), true);
   const victim = target === player.ragdoll ? player : enemy;
+  if (target.severed.has(partEntry.part)) return;
+  const riposte = victim.openUntil > simTime ? 1.8 : 1;
+  const dmg = riposte * (kind === 'blunt' ? 0.6 : kind === 'pierce' ? 1.15 : 1) * Math.min((speed - CFG.sword.minDamageSpeed) * CFG.sword.damageScale * sword.def.dmgMul, CFG.sword.maxDamage);
+  impact(Math.min(1, dmg / CFG.sword.maxDamage), true);
+  victim.openUntil = 0;
   const what = victim.wounds.hit(partEntry.part, dmg, kind, target);
   const applied = target.takeHit(partEntry.part, dmg, _dir, _point);
   if (dmg > 7) victim.pose.flinch(partEntry.part);
+  if (!target.dead && canSever(target, partEntry.part, dmg, kind)) dismember(victim, partEntry.part);
   if (kind === 'blunt') target.staggerTimer *= 1.8;
   else addGash(victim, partEntry.part, _point, _dir);
   effects.stain(_point, 0.08 + dmg * 0.004);
@@ -275,6 +336,11 @@ function stepSim(dt) {
     tickWounds(player, playerCtrl, dt);
     tickWounds(enemy, playerCtrl.enemyCtrl, dt);
     renderer.domElement.style.filter = player.wounds.dizzy > 0 && !player.ragdoll.dead ? 'blur(2.5px) saturate(0.6)' : '';
+    if (playerCtrl.kickQueued && playerCtrl.stamina > 18 && kick(player)) playerCtrl.stamina -= 18;
+    playerCtrl.kickQueued = false;
+    // The enemy boots a player who hides behind the guard, and sometimes one who just crowds him.
+    const near = enemy.ragdoll.pos(_point).distanceTo(player.ragdoll.pos(_dir)) < 1.5;
+    if (near && !playerCtrl.enemyCtrl.helpless && Math.random() < dt * (player.pose.mode === 'block' ? 1.1 : 0.12)) kick(enemy);
     playerCtrl.update(dt, duelCam, player.ragdoll, enemy.ragdoll, player.pose, audio);
     playerCtrl.enemyCtrl.update(dt, player.ragdoll, player.sword, enemy.ragdoll, enemy.pose, audio, player.pose);
     enemy.pose.update(dt, { moveBlend: playerCtrl.enemyCtrl.moveBlend, t: simTime });
@@ -294,11 +360,13 @@ function stepSim(dt) {
 
   player.ragdoll.driveSkeleton();
   player.sword.update();
+  updateGibs(player);
   const pSpeed = player.sword.tipVel(_tipV).length();
   if (pSpeed > 9) audio.whoosh(pSpeed);
   if (enemy) {
     enemy.ragdoll.driveSkeleton();
     enemy.sword.update();
+    updateGibs(enemy);
     const eSpeed = enemy.sword.tipVel(_tipV).length();
     if (eSpeed > 9) audio.whoosh(eSpeed);
     ui.updateHUD(player.ragdoll.health, enemy.ragdoll.health, playerCtrl.stamina, round);
@@ -344,7 +412,7 @@ window.addEventListener('resize', () => {
 });
 
 setupRound(true);
-window.__game = { get player() { return player; }, get enemy() { return enemy; }, world, registry, bindChar, assets };
+window.__game = { dismember: (p) => dismember(enemy, p), kick: () => kick(player), get player() { return player; }, get enemy() { return enemy; }, world, registry, bindChar, assets };
 ui.hideLoading();
 ui.buildWeaponCards(WEAPONS);
 ui.buildCastleCards(CASTLES);

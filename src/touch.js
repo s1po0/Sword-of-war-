@@ -4,7 +4,7 @@ export function initTouch(ctrl, dom) {
   document.body.classList.add('touch');
   const ui = document.createElement('div');
   ui.id = 'touch-ui';
-  ui.innerHTML = '<div id="stick"><i></i></div><button id="t-thrust">🗡️</button><button id="t-block">🛡️</button>';
+  ui.innerHTML = '<div id="stick"><i></i></div><button id="t-kick">🦶</button><button id="t-thrust">🗡️</button><button id="t-block">🛡️</button>';
   document.body.appendChild(ui);
   const stick = ui.querySelector('#stick');
   const knob = stick.firstChild;
@@ -60,5 +60,6 @@ export function initTouch(ctrl, dom) {
     for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, () => { ctrl[prop] = false; });
   };
   hold('#t-thrust', 'lmb');
+  hold('#t-kick', 'kickQueued');
   hold('#t-block', 'rmb');
 }

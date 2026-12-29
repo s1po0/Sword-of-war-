@@ -60,6 +60,7 @@ export class PoseDriver {
     this.clock = Math.random() * 2;
     this.flinchClip = null;
     this.flinchT = 0;
+    this.kickT = -1;
   }
 
   setRoot(pos, yaw, bob = 0) {
@@ -83,6 +84,7 @@ export class PoseDriver {
 
   // Heavier weapons (speed < 1) swing slower.
   startAttack(dir = 'down') { this.cutName = dir; this.cut = CUTS[dir]; this.attackT = 0; }
+  kick() { this.kickT = 0; }
   // Fake: abandon the wind-up and cut from another side.
   feint(dir) { this.cutName = dir; this.cut = CUTS[dir]; this.attackT = this.attackDur.windup * 0.4; }
   // Blade was stopped: skip straight to recovery.
@@ -158,6 +160,14 @@ export class PoseDriver {
       dir.copy(this.bind[bone].dir).lerp(a.dirs[bone], 0.3).lerp(w.dirs[bone], toWalk).lerp(j.dirs[bone], toJog);
       if (hit && !bone.includes('Leg') && !bone.includes('Foot')) dir.lerp(hit.dirs[bone], hitW);
       this.aim(bone, dir);
+    }
+    if (this.kickT >= 0) {
+      this.kickT += dt;
+      if (this.kickT > 0.5) { this.kickT = -1; return; }
+      const k = Math.sin((this.kickT / 0.5) * Math.PI);
+      const lerp = (bone, x, y, z) => this.aim(bone, dir.copy(this.bind[bone].dir).lerp(_v2.set(x, y, z).normalize(), k));
+      lerp('RightUpLeg', 0, -0.15, 1);
+      lerp('RightLeg', 0, -0.1, 1);
     }
   }
 

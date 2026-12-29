@@ -61,6 +61,7 @@ export class Ragdoll {
     this.parts = {};
     this.joints = [];
     this.dead = false;
+    this.severed = new Set();
     this.strength = 1;
     this.staggerTimer = 0;
     this.health = CFG.health.total;
@@ -189,6 +190,20 @@ export class Ragdoll {
     }
   }
 
+  // Cut the joint above keys[0]; those bodies fall free and their skin collapses to a stump.
+  sever(keys) {
+    const i = JOINT_DEFS.findIndex((j) => j[1] === keys[0]);
+    try { this.world.removeImpulseJoint(this.joints[i], true); } catch (e) { /* gone */ }
+    for (const k of keys) {
+      this.severed.add(k);
+      const b = this.parts[k].body;
+      b.setGravityScale(1, true);
+      b.setLinearDamping(0.2);
+      b.setAngularDamping(0.4);
+    }
+    this.stump = keys;
+  }
+
   // Velocity-matching active ragdoll: each body is steered straight onto its animated pose,
   // blended with free physics by `strength` (1 = in control, 0 = limp).
   applyControl(dt) {
@@ -206,6 +221,7 @@ export class Ragdoll {
     }
     const s = this.strength;
     for (const key in this.parts) {
+      if (this.severed.has(key)) continue;
       const p = this.parts[key];
       const body = p.body;
       _m1.copy(p.offsetM).invert().premultiply(p.ghostBone.matrixWorld).decompose(_v1, _q1, _v2);
@@ -229,6 +245,7 @@ export class Ragdoll {
 
   driveSkeleton() {
     for (const p of this.driveOrder) {
+      if (this.severed.has(p.def.key)) { p.bone.scale.setScalar(0.001); p.bone.updateMatrixWorld(true); continue; }
       const t = p.body.translation();
       const r = p.body.rotation();
       _m1.compose(_v1.set(t.x, t.y, t.z), _q1.set(r.x, r.y, r.z, r.w), _v2.set(1, 1, 1));
@@ -250,7 +267,7 @@ export class Ragdoll {
     const total = dmg * mul;
     this.health -= total;
     const p = this.parts[partKey];
-    if (p) {
+    if (p && !this.severed.has(partKey)) {
       p.hp -= dmg;
       p.body.applyImpulse({ x: dir.x * dmg * 0.5, y: dir.y * dmg * 0.5, z: dir.z * dmg * 0.5 }, true);
     }

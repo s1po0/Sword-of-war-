@@ -94,6 +94,7 @@ body.touch #hud[style*="block"] ~ #touch-ui { display: block; }
 #touch-ui button { position: fixed; right: 18px; width: 68px; height: 68px; border-radius: 50%; border: 2px solid #ffffff55; background: #0008; font-size: 30px; touch-action: none; user-select: none; z-index: 5; }
 #t-thrust { bottom: 90px; }
 #t-block { bottom: 172px; }
+#t-kick { bottom: 254px; }
 #stick { display: none; position: fixed; width: 110px; height: 110px; margin: -55px; border-radius: 50%; border: 2px solid #ffffff55; pointer-events: none; z-index: 5; }
 #stick i { position: absolute; left: 33px; top: 33px; width: 40px; height: 40px; border-radius: 50%; background: #ffffff88; }
 body.touch #hint, body.touch .controls-help { display: none; }
