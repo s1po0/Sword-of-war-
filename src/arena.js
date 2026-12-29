@@ -63,6 +63,8 @@ export function buildArena(scene, world) {
   const wallTex = stoneTexture();
   wallTex.repeat.set(10, 1.4);
   const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.9 });
+  const wallGroup = new THREE.Group();
+  scene.add(wallGroup);
   const segs = 18;
   const wallH = 1.15;
   for (let i = 0; i < segs; i++) {
@@ -75,7 +77,7 @@ export function buildArena(scene, world) {
     wall.position.set(x, wallH / 2, z);
     wall.rotation.y = -mid + Math.PI / 2;
     wall.castShadow = wall.receiveShadow = true;
-    scene.add(wall);
+    wallGroup.add(wall);
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -mid + Math.PI / 2, 0));
     world.createCollider(
       RAPIER.ColliderDesc.cuboid(chord / 2, wallH / 2, 0.225)
@@ -136,6 +138,7 @@ export function buildArena(scene, world) {
   scene.add(moon);
 
   return {
+    wallGroup,
     update(t) {
       for (const tl of torchLights) {
         const f = 0.8 + 0.25 * Math.sin(t * 9 + tl.seed) + 0.1 * Math.sin(t * 23 + tl.seed * 2);
