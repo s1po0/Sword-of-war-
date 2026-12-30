@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { CFG } from './config.js';
-import { buildFire } from './atmosphere.js';
+import { buildFire, buildRain } from './atmosphere.js';
 import { PILLARS } from './nav.js';
 
 const NOISE = /* glsl */`
@@ -271,6 +271,8 @@ export function buildArena(scene, world) {
   scene.add(catcher);
 
   const fire = buildFire(group, lights.map((l) => [l.position.x, l.position.y, l.position.z]));
+  const rain = buildRain(scene);
+  let rainOn = false;
   return {
     // Fallen swords driven into the ground around the ring.
     plant(weapons) {
@@ -287,6 +289,7 @@ export function buildArena(scene, world) {
     hideCatcher() { catcher.visible = false; },
     setCastle(on, keepRing = false) { group.visible = keepRing || !on; catcher.visible = on; },
     setNight(on) { nightTarget = on ? 1 : 0; },
+    setRain(on) { rainOn = on; rain.setOn(on); },
     update(t, dt) {
       if (group.visible) fire.update(dt);
       uniforms.time.value = t % 1000;
@@ -306,6 +309,7 @@ export function buildArena(scene, world) {
         scene.fog.near = L(DUSK.fogNear, NIGHT.fogNear);
         scene.fog.far = L(DUSK.fogFar, NIGHT.fogFar);
       }
+      if (rainOn) rain.update(dt);
     },
   };
 }

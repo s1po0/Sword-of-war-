@@ -9,11 +9,11 @@
 - مۆدول: **28** · پەیوەندی ناوخۆیی: **42** · dep ـی دەرەکی: **6**
 - فایلی بێ import (کاندیدی dead code): — none —
 
-## 📊 src/ — 29 فایل، 4221 دێر
+## 📊 src/ — 29 فایل، 4294 دێر
 
 - `src/main.js` — 21.5 KB
 - `src/rig.js` — 16.3 KB
-- `src/arena.js` — 15.1 KB
+- `src/arena.js` — 15.3 KB
 - `src/poses.js` — 13.7 KB
 
 ## 📊 tools/ — 8 فایل، 1083 دێر

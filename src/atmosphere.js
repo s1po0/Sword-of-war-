@@ -48,6 +48,48 @@ export function buildFire(parent, spots) {
   return batch;
 }
 
+// Rain: 520 recycled line-drops in a box over the arena, drifting with the wind.
+export function buildRain(scene, count = 520) {
+  const BOX = { x: 26, y: 15, z: 26 };
+  const pos = new Float32Array(count * 6);
+  const vel = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const x = (Math.random() - 0.5) * BOX.x, y = Math.random() * BOX.y, z = (Math.random() - 0.5) * BOX.z;
+    const len = 0.32 + Math.random() * 0.22;
+    vel[i] = 8.5 + Math.random() * 4.5;
+    pos.set([x, y, z, x + 0.06, y - len, z + 0.02], i * 6);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0x9db4d8, transparent: true, opacity: 0.30 }));
+  lines.frustumCulled = false;
+  lines.userData.rain = true;
+  lines.userData.rainAllowed = true;
+  lines.visible = false;
+  scene.add(lines);
+  return {
+    object: lines,
+    setOn(on) { lines.visible = on && lines.userData.rainAllowed; },
+    update(dt) {
+      if (!lines.visible) return;
+      const a = geo.attributes.position.array;
+      for (let i = 0; i < count; i++) {
+        const fall = vel[i] * dt, o = i * 6;
+        a[o + 1] -= fall; a[o + 4] -= fall;
+        a[o] += dt * 1.1; a[o + 3] += dt * 1.1; // wind drift
+        if (a[o + 1] < 0) {
+          const x = (Math.random() - 0.5) * BOX.x, z = (Math.random() - 0.5) * BOX.z, y = BOX.y + Math.random() * 3;
+          const len = a[o + 1] - a[o + 4];
+          a[o] = x; a[o + 1] = y; a[o + 2] = z;
+          a[o + 3] = x + 0.06; a[o + 4] = y - len; a[o + 5] = z + 0.02;
+        }
+        if (a[o] > BOX.x / 2) { a[o] -= BOX.x; a[o + 3] -= BOX.x; }
+      }
+      geo.attributes.position.needsUpdate = true;
+    },
+  };
+}
+
 export function buildPost(renderer, scene, camera) {
   renderer.toneMapping = THREE.NoToneMapping;
   const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 2 });

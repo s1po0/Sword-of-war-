@@ -50,6 +50,31 @@ export class GameAudio {
     lfo.start();
   }
 
+  // Looping rain hiss behind a bandpass; fades in/out so map switches never click.
+  rain(on) {
+    if (!this.ctx) return;
+    if (on && !this.rainNode) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer(4);
+      src.loop = true;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1100;
+      bp.Q.value = 0.45;
+      const g = this.ctx.createGain();
+      g.gain.value = 0;
+      src.connect(bp).connect(g).connect(this.master);
+      src.start();
+      this.rainNode = { src, g };
+    }
+    if (this.rainNode) {
+      const target = on ? 0.055 : 0;
+      const g = this.rainNode.g.gain;
+      g.cancelScheduledValues(this.ctx.currentTime);
+      g.setTargetAtTime(target, this.ctx.currentTime, 0.8);
+    }
+  }
+
   env(g, t0, peak, dur) {
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), t0 + 0.008);

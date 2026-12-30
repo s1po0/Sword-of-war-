@@ -25,6 +25,7 @@ export function initQuality({ renderer, scene, composer, camera, button }) {
     scene.traverse((o) => {
       if (o.isPointLight) o.visible = q.lights;
       if (o.type === 'BatchedRenderer') o.visible = q.lights;
+      if (o.userData.rain) o.userData.rainAllowed = q.post;
       if (o.isDirectionalLight && o.shadow) {
         o.userData.casts ??= o.castShadow;
         o.castShadow = o.userData.casts && q.shadow > 0;

@@ -6,7 +6,7 @@
 
 ## 🌿 Git hygiene
 
-- Tracked: **267** · گۆڕانکاری نەکۆمیتکراو: **30** · بایناری: **0**
+- Tracked: **267** · گۆڕانکاری نەکۆمیتکراو: **34** · بایناری: **0**
 
 ## 🐘 فایلە گەورەکان (+1MB)
 
@@ -17,11 +17,11 @@
 - `public/game/character.glb` — 3.1 MB
 - `public/game/man_raider.glb` — 1.6 MB
 
-## 📊 src/ — 29 فایل، 4221 دێر
+## 📊 src/ — 29 فایل، 4294 دێر
 
 - `src/main.js` — 21.5 KB
 - `src/rig.js` — 16.3 KB
-- `src/arena.js` — 15.1 KB
+- `src/arena.js` — 15.3 KB
 - `src/poses.js` — 13.7 KB
 
 ## 📊 tools/ — 8 فایل، 1083 دێر

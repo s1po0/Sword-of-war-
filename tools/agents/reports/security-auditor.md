@@ -17,7 +17,7 @@
 - ✅ possible hardcoded credential: پاک
 - **INFO** — localStorage write (check for sensitive data): **2**
   - `src/career.js:10` — try { localStorage.setItem(KEY, JSON.stringify(career)); } catch (e) { /* private mode */ }
-  - `src/quality.js:44` — try { localStorage.setItem(KEY, LEVELS[level].id); } catch (e) { /* private mode */ }
+  - `src/quality.js:45` — try { localStorage.setItem(KEY, LEVELS[level].id); } catch (e) { /* private mode */ }
 
 ---
 *Agent `security-auditor` — worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*

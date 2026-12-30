@@ -4,11 +4,11 @@
 > **Task:** ڕاپۆرتی ئەنالیتیکس
 > **Persona source:** `.claude/agents/support-analytics-reporter.md` (17,049 bytes) · **Mode:** real tools, deterministic brain
 
-## 📊 src/ — 29 فایل، 4221 دێر
+## 📊 src/ — 29 فایل، 4294 دێر
 
 - `src/main.js` — 21.5 KB
 - `src/rig.js` — 16.3 KB
-- `src/arena.js` — 15.1 KB
+- `src/arena.js` — 15.3 KB
 - `src/poses.js` — 13.7 KB
 
 ## 📊 tools/ — 8 فایل، 1083 دێر
@@ -20,17 +20,17 @@
 
 ## 🌿 Git reality
 
-- کۆی کۆمیت: **6** · نوسەران: s1po0 (5), Claude (1)
-- دوایین کۆمیت: `137e4a6 Plan: step-by-step roadmap for Night at Delal (S1-S8)`
+- کۆی کۆمیت: **7** · نوسەران: s1po0 (6), Claude (1)
+- دوایین کۆمیت: `84862fb S1 night at Delal: sky shader night uniform (moon, stars), sun->moonlight fade, night fog, torch ring stays lit on riverbank`
 
 ## 🔥 زۆرترین گۆڕانکاری (churn)
 
-- `tools/agents/reports/performance-benchmarker.md` — 4 جار دەستکاری کراوە
+- `tools/agents/reports/performance-benchmarker.md` — 5 جار دەستکاری کراوە
+- `tools/agents/reports/git-hygiene.md` — 4 جار دەستکاری کراوە
 - `tools/agents/tools.mjs` — 4 جار دەستکاری کراوە
-- `tools/agents/reports/git-hygiene.md` — 3 جار دەستکاری کراوە
-- `tools/agents/reports/00-OVERVIEW.md` — 3 جار دەستکاری کراوە
-- `tools/agents/worker.mjs` — 3 جار دەستکاری کراوە
-- `src/main.js` — 2 جار دەستکاری کراوە
+- `src/main.js` — 3 جار دەستکاری کراوە
+- `tools/agents/reports/agents-orchestrator.md` — 3 جار دەستکاری کراوە
+- `tools/agents/reports/blender-addon-engineer.md` — 3 جار دەستکاری کراوە
 
 ## 🗺️ پێشکەوتنی پلان (parse ـی ڕاستەقینە)
 

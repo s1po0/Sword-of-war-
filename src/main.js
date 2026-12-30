@@ -90,7 +90,8 @@ async function showCastle(id) {
   // Delal is fought at night: the torch ring stays lit on the riverbank.
   arena.setCastle(!!currentCastle || zakho.visible, zakho.visible);
   arena.setNight(zakho.visible);
-  if (zakho.visible) arena.hideCatcher();
+  arena.setRain(zakho.visible);
+  audio.rain(zakho.visible);
 }
 await showCastle(ui.selectedCastle);
 
