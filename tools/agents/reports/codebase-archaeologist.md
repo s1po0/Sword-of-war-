@@ -6,9 +6,9 @@
 
 ## 🗺️ Repo map
 
-- Modules: **28**
-- Edges: **43**
-- External: `@dimforge`, `jolt-physics`, `postprocessing`, `recast-navigation`, `three`, `three.quarks`
+- Modules: **29**
+- Edges: **44**
+- External: `@dimforge`, `jolt-physics`, `n8ao`, `postprocessing`, `recast-navigation`, `three`, `three.quarks`
 
 ## 🪦 Never imported
 

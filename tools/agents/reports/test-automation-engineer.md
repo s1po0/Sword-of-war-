@@ -6,7 +6,7 @@
 
 ## ✅ All modules parse (real node --check)
 
-- Checked: **28**
+- Checked: **29**
 - Failures: **0**
 
 ## 📋 Suggested first unit-test targets

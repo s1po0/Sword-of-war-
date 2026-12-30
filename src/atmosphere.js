@@ -5,6 +5,7 @@ import {
   Gradient, RenderMode, Vector3 as QV3, Vector4 as QV4,
 } from 'three.quarks';
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, VignetteEffect, ToneMappingEffect, ToneMappingMode, GodRaysEffect, KernelSize } from 'postprocessing';
+import { N8AOPostPass } from 'n8ao';
 
 function puff() {
   const c = document.createElement('canvas');
@@ -94,6 +95,12 @@ export function buildPost(renderer, scene, camera, moon = null) {
   renderer.toneMapping = THREE.NoToneMapping;
   const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 2 });
   composer.addPass(new RenderPass(scene, camera));
+  // S10 realism: N8AO ground-truth ambient occlusion — contact shadows in crevices,
+  // under fighters, around wall bases (from the N8AO / realism-effects ecosystem).
+  const ao = new N8AOPostPass(scene, camera, renderer.domElement.width || 1280, renderer.domElement.height || 720);
+  Object.assign(ao.configuration, { aoRadius: 0.65, distanceFalloff: 1.0, intensity: 2.0, halfRes: true });
+  composer.addPass(ao);
+  composer.ao = ao;
   // Continuum-style volumetric moonlight: god rays off the moon disc, intensity driven per-frame.
   let godRays = null;
   if (moon) {

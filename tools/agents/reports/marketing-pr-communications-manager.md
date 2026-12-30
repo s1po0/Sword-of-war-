@@ -15,17 +15,17 @@
 
 ## 🌿 Git reality
 
-- کۆی کۆمیت: **14** · نوسەران: s1po0 (13), Claude (1)
-- دوایین کۆمیت: `50e34ef S8 wrap-up: PLAN.md night-Delal progress (S1-S7 done), fleet run, session overview`
+- کۆی کۆمیت: **16** · نوسەران: s1po0 (15), Claude (1)
+- دوایین کۆمیت: `924a0db fix: GodRaysEffect kernelSize must be KernelSize enum (raw 64 crashed KawaseBlur every frame -> frozen game); expose arena debug/nightK via __game for diagnostics`
 
 ## 🔥 زۆرترین گۆڕانکاری (churn)
 
-- `tools/agents/reports/performance-benchmarker.md` — 12 جار دەستکاری کراوە
-- `tools/agents/reports/git-hygiene.md` — 11 جار دەستکاری کراوە
-- `tools/agents/reports/agents-orchestrator.md` — 10 جار دەستکاری کراوە
-- `tools/agents/reports/data-privacy-officer.md` — 10 جار دەستکاری کراوە
-- `tools/agents/reports/engineering-devops-automator.md` — 10 جار دەستکاری کراوە
-- `tools/agents/reports/engineering-incident-response-commander.md` — 10 جار دەستکاری کراوە
+- `tools/agents/reports/performance-benchmarker.md` — 13 جار دەستکاری کراوە
+- `tools/agents/reports/git-hygiene.md` — 12 جار دەستکاری کراوە
+- `src/main.js` — 11 جار دەستکاری کراوە
+- `tools/agents/reports/agents-orchestrator.md` — 11 جار دەستکاری کراوە
+- `tools/agents/reports/data-privacy-officer.md` — 11 جار دەستکاری کراوە
+- `tools/agents/reports/engineering-devops-automator.md` — 11 جار دەستکاری کراوە
 
 ---
 *Agent `marketing-pr-communications-manager` — worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*

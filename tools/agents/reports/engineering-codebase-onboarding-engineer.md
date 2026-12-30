@@ -6,17 +6,17 @@
 
 ## 🗺️ Import graph
 
-- مۆدول: **28** · پەیوەندی ناوخۆیی: **43** · dep ـی دەرەکی: **6**
+- مۆدول: **29** · پەیوەندی ناوخۆیی: **44** · dep ـی دەرەکی: **7**
 - فایلی بێ import (کاندیدی dead code): — none —
 
-## 📊 src/ — 29 فایل، 4539 دێر
+## 📊 src/ — 30 فایل، 4673 دێر
 
-- `src/main.js` — 23.2 KB
+- `src/main.js` — 23.6 KB
+- `src/arena.js` — 16.8 KB
 - `src/rig.js` — 16.3 KB
-- `src/arena.js` — 15.8 KB
 - `src/poses.js` — 13.7 KB
 
-## 📊 tools/ — 9 فایل، 1150 دێر
+## 📊 tools/ — 10 فایل، 1188 دێر
 
 - `tools/agents/tools.mjs` — 24.1 KB
 - `tools/make_peshmerga.mjs` — 10.1 KB

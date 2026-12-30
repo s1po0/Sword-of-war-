@@ -17,6 +17,7 @@
 - [ ] **S8 — تەواوکردن**: PLAN.md نوێ بکەرەوە، fleet ـی ١٠٠ agent کۆتایی، push ـی کۆتایی
 
 - [x] **S9 — پاکێجی Continuum-style**: god rays ـی مانگ (GodRaysEffect)، ڕێگای نوری مانگ لەسەر خابوور، mist ـی زەوی، زەوی تەڕ بە باران
+- [x] **S10 — ڕەندەری realistic (لە ڕیپۆی Threejs-realistic-rendering + N8AO/realism-effects)**: N8AO/GTAO (سێبەری پەیوەندی)، سێبەری نەرمی VSM، HDR environment بە PMREM لە ئاسمانی خۆمان (dusk+night)، normal maps ـی procedural بۆ کۆبڵ و بەرد
 
 ## پێوەرەکانی هەر هەنگاوێک
 1. `node --check` بۆ هەموو فایلە دەستکاریکراوەکان

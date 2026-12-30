@@ -6,16 +6,16 @@
 
 ## 🧪 Syntax (node --check ـی ڕاستەقینە)
 
-- مۆدول: **28** · شکست: **0**
+- مۆدول: **29** · شکست: **0**
 
-## 📊 src/ — 29 فایل، 4539 دێر
+## 📊 src/ — 30 فایل، 4673 دێر
 
-- `src/main.js` — 23.2 KB
+- `src/main.js` — 23.6 KB
+- `src/arena.js` — 16.8 KB
 - `src/rig.js` — 16.3 KB
-- `src/arena.js` — 15.8 KB
 - `src/poses.js` — 13.7 KB
 
-## 📊 tools/ — 9 فایل، 1150 دێر
+## 📊 tools/ — 10 فایل، 1188 دێر
 
 - `tools/agents/tools.mjs` — 24.1 KB
 - `tools/make_peshmerga.mjs` — 10.1 KB
@@ -24,9 +24,9 @@
 
 ## 📦 Dependencies (package.json — real)
 
-- Runtime: **6** → `@dimforge/rapier3d-compat@^0.14.0`, `jolt-physics@^1.1.2`, `postprocessing@^6.39.6`, `recast-navigation@^0.44.0`, `three@^0.170.0`, `three.quarks@^0.16.0`
+- Runtime: **7** → `@dimforge/rapier3d-compat@^0.14.0`, `jolt-physics@^1.1.2`, `n8ao@^2.1.2`, `postprocessing@^6.39.6`, `recast-navigation@^0.44.0`, `three@^0.170.0`, `three.quarks@^0.16.0`
 - Dev: **4** → `@gltf-transform/cli`, `@sparticuz/chromium`, `puppeteer`, `vite`
-- Imports actually used from src/: **6** external packages
+- Imports actually used from src/: **7** external packages
 
 ---
 *Agent `testing-test-results-analyzer` — worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*

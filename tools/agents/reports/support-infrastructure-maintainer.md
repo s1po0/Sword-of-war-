@@ -10,7 +10,7 @@
 
 ## 🌿 Git hygiene
 
-- Tracked: **267** · گۆڕانکاری نەکۆمیتکراو: **57** · بایناری: **0**
+- Tracked: **269** · گۆڕانکاری نەکۆمیتکراو: **61** · بایناری: **0**
 
 ## 🐘 فایلە گەورەکان (+1MB)
 
@@ -23,9 +23,9 @@
 
 ## 📦 Dependencies (package.json — real)
 
-- Runtime: **6** → `@dimforge/rapier3d-compat@^0.14.0`, `jolt-physics@^1.1.2`, `postprocessing@^6.39.6`, `recast-navigation@^0.44.0`, `three@^0.170.0`, `three.quarks@^0.16.0`
+- Runtime: **7** → `@dimforge/rapier3d-compat@^0.14.0`, `jolt-physics@^1.1.2`, `n8ao@^2.1.2`, `postprocessing@^6.39.6`, `recast-navigation@^0.44.0`, `three@^0.170.0`, `three.quarks@^0.16.0`
 - Dev: **4** → `@gltf-transform/cli`, `@sparticuz/chromium`, `puppeteer`, `vite`
-- Imports actually used from src/: **6** external packages
+- Imports actually used from src/: **7** external packages
 
 ---
 *Agent `support-infrastructure-maintainer` — worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*

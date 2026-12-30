@@ -15,7 +15,7 @@
 
 ## ✨ ئێفێکت و ئەتمۆسفێر
 
-- effects.js: 77 دێر · atmosphere.js: 112 دێر
+- effects.js: 77 دێر · atmosphere.js: 119 دێر
 - terms: `spark`×5, `blood`×5, `smoke`×1, `fire`×1, `particle`×5, `quarks`×2, `rain`×5, `bloom`×2
 
 ## 🎨 style.css — ڕاستەوخۆ

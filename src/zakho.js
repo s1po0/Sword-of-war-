@@ -1,6 +1,7 @@
 // Delal bridge over the Khabur at Zakho, built in code: a riverbank to fight on, the bridge behind.
 import * as THREE from 'three';
 import { buildFire } from './atmosphere.js';
+import { cobbleNormal, rockNormal } from './normals.js';
 
 export function buildZakho(scene) {
   const g = new THREE.Group();
@@ -30,7 +31,8 @@ export function buildZakho(scene) {
     return o;
   };
 
-  const earth = mat(speckle('#7a6647', ['#8d7a57', '#5f4d35', '#a08f6c', '#6b6b4a'], 6));
+  const earth = mat(speckle('#7a6647', ['#8d7a57', '#5f4d35', '#a08f6c', '#6b6b4a'], 6), { normalMap: cobbleNormal(21) });
+  earth.normalMap.repeat.set(6, 6);
   const bank = add(new THREE.CircleGeometry(13, 64), earth);
   bank.rotation.x = -Math.PI / 2;
   const water = new THREE.MeshStandardMaterial({ color: 0x1f5a55, metalness: 0.6, roughness: 0.18 });
@@ -90,7 +92,7 @@ export function buildZakho(scene) {
     }
   }
   for (let x = -29.5; x < 30; x += 0.75) blocks.push([x, deck(x) + 0.2, -20.2, Math.atan(deck(x + 0.1) - deck(x)) * 1, 0.7, 0.42]);
-  const stones = new THREE.InstancedMesh(block, new THREE.MeshStandardMaterial({ roughness: 0.95 }), blocks.length);
+  const stones = new THREE.InstancedMesh(block, new THREE.MeshStandardMaterial({ roughness: 0.92, normalMap: cobbleNormal(45) }), blocks.length);
   const d = new THREE.Object3D(), tint = new THREE.Color();
   blocks.forEach(([x, y, z, a, w, h], i) => {
     d.position.set(x, y, z);
@@ -103,7 +105,8 @@ export function buildZakho(scene) {
   g.add(stones);
 
   // Rocks round the bank and the mountains behind.
-  const rock = new THREE.MeshStandardMaterial({ color: 0x6e6252, roughness: 1, flatShading: true });
+  const rock = new THREE.MeshStandardMaterial({ color: 0x6e6252, roughness: 1, flatShading: true, normalMap: rockNormal(33) });
+  rock.normalMap.repeat.set(2.5, 2.5);
   for (let i = 0; i < 40; i++) {
     const a = rnd() * Math.PI * 2, r = 10.5 + rnd() * 3;
     const o = add(new THREE.DodecahedronGeometry(0.2 + rnd() * 0.6), rock, Math.cos(a) * r, 0.1, Math.sin(a) * r);

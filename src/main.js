@@ -9,7 +9,6 @@ import { buildZakho } from './zakho.js';
 import { initQuality } from './quality.js';
 import { buildNav } from './nav.js';
 import RAPIER from '@dimforge/rapier3d-compat';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import './style.css';
 import { CFG, WEAPONS, CASTLES } from './config.js';
 import { loadAllAssets, cloneCharacter, loadCastle, skeletonHeight, scaleSkeleton } from './assets.js';
@@ -36,15 +35,16 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.VSMShadowMap; // S10 realism: blurred soft shadows
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 document.getElementById('app').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; // metal needs reflections
-scene.environmentIntensity = 0.15;
+// S10 realism: scene.environment is baked from OUR sky+moon in arena.bakeEnvs()
+// (HDR env concept from Threejs-realistic-rendering), swapped per nightK below.
+scene.environmentIntensity = 0.16;
 const world = new RAPIER.World({ x: 0, y: CFG.gravity, z: 0 });
 world.timestep = CFG.physDt;
 const eventQueue = new RAPIER.EventQueue(true);
@@ -533,7 +533,7 @@ window.addEventListener('resize', () => {
 });
 
 setupRound(true);
-window.__game = { dismember: (p) => dismember(enemy, p), kick: () => kick(player), get player() { return player; }, get enemy() { return enemy; }, world, registry, bindChar, assets, arena };
+window.__game = { dismember: (p) => dismember(enemy, p), kick: () => kick(player), get player() { return player; }, get enemy() { return enemy; }, world, registry, bindChar, assets, arena, get state() { return state; } };
 ui.hideLoading();
 ui.buildWeaponCards(WEAPONS);
 ui.buildCastleCards(CASTLES);
@@ -546,6 +546,8 @@ let fpsTime = 0;
 const _pp = new THREE.Vector3(), _ep = new THREE.Vector3();
 
 const composer = buildPost(renderer, scene, duelCam.camera, arena.moon);
+const envs = arena.bakeEnvs(renderer); // dusk + night PMREM from our own sky
+scene.environment = envs.dusk;
 arena.plant(assets.weapons);
 const quality = initQuality({ renderer, scene, composer, camera: duelCam.camera, button: document.getElementById('quality-btn') });
 
@@ -582,6 +584,11 @@ function frame(now) {
   ui.updateMinimap(_pp, _ep, playerCtrl.yaw, !!enemy, zakho.visible);
   arena.update(now / 1000, realDt);
   zakho.update?.(now / 1000, realDt);
+  // S10 realism: night HDR environment follows the dusk->night fade, slightly
+  // brighter at night so metals catch the moon.
+  const nk = arena.nightK;
+  scene.environment = nk > 0.5 ? envs.night : envs.dusk;
+  scene.environmentIntensity = 0.16 + 0.14 * nk;
   duelCam.update(realDt, _pp, _ep, state === 'menu');
   quality.render(realDt);
 }

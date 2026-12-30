@@ -6,9 +6,9 @@
 
 ## 📦 Dependencies (package.json — real)
 
-- Runtime: **6** → `@dimforge/rapier3d-compat@^0.14.0`, `jolt-physics@^1.1.2`, `postprocessing@^6.39.6`, `recast-navigation@^0.44.0`, `three@^0.170.0`, `three.quarks@^0.16.0`
+- Runtime: **7** → `@dimforge/rapier3d-compat@^0.14.0`, `jolt-physics@^1.1.2`, `n8ao@^2.1.2`, `postprocessing@^6.39.6`, `recast-navigation@^0.44.0`, `three@^0.170.0`, `three.quarks@^0.16.0`
 - Dev: **4** → `@gltf-transform/cli`, `@sparticuz/chromium`, `puppeteer`, `vite`
-- Imports actually used from src/: **6** external packages
+- Imports actually used from src/: **7** external packages
 
 ## 🎥 کامێرا
 
@@ -18,7 +18,7 @@
 ## ⚡ ئەدای کۆد (بێ build)
 
 - Loop files: `src/jolt-demo.js`, `src/main.js`
-- «new THREE.*» لە کۆددا: **120** · dispose: **2**
+- «new THREE.*» لە کۆددا: **120** · dispose: **3**
 - `src/poses.js` — 40 allocation
 - `src/ragdoll.js` — 21 allocation
 - `src/assets.js` — 12 allocation

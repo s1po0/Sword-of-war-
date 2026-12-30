@@ -247,6 +247,8 @@ export function buildArena(scene, world) {
   sun.position.set(9, 7, 6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
+  // S10 realism: VSM blurred shadows = soft area-light falloff (PCSS-style softness).
+  Object.assign(sun.shadow, { radius: 6, blurSamples: 16 });
   Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, far: 45 });
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.03;
@@ -302,6 +304,23 @@ export function buildArena(scene, world) {
     get nightK() { return nightT; },
     debug() { return { nightT, nightTarget, groupVisible: group.visible, rain: rainOn }; },
     moon,
+    // S10 realism: bake dusk + night HDR environments from our own sky & moon,
+    // so metals and wet ground reflect the actual scene instead of a room probe.
+    bakeEnvs(renderer) {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envScene = new THREE.Scene();
+      envScene.add(new THREE.Mesh(sky.geometry, sky.material));
+      const mm = new THREE.Mesh(moon.geometry, moon.material);
+      mm.position.copy(moon.position);
+      mm.quaternion.copy(moon.quaternion);
+      envScene.add(mm);
+      const bake = (k) => { uniforms.night.value = k; moon.material.opacity = k; return pmrem.fromScene(envScene, 0.04, 0.1, 200).texture; };
+      const envs = { dusk: bake(0), night: bake(1) };
+      uniforms.night.value = nightT;
+      moon.material.opacity = nightT;
+      pmrem.dispose();
+      return envs;
+    },
     update(t, dt) {
       if (group.visible) fire.update(dt);
       uniforms.time.value = t % 1000;
