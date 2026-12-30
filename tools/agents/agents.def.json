@@ -1,0 +1,47 @@
+{
+  "$note": "Real runtime agents. Each runs in its own worker thread with real tools. Persona .md comes from .claude/agents (The Agency roster).",
+  "agents": [
+    {
+      "id": "code-reviewer",
+      "personaFile": ".claude/agents/engineering-code-reviewer.md",
+      "emoji": "👁️",
+      "timeoutMs": 90000,
+      "task": "Scan src/ for per-frame allocations, missing dispose, leftover console.log, TODO/FIXME debt"
+    },
+    {
+      "id": "performance-benchmarker",
+      "personaFile": ".claude/agents/testing-performance-benchmarker.md",
+      "emoji": "⚡",
+      "timeoutMs": 240000,
+      "task": "Run a real vite build, measure bundle/wasm sizes, flag the heaviest assets"
+    },
+    {
+      "id": "test-automation-engineer",
+      "personaFile": ".claude/agents/testing-test-automation-engineer.md",
+      "emoji": "🧪",
+      "timeoutMs": 120000,
+      "task": "Syntax-check every src module with node --check and report real pass/fail"
+    },
+    {
+      "id": "accessibility-auditor",
+      "personaFile": ".claude/agents/testing-accessibility-auditor.md",
+      "emoji": "♿",
+      "timeoutMs": 60000,
+      "task": "Audit index.html and UI code: lang, alt, aria, keyboard support, canvas fallback"
+    },
+    {
+      "id": "i18n-engineer",
+      "personaFile": ".claude/agents/engineering-i18n-engineer.md",
+      "emoji": "🌐",
+      "timeoutMs": 60000,
+      "task": "Find hardcoded Kurdish/Arabic-script UI strings that need extraction to a locale table"
+    },
+    {
+      "id": "codebase-archaeologist",
+      "personaFile": ".claude/agents/specialized-codebase-archaeologist.md",
+      "emoji": "🏺",
+      "timeoutMs": 60000,
+      "task": "Map the import graph, count external deps, detect files nothing imports (dead code)"
+    }
+  ]
+}

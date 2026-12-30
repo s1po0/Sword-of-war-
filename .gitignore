@@ -8,3 +8,6 @@ tools/server.log
 tmp/
 *.zip
 .DS_Store
+
+# agent runtime
+tools/agents/logs/
