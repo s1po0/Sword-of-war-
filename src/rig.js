@@ -7,10 +7,10 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 // Read off a front view at 200px per model unit: [half-width, height] of each joint, in pixels
 // from the model's centre line and from its feet.
 export const MEN = {
-  knight: { neck: 265, shoulder: [42, 295], elbow: [71, 240], wrist: [90, 195], tip: [97, 165], hip: [20, 175], knee: [33, 95], ankle: [42, 23], toe: [45, 5] },
-  raider: { neck: 262, shoulder: [41, 290], elbow: [65, 235], wrist: [80, 193], tip: [87, 165], hip: [18, 170], knee: [30, 90], ankle: [40, 23], toe: [43, 5] },
-  elder: { neck: 290, shoulder: [36, 283], elbow: [65, 228], wrist: [80, 188], tip: [87, 160], hip: [15, 178], knee: [23, 93], ankle: [28, 23], toe: [30, 5] },
-  brawler: { neck: 292, shoulder: [41, 280], elbow: [56, 230], wrist: [65, 188], tip: [67, 155], hip: [17, 175], knee: [27, 95], ankle: [33, 20], toe: [35, 5] },
+  knight: { neck: 321, shoulder: [42, 300], elbow: [60, 268], wrist: [76, 232], tip: [86, 205], hip: [20, 192], knee: [33, 102], ankle: [42, 23], toe: [45, 5] },
+  raider: { neck: 314, shoulder: [41, 296], elbow: [57, 268], wrist: [70, 228], tip: [73, 200], hip: [19, 190], knee: [30, 100], ankle: [40, 23], toe: [43, 5] },
+  elder: { neck: 304, shoulder: [41, 282], elbow: [58, 237], wrist: [66, 209], tip: [71, 188], hip: [16, 186], knee: [23, 100], ankle: [28, 23], toe: [30, 5] },
+  brawler: { neck: 310, shoulder: [42, 284], elbow: [56, 236], wrist: [63, 193], tip: [64, 164], hip: [18, 190], knee: [27, 104], ankle: [33, 20], toe: [35, 5] },
 };
 
 const LIMBS = [
@@ -91,17 +91,18 @@ export async function loadMan(url, id, bind) {
     }
   }
 
-  // Torso and head keep their shape; only the heights are stretched to the skeleton's.
-  const knots = [[0, 0], [joints.hip[1] / 200, at('LeftUpLeg').y], [joints.neck / 200, at('Neck').y], [height, top]];
+  // Legs and trunk are stretched to the skeleton's heights. The head is never stretched: above the
+  // neck everything scales evenly, so faces keep their shape.
+  const knots = [[0, 0], [joints.hip[1] / 200, at('LeftUpLeg').y], [joints.neck / 200, at('Neck').y], [height, at('Neck').y + (height - joints.neck / 200) * k]];
   const lift = (y) => {
     let i = 1;
     while (i < knots.length - 1 && y > knots[i][0]) i++;
     const [y0, Y0] = knots[i - 1], [y1, Y1] = knots[i];
     return Y0 + ((y - y0) / (y1 - y0)) * (Y1 - Y0);
   };
-  const widen = Math.abs(at('LeftArm').x) / (joints.shoulder[0] / 200);
   const zMid = depth(0, joints.neck / 200 - 0.25);
   const hipZ = at('Hips').z;
+  const zHead = depth(0, joints.neck / 200 + 0.17);
   const heights = TORSO.map((n) => at(n).y);
   const inY = (Y) => { // inverse of lift, for the torso bones' heights on this model
     let i = 1;
@@ -114,7 +115,11 @@ export async function loadMan(url, id, bind) {
     const b = new THREE.Vector3(0, i + 1 < TORSO.length ? inY(heights[i + 1]) : height, zMid);
     segments.push({
       bone, a, b, radius: i === 5 ? 0.11 : 0.16, sign: 0, arm: false,
-      move: (q, out) => out.set(q.x * Math.min(widen, k * 1.15), lift(q.y), (q.z - zMid) * k + hipZ),
+      // the head sits over the skeleton's head, so helmets and turbans fit
+      move: (q, out) => {
+        const t = THREE.MathUtils.smoothstep(q.y, knots[2][0] - 0.04, knots[2][0] + 0.06);
+        return out.set(q.x * k, lift(q.y), THREE.MathUtils.lerp((q.z - zMid) * k + hipZ, (q.z - zHead) * k + at('Head').z, t));
+      },
     });
   });
 
@@ -144,7 +149,7 @@ export async function loadMan(url, id, bind) {
       const s = segments[m[1]];
       if (!s.shoulder) continue;
       const dir = s.b.clone().sub(s.a).normalize();
-      const f = THREE.MathUtils.smoothstep(v.clone().sub(s.a).dot(dir), -0.02, 0.13);
+      const f = THREE.MathUtils.smoothstep(v.clone().sub(s.a).dot(dir), -0.06, 0.18);
       spare += m[0] * (1 - f);
       bake[j][2] = f;
       m[0] *= f;
