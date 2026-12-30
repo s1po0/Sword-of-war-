@@ -1,16 +1,15 @@
 # ⚡ Performance Benchmarker — ڕاپۆرتی agent
 
-> **پەیوەندیکردن:** Expert performance testing and optimization specialist focused on measuring, analyzing, and improving system performance across all applications and infrastructure
-> **Task:** Run a real vite build, measure bundle/wasm sizes, flag the heaviest assets
-> **Persona source:** `.claude/agents/testing-performance-benchmarker.md` (13,632 bytes) · **Mode:** real tools, rule brain
+> **Persona:** Expert performance testing and optimization specialist focused on measuring, analyzing, and improving system performance across all applications and infrastructure
+> **Task:** Real vite build + bundle size audit
+> **Persona source:** `.claude/agents/testing-performance-benchmarker.md` (13,632 bytes) · **Mode:** real tools, deterministic brain
 
 ## ✅ Real production build
 
-- Time: **8.0 s**
-- Output files: **22** · Total: **47418 KB**
+- Time: **9.9 s**
+- Files: **22** · Total: **46.3 MB**
 
-
-## 📦 Heaviest outputs (mobile budget: first load < 4 MB on 3G)
+## 📦 Heaviest outputs (mobile budget: <4 MB first load)
 
 - `game/castle_fort.glb` — **16335 KB**
 - `game/castle_guimaraes.glb` — **7793 KB**
@@ -26,4 +25,4 @@
 - `game/man_body.glb` — **420 KB**
 
 ---
-*Agent `performance-benchmarker` — خۆکار، worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*
+*Agent `performance-benchmarker` — worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*

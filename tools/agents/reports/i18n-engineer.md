@@ -1,12 +1,12 @@
 # 🌐 Internationalization Engineer — ڕاپۆرتی agent
 
-> **پەیوەندیکردن:** Expert i18n engineer for ICU MessageFormat, CLDR plural rules, RTL and bidirectional layouts, locale-aware date/number/currency formatting, string extraction pipelines, and pseudo-localization testing.
-> **Task:** Find hardcoded Kurdish/Arabic-script UI strings that need extraction to a locale table
-> **Persona source:** `.claude/agents/engineering-i18n-engineer.md` (13,971 bytes) · **Mode:** real tools, rule brain
+> **Persona:** Expert i18n engineer for ICU MessageFormat, CLDR plural rules, RTL and bidirectional layouts, locale-aware date/number/currency formatting, string extraction pipelines, and pseudo-localization testing.
+> **Task:** Extract hardcoded Kurdish strings
+> **Persona source:** `.claude/agents/engineering-i18n-engineer.md` (13,971 bytes) · **Mode:** real tools, deterministic brain
 
-## 🌐 Hardcoded Kurdish/Arabic-script UI strings (need locale extraction)
+## 🌐 Hardcoded Kurdish strings (need locale extraction)
 
-- Total: **44** strings in **6** files
+- Total: **44** in **6** files
 
 ### `src/main.js` (14)
 - `32`: ui.loadText('ئامادەکردنی فیزیک...');
@@ -44,4 +44,4 @@
 
 
 ---
-*Agent `i18n-engineer` — خۆکار، worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*
+*Agent `i18n-engineer` — worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*

@@ -1,0 +1,32 @@
+# 🎨 Image Prompt Engineer — ڕاپۆرتی agent
+
+> **Persona:** Expert photography prompt engineer specializing in crafting detailed, evocative prompts for AI image generation. Masters the art of translating visual concepts into precise language that produces stunning, professional-quality photography through generative AI tools.
+> **Task:** پرۆمپتی وێنە بۆ ئەسێتەکانی یاری
+> **Persona source:** `.claude/agents/design-image-prompt-engineer.md` (11,158 bytes) · **Mode:** real tools, deterministic brain
+
+## 📊 src/ — 29 فایل، 4182 دێر
+
+- `src/main.js` — 21.3 KB
+- `src/rig.js` — 16.3 KB
+- `src/poses.js` — 13.7 KB
+- `src/ragdoll.js` — 13.5 KB
+
+## 📊 tools/ — 6 فایل، 854 دێر
+
+- `tools/agents/tools.mjs` — 23.5 KB
+- `tools/agents/worker.mjs` — 7.4 KB
+- `tools/agents/run.mjs` — 7 KB
+- `tools/test_game.mjs` — 2.3 KB
+
+## ✨ ئێفێکت و ئەتمۆسفێر
+
+- effects.js: 77 دێر · atmosphere.js: 62 دێر
+- terms: `spark`×5, `blood`×5, `smoke`×1, `fire`×1, `particle`×5, `quarks`×2, `bloom`×2
+
+## 📖 README — پێداچوونەوەی ڕاستەقینە
+
+- 50 وشە · 1 لینک · code fence: ✅ · بەشی کۆنترۆڵ: ✅
+- زمان: کوردی ✅
+
+---
+*Agent `design-image-prompt-engineer` — worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*

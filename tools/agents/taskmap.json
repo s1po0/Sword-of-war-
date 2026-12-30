@@ -1,0 +1,730 @@
+{
+ "design-image-prompt-engineer.md": {
+  "focus": "پرۆمپتی وێنە بۆ ئەسێتەکانی یاری",
+  "prims": [
+   "stats",
+   "effectScan",
+   "readme"
+  ]
+ },
+ "design-inclusive-visuals-specialist.md": {
+  "focus": "دیزاینی بینینی بەبێ چەودێری",
+  "prims": [
+   "a11y",
+   "css",
+   "html"
+  ]
+ },
+ "design-ui-designer.md": {
+  "focus": "دیزاینی HUD و UI ـی یاری",
+  "prims": [
+   "css",
+   "html",
+   "mobileScan"
+  ]
+ },
+ "design-ui-finish-gate-reviewer.md": {
+  "focus": "دەرگای کوالێتی کۆتایی UI",
+  "prims": [
+   "css",
+   "html",
+   "a11y"
+  ]
+ },
+ "design-ux-architect.md": {
+  "focus": "تەلارسازی UX ـی یاری",
+  "prims": [
+   "html",
+   "mobileScan",
+   "gameData"
+  ]
+ },
+ "design-ux-researcher.md": {
+  "focus": "توێژینەوەی بەکارهێنەر لەسەر UI",
+  "prims": [
+   "html",
+   "gameData",
+   "strings"
+  ]
+ },
+ "design-visual-storyteller.md": {
+  "focus": "چیرۆکی بینینی دیمەنەکان",
+  "prims": [
+   "gameData",
+   "plan",
+   "readme"
+  ]
+ },
+ "design-whimsy-injector.md": {
+  "focus": "شینی بێتانە و وردەکاری",
+  "prims": [
+   "strings",
+   "effectScan",
+   "css"
+  ]
+ },
+ "economy-designer.md": {
+  "focus": "ئابووری یاری: چەک و کڕین",
+  "prims": [
+   "gameData",
+   "saveScan",
+   "plan"
+  ]
+ },
+ "engineering-developer-tooling-engineer.md": {
+  "focus": "ئامرازی دەیڤڵۆپەر",
+  "prims": [
+   "stats",
+   "ci",
+   "deps"
+  ]
+ },
+ "engineering-devops-automator.md": {
+  "focus": "خۆکارکردنی devops",
+  "prims": [
+   "ci",
+   "hygiene",
+   "deps"
+  ]
+ },
+ "engineering-frontend-developer.md": {
+  "focus": "frontend ـی three.js",
+  "prims": [
+   "stats",
+   "perf",
+   "css"
+  ]
+ },
+ "engineering-minimal-change-engineer.md": {
+  "focus": "گۆڕانی کەمترین کۆد",
+  "prims": [
+   "git",
+   "todos",
+   "stats"
+  ]
+ },
+ "engineering-mobile-app-builder.md": {
+  "focus": "بەرزکردنەوەی مۆبایل",
+  "prims": [
+   "mobileScan",
+   "css",
+   "html"
+  ]
+ },
+ "engineering-prompt-engineer.md": {
+  "focus": "پرۆمپت و AI ـی یاری",
+  "prims": [
+   "stats",
+   "strings",
+   "plan"
+  ]
+ },
+ "engineering-rapid-prototyper.md": {
+  "focus": "پرۆتۆتایپی خێرا",
+  "prims": [
+   "stats",
+   "deps",
+   "plan"
+  ]
+ },
+ "engineering-realtime-collaboration-engineer.md": {
+  "focus": "هاوکاری realtime",
+  "prims": [
+   "deps",
+   "effectScan",
+   "stats"
+  ]
+ },
+ "engineering-section-508-specialist.md": {
+  "focus": "Section 508 accessibility",
+  "prims": [
+   "a11y",
+   "html",
+   "css"
+  ]
+ },
+ "engineering-senior-developer.md": {
+  "focus": "پێداچوونەوەی گشتی کۆد",
+  "prims": [
+   "todos",
+   "stats",
+   "syntax"
+  ]
+ },
+ "engineering-software-architect.md": {
+  "focus": "تەلارسازی سۆفتوێر",
+  "prims": [
+   "graph",
+   "deps",
+   "stats"
+  ]
+ },
+ "engineering-technical-writer.md": {
+  "focus": "نووسینی تەکنیکی",
+  "prims": [
+   "readme",
+   "plan",
+   "license"
+  ]
+ },
+ "engineering-webassembly-engineer.md": {
+  "focus": "WASM: Jolt و Recast",
+  "prims": [
+   "deps",
+   "stats",
+   "perf"
+  ]
+ },
+ "game-audio-engineer.md": {
+  "focus": "دەنگی شمشێر و مۆسیقا",
+  "prims": [
+   "audioScan",
+   "effectScan",
+   "stats"
+  ]
+ },
+ "game-designer.md": {
+  "focus": "بەلانسی شەڕی شمشێر",
+  "prims": [
+   "gameData",
+   "enemyScan",
+   "plan"
+  ]
+ },
+ "level-designer.md": {
+  "focus": "دیزاینی گۆڕەپانەکان",
+  "prims": [
+   "gameData",
+   "stats",
+   "effectScan"
+  ]
+ },
+ "narrative-designer.md": {
+  "focus": "چیرۆک و ناسنامەی کوردی",
+  "prims": [
+   "strings",
+   "gameData",
+   "plan"
+  ]
+ },
+ "product-dx-engineer.md": {
+  "focus": "ئەزموونی دەیڤڵۆپەر",
+  "prims": [
+   "readme",
+   "ci",
+   "deps"
+  ]
+ },
+ "product-feedback-synthesizer.md": {
+  "focus": "کۆکردنەوەی فیدباک",
+  "prims": [
+   "todos",
+   "strings",
+   "plan"
+  ]
+ },
+ "product-manager.md": {
+  "focus": "ڕێکخستنی پرۆداکت",
+  "prims": [
+   "plan",
+   "gameData",
+   "readme"
+  ]
+ },
+ "project-management-studio-producer.md": {
+  "focus": "بەرهەمهێنانی ستۆدیۆ",
+  "prims": [
+   "plan",
+   "git",
+   "stats"
+  ]
+ },
+ "project-manager-senior.md": {
+  "focus": "بەڕێوەبردنی پرۆژە",
+  "prims": [
+   "plan",
+   "git",
+   "todos"
+  ]
+ },
+ "security-appsec-engineer.md": {
+  "focus": "ئەمنی ئەپلیکەیشن",
+  "prims": [
+   "security",
+   "hygiene",
+   "deps"
+  ]
+ },
+ "technical-artist.md": {
+  "focus": "تەم، باران، bloom، مەشخەڵ",
+  "prims": [
+   "effectScan",
+   "perf",
+   "stats"
+  ]
+ },
+ "testing-evidence-collector.md": {
+  "focus": "کۆکردنەوەی بەڵگە",
+  "prims": [
+   "syntax",
+   "git",
+   "stats"
+  ]
+ },
+ "testing-reality-checker.md": {
+  "focus": "پشکنینی واقیع بەرامبەر خەون",
+  "prims": [
+   "plan",
+   "readme",
+   "todos"
+  ]
+ },
+ "testing-test-results-analyzer.md": {
+  "focus": "شیکاری ئەنجامی تاقیکردنەوە",
+  "prims": [
+   "syntax",
+   "stats",
+   "deps"
+  ]
+ },
+ "testing-tool-evaluator.md": {
+  "focus": "هەڵسەنگاندنی ئامرازەکان",
+  "prims": [
+   "deps",
+   "ci",
+   "stats"
+  ]
+ },
+ "engineering-ai-engineer.md": {
+  "focus": "AI ـی یاری",
+  "prims": [
+   "deps",
+   "stats",
+   "strings"
+  ]
+ },
+ "engineering-backend-architect.md": {
+  "focus": "تەلارسازی backend",
+  "prims": [
+   "graph",
+   "saveScan",
+   "deps"
+  ]
+ },
+ "engineering-codebase-onboarding-engineer.md": {
+  "focus": "ڕێنمایی دەستپێک",
+  "prims": [
+   "graph",
+   "stats",
+   "readme"
+  ]
+ },
+ "engineering-data-visualization-engineer.md": {
+  "focus": "داتا و چارت",
+  "prims": [
+   "css",
+   "stats",
+   "gameData"
+  ]
+ },
+ "engineering-incident-response-commander.md": {
+  "focus": "وەڵامدەرەوەی ڕووداو",
+  "prims": [
+   "ci",
+   "hygiene",
+   "git"
+  ]
+ },
+ "engineering-platform-engineer.md": {
+  "focus": "پلاتفۆرم",
+  "prims": [
+   "deps",
+   "ci",
+   "stats"
+  ]
+ },
+ "engineering-privacy-engineer.md": {
+  "focus": "پاراستنی تایبەتمەندی",
+  "prims": [
+   "saveScan",
+   "security",
+   "strings"
+  ]
+ },
+ "engineering-sre.md": {
+  "focus": "SRE و جێگیری",
+  "prims": [
+   "perf",
+   "stats",
+   "ci"
+  ]
+ },
+ "design-brand-guardian.md": {
+  "focus": "پاراستنی براند",
+  "prims": [
+   "strings",
+   "css",
+   "readme"
+  ]
+ },
+ "blender-addon-engineer.md": {
+  "focus": "Blender و ئەسێتەکان",
+  "prims": [
+   "stats",
+   "effectScan",
+   "deps"
+  ]
+ },
+ "academic-historian.md": {
+  "focus": "مێژووی زاخۆ و دەلال",
+  "prims": [
+   "gameData",
+   "strings",
+   "readme"
+  ]
+ },
+ "academic-narratologist.md": {
+  "focus": "شیکاری چیرۆکناسی",
+  "prims": [
+   "strings",
+   "gameData",
+   "plan"
+  ]
+ },
+ "academic-psychologist.md": {
+  "focus": "دەروونناسی یاریکەر",
+  "prims": [
+   "enemyScan",
+   "gameData",
+   "mobileScan"
+  ]
+ },
+ "gis-3d-scene-developer.md": {
+  "focus": "دیمەنی 3D ـی جوگرافی",
+  "prims": [
+   "gameData",
+   "effectScan",
+   "stats"
+  ]
+ },
+ "gis-cartography-designer.md": {
+  "focus": "نەخشە و کارتۆگرافی",
+  "prims": [
+   "gameData",
+   "strings",
+   "plan"
+  ]
+ },
+ "xr-immersive-developer.md": {
+  "focus": "XR و گەشتەوەی immersive",
+  "prims": [
+   "deps",
+   "cameraScan",
+   "stats"
+  ]
+ },
+ "xr-interface-architect.md": {
+  "focus": "تەلارسازی interface ـی XR",
+  "prims": [
+   "mobileScan",
+   "html",
+   "css"
+  ]
+ },
+ "visionos-spatial-engineer.md": {
+  "focus": "visionOS و spatial",
+  "prims": [
+   "deps",
+   "cameraScan",
+   "perf"
+  ]
+ },
+ "testing-api-tester.md": {
+  "focus": "تاقیکردنەوەی API",
+  "prims": [
+   "graph",
+   "saveScan",
+   "syntax"
+  ]
+ },
+ "testing-workflow-optimizer.md": {
+  "focus": "باشکردنی workflow",
+  "prims": [
+   "ci",
+   "syntax",
+   "stats"
+  ]
+ },
+ "product-behavioral-nudge-engine.md": {
+  "focus": "نوودجی ڕەفتاری یاریکەر",
+  "prims": [
+   "strings",
+   "html",
+   "gameData"
+  ]
+ },
+ "product-sprint-prioritizer.md": {
+  "focus": "پێشینەی sprint",
+  "prims": [
+   "plan",
+   "todos",
+   "git"
+  ]
+ },
+ "product-trend-researcher.md": {
+  "focus": "ترێندەکان",
+  "prims": [
+   "deps",
+   "plan",
+   "readme"
+  ]
+ },
+ "project-management-experiment-tracker.md": {
+  "focus": "شوێنپێهەڵگرتنی تاقیکردنەوە",
+  "prims": [
+   "plan",
+   "todos",
+   "stats"
+  ]
+ },
+ "project-management-meeting-notes-specialist.md": {
+  "focus": "تۆماری کۆبوونەوەکان",
+  "prims": [
+   "git",
+   "plan",
+   "todos"
+  ]
+ },
+ "project-management-project-shepherd.md": {
+  "focus": "شوانی پرۆژە",
+  "prims": [
+   "plan",
+   "git",
+   "todos"
+  ]
+ },
+ "project-management-studio-operations.md": {
+  "focus": "کردارەکانی ستۆدیۆ",
+  "prims": [
+   "stats",
+   "ci",
+   "hygiene"
+  ]
+ },
+ "language-translator.md": {
+  "focus": "وەرگێڕانی کوردی/ئینگلیزی",
+  "prims": [
+   "strings",
+   "plan",
+   "readme"
+  ]
+ },
+ "specialized-focus-music-architect.md": {
+  "focus": "مۆسیقای تەرکیز",
+  "prims": [
+   "audioScan",
+   "effectScan",
+   "stats"
+  ]
+ },
+ "specialized-mcp-builder.md": {
+  "focus": "MCP builder",
+  "prims": [
+   "deps",
+   "graph",
+   "stats"
+  ]
+ },
+ "specialized-workflow-architect.md": {
+  "focus": "تەلارسازی workflow",
+  "prims": [
+   "plan",
+   "ci",
+   "graph"
+  ]
+ },
+ "agents-orchestrator.md": {
+  "focus": "ڕێکخستنی agent ـەکان",
+  "prims": [
+   "stats",
+   "plan",
+   "hygiene"
+  ]
+ },
+ "specialized-developer-advocate.md": {
+  "focus": "پەیوەندی دەیڤڵۆپەران",
+  "prims": [
+   "readme",
+   "ci",
+   "deps"
+  ]
+ },
+ "data-privacy-officer.md": {
+  "focus": "ئۆفیسەری تایبەتمەندی",
+  "prims": [
+   "saveScan",
+   "security",
+   "hygiene"
+  ]
+ },
+ "operations-manager.md": {
+  "focus": "بەڕێوەبردنی کردارەکان",
+  "prims": [
+   "hygiene",
+   "stats",
+   "plan"
+  ]
+ },
+ "specialized-chief-of-staff.md": {
+  "focus": "سەرۆکی ستاف",
+  "prims": [
+   "plan",
+   "git",
+   "stats"
+  ]
+ },
+ "specialized-model-qa.md": {
+  "focus": "QA ـی مۆدێل",
+  "prims": [
+   "syntax",
+   "todos",
+   "stats"
+  ]
+ },
+ "lsp-index-engineer.md": {
+  "focus": "نێدێکسکردنی کۆد",
+  "prims": [
+   "graph",
+   "stats",
+   "deps"
+  ]
+ },
+ "specialized-document-generator.md": {
+  "focus": "دروستکردنی دۆکیومێنت",
+  "prims": [
+   "readme",
+   "plan",
+   "license"
+  ]
+ },
+ "report-distribution-agent.md": {
+  "focus": "دابەشکردنی ڕاپۆرتەکان",
+  "prims": [
+   "stats",
+   "git",
+   "plan"
+  ]
+ },
+ "marketing-seo-specialist.md": {
+  "focus": "SEO ـی یاری",
+  "prims": [
+   "readme",
+   "html",
+   "license"
+  ]
+ },
+ "marketing-content-creator.md": {
+  "focus": "دروستکردنی ناوەڕۆک",
+  "prims": [
+   "readme",
+   "strings",
+   "plan"
+  ]
+ },
+ "marketing-social-media-strategist.md": {
+  "focus": "ستراتژی سۆشیال میدیا",
+  "prims": [
+   "readme",
+   "strings",
+   "stats"
+  ]
+ },
+ "marketing-growth-hacker.md": {
+  "focus": "گەشە",
+  "prims": [
+   "readme",
+   "plan",
+   "html"
+  ]
+ },
+ "marketing-pr-communications-manager.md": {
+  "focus": "PR و پەیوەندییەکان",
+  "prims": [
+   "readme",
+   "license",
+   "git"
+  ]
+ },
+ "marketing-reddit-community-builder.md": {
+  "focus": "کۆمەڵگای Reddit",
+  "prims": [
+   "readme",
+   "strings",
+   "plan"
+  ]
+ },
+ "marketing-developer-community-builder.md": {
+  "focus": "کۆمەڵگای دەیڤڵۆپەران",
+  "prims": [
+   "readme",
+   "ci",
+   "deps"
+  ]
+ },
+ "marketing-app-store-optimizer.md": {
+  "focus": "ASO ـی ئەپستۆر",
+  "prims": [
+   "readme",
+   "html",
+   "gameData"
+  ]
+ },
+ "support-support-responder.md": {
+  "focus": "وەڵامدانەوەی پشتگیری",
+  "prims": [
+   "readme",
+   "strings",
+   "plan"
+  ]
+ },
+ "support-analytics-reporter.md": {
+  "focus": "ڕاپۆرتی ئەنالیتیکس",
+  "prims": [
+   "stats",
+   "git",
+   "plan"
+  ]
+ },
+ "support-infrastructure-maintainer.md": {
+  "focus": "چاککردنی ژێرخان",
+  "prims": [
+   "ci",
+   "hygiene",
+   "deps"
+  ]
+ },
+ "research-synthesist.md": {
+  "focus": "کۆکردنەوەی توێژینەوە",
+  "prims": [
+   "plan",
+   "todos",
+   "graph"
+  ]
+ },
+ "security-architect.md": {
+  "focus": "تەلارسازی ئەمنی",
+  "prims": [
+   "security",
+   "deps",
+   "html"
+  ]
+ },
+ "finance-financial-analyst.md": {
+  "focus": "تێچووی ئەسێت و CDN",
+  "prims": [
+   "stats",
+   "hygiene",
+   "deps"
+  ]
+ }
+}

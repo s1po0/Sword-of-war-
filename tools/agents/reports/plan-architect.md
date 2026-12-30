@@ -1,12 +1,12 @@
 # 🗺️ Master Plan Architect — ڕاپۆرتی agent
 
-> **پەیوەندیکردن:** Master planning architect, technical educator, and ruthless plan critic who specializes in deep architectural teaching, Red Teaming / risk critique, and crafting comprehensive Implementation Plans in Markdown with ZERO code execution.
-> **Task:** Parse PLAN.md checkboxes for real progress % and name the critical path
-> **Persona source:** `.claude/agents/specialized-master-plan-architect.md` (10,582 bytes) · **Mode:** real tools, rule brain
+> **Persona:** Master planning architect, technical educator, and ruthless plan critic who specializes in deep architectural teaching, Red Teaming / risk critique, and crafting comprehensive Implementation Plans in Markdown with ZERO code execution.
+> **Task:** PLAN.md progress + critical path
+> **Persona source:** `.claude/agents/specialized-master-plan-architect.md` (10,582 bytes) · **Mode:** real tools, deterministic brain
 
-## 🗺️ Real plan progress (parsed from PLAN.md)
+## 🗺️ Real plan progress
 
-- تەواوکراو: **13/25** (52%)
+- تەواو: **13/25** (52%)
 - ماوە: **12**
 
 **٨ هەنگاوی داهاتوو:**
@@ -19,11 +19,11 @@
 - 7. 2. مەشخەڵ، تەم، باران، ڕەنگکاری (٣٠ fps)
 - 8. 3. UI و UX نوێ: مینیوی 3D، HUD، کۆنترۆڵ، فێرکاری
 
-## 🎯 Critical path (persona judgment)
+## 🎯 Critical path
 
-- **تاقیکردنەوەی خێرایی لە مۆبایل** (بەند 0) پێش هەموو شتێک — `castle_fort.glb` بە 16 MB خۆی داواکاری 3D ـەکە دەشکێنێت
-- پاشان پردی دەلال (بەند 1-2)، چونکە هەموو بەندەکانی تر لەسەر ئەو دیمەنە بینا دەبن
-- دوژمنەکان و دەنگ لە کۆتایی — بەبێ ئەدای باش، هیچ مانایەکنیان
+- **تاقیکردنەوەی مۆبایل** (بەند 0) — `castle_fort.glb` بە 16 MB داواکارییەکە دەشکێنێت
+- پاشان پردی دەلال (بەند 1-2)
+- دوژمن و دەنگ لە کۆتایی
 
 ---
-*Agent `plan-architect` — خۆکار، worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*
+*Agent `plan-architect` — worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*

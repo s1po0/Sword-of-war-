@@ -1,32 +1,32 @@
 # 👁️ Code Reviewer — ڕاپۆرتی agent
 
-> **پەیوەندیکردن:** Expert code reviewer who provides constructive, actionable feedback focused on correctness, maintainability, security, and performance — not style preferences.
-> **Task:** Scan src/ for per-frame allocations, missing dispose, leftover console.log, TODO/FIXME debt
-> **Persona source:** `.claude/agents/engineering-code-reviewer.md` (3,018 bytes) · **Mode:** real tools, rule brain
+> **Persona:** Expert code reviewer who provides constructive, actionable feedback focused on correctness, maintainability, security, and performance — not style preferences.
+> **Task:** Scan src/ for per-frame allocations, debt markers, console.log
+> **Persona source:** `.claude/agents/engineering-code-reviewer.md` (3,018 bytes) · **Mode:** real tools, deterministic brain
 
 ## 🔴 Per-frame allocation hotspots (GC churn risk)
 
-- `src/poses.js` — **40** `new THREE.*` allocations (review: hoist to module-scope temporaries)
-- `src/ragdoll.js` — **27** `new THREE.*` allocations (review: hoist to module-scope temporaries)
-- `src/assets.js` — **12** `new THREE.*` allocations (review: hoist to module-scope temporaries)
-- `src/player.js` — **12** `new THREE.*` allocations (review: hoist to module-scope temporaries)
-- `src/camera.js` — **9** `new THREE.*` allocations (review: hoist to module-scope temporaries)
-- `src/main.js` — **8** `new THREE.*` allocations (review: hoist to module-scope temporaries)
-- `src/outfit.js` — **3** `new THREE.*` allocations (review: hoist to module-scope temporaries)
-- `src/arena.js` — **2** `new THREE.*` allocations (review: hoist to module-scope temporaries)
+- `src/poses.js` — **40** allocations
+- `src/ragdoll.js` — **27** allocations
+- `src/assets.js` — **12** allocations
+- `src/player.js` — **12** allocations
+- `src/camera.js` — **9** allocations
+- `src/main.js` — **8** allocations
+- `src/outfit.js` — **3** allocations
+- `src/arena.js` — **2** allocations
 
-## 🟡 Render loop files found
+## 🟡 Render loop files
 
 - `src/jolt-demo.js`
 - `src/main.js`
 
-## 🟠 Technical debt markers
+## 🟠 Technical debt
 
-- none found
+- none
 
 ## 🟠 Leftover console.log
 
 - clean
 
 ---
-*Agent `code-reviewer` — خۆکار، worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*
+*Agent `code-reviewer` — worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*

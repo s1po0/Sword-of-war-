@@ -1,0 +1,25 @@
+# ⚙️ Backend Architect — ڕاپۆرتی agent
+
+> **Persona:** Senior backend architect specializing in scalable system design, database architecture, API development, and cloud infrastructure. Builds robust, secure, performant server-side applications and microservices
+> **Task:** تەلارسازی backend
+> **Persona source:** `.claude/agents/engineering-backend-architect.md` (11,413 bytes) · **Mode:** real tools, deterministic brain
+
+## 🗺️ Import graph
+
+- مۆدول: **28** · پەیوەندی ناوخۆیی: **42** · dep ـی دەرەکی: **6**
+- فایلی بێ import (کاندیدی dead code): — none —
+
+## 💾 پاشەکەوتکردن
+
+- career.js: 35 دێر · key: `sow-career`
+- خانەکانی career: `owned`, `gold`, `fight`, `cups`
+- quality.js key: `sow-quality`
+
+## 📦 Dependencies (package.json — real)
+
+- Runtime: **6** → `@dimforge/rapier3d-compat@^0.14.0`, `jolt-physics@^1.1.2`, `postprocessing@^6.39.6`, `recast-navigation@^0.44.0`, `three@^0.170.0`, `three.quarks@^0.16.0`
+- Dev: **3** → `@gltf-transform/cli`, `puppeteer`, `vite`
+- Imports actually used from src/: **6** external packages
+
+---
+*Agent `engineering-backend-architect` — worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*
