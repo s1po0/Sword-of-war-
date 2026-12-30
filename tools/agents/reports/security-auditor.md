@@ -7,7 +7,7 @@
 ## 🛡️ Static security scan
 
 - ✅ eval() use: پاک
-- **MEDIUM** — innerHTML assignment (XSS risk): **5**
+- **MEDIUM** — innerHTML assignment (XSS risk): **6**
   - `src/touch.js:8` — ui.innerHTML = '<div id="stick"><i></i></div><button id="t-kick">🦶</button><button id="t-thrust">🗡️</button><button id="t-block">🛡️</butt
   - `src/ui.js:39` — wrap.innerHTML = '';
   - `src/ui.js:45` — card.innerHTML = `<div class="wname">${w.name}</div><div class="wname-en">${w.nameEn}</div>` +
@@ -15,9 +15,10 @@
 - ✅ document.write: پاک
 - ✅ insecure http:// URL: پاک
 - ✅ possible hardcoded credential: پاک
-- **INFO** — localStorage write (check for sensitive data): **2**
+- **INFO** — localStorage write (check for sensitive data): **3**
   - `src/career.js:10` — try { localStorage.setItem(KEY, JSON.stringify(career)); } catch (e) { /* private mode */ }
   - `src/quality.js:45` — try { localStorage.setItem(KEY, LEVELS[level].id); } catch (e) { /* private mode */ }
+  - `src/ui.js:123` — try { localStorage.setItem('sow-tut', '1'); } catch (e) { /* private mode */ }
 
 ---
 *Agent `security-auditor` — worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*

@@ -448,6 +448,12 @@ function stepSim(dt) {
   player.shield?.update(playerCtrl.yaw);
   const pSpeed = player.sword.tipVel(_tipV).length();
   if (pSpeed > 9) audio.whoosh(pSpeed);
+  if (state === 'playing') {
+    if (playerCtrl.moveBlend > 0.1) tutorialTick('move');
+    if (pSpeed > 9) tutorialTick('swing');
+    if (playerCtrl.rmb) tutorialTick('block');
+    if (playerCtrl.kickQueued) tutorialTick('kick');
+  }
   if (enemy) {
     enemy.ragdoll.driveSkeleton();
     grip(enemy);
@@ -460,6 +466,15 @@ function stepSim(dt) {
   }
 }
 
+// First-run tutorial: shown on the first fight, each hint dismissed by really doing it.
+let tutSeen = false;
+try { tutSeen = !!localStorage.getItem('sow-tut'); } catch (e) { /* private mode */ }
+const tut = { move: !tutSeen, swing: !tutSeen, block: !tutSeen, kick: !tutSeen };
+function tutorialTick(kind) {
+  if (!tut[kind]) return;
+  tut[kind] = false;
+  ui.tutorialDone(kind);
+}
 ui.onStart = async (weaponId) => {
   audio.ensure();
   ui.selected = weaponId;
@@ -473,6 +488,12 @@ ui.onStart = async (weaponId) => {
   ui.hideMenu();
   ui.hideEnd();
   ui.showHUD();
+  if (!tutSeen) ui.showTutorial([
+    ['move', 'جوڵان: WASD — لە مۆبایل لای چەپ'],
+    ['swing', 'بڕین: کلیک بگرە و ڕابکێشە'],
+    ['block', 'بەرگری: کلیکی ڕاست — لە کاتی دروست = پاڕی'],
+    ['kick', 'لێدان: F — دوگمەی 🦶 لە مۆبایل'],
+  ]);
   ui.banner('شەڕی ' + round, 'دوژمن: ' + playerCtrl.enemyCtrl.style.name);
 };
 

@@ -13,16 +13,16 @@
 ## 🛡️ Security
 
 - ✅ eval() use: پاک
-- **MEDIUM** innerHTML assignment (XSS risk): 5
+- **MEDIUM** innerHTML assignment (XSS risk): 6
 - ✅ document.write: پاک
 - ✅ insecure http:// URL: پاک
 - ✅ possible hardcoded credential: پاک
-- **INFO** localStorage write (check for sensitive data): 2
+- **INFO** localStorage write (check for sensitive data): 3
 
 ## 🌐 ڕیشاڵە کوردییەکان
 
-- کۆی ڕیشاڵ: **44** لە **6** فایلدا
-- `src/main.js` — 14
+- کۆی ڕیشاڵ: **48** لە **6** فایلدا
+- `src/main.js` — 18
 - `src/config.js` — 13
 - `src/ui.js` — 10
 - `src/enemy.js` — 3

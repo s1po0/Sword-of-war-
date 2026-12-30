@@ -96,6 +96,34 @@ export class UI {
     this.el['round-label'].textContent = 'شەڕی ' + round;
   }
 
+  // First-run tutorial: four hint cards, each fades as the player actually does the thing.
+  showTutorial(steps) {
+    if (this.tutorial) return;
+    const wrap = document.createElement('div');
+    wrap.id = 'tutorial';
+    const ICONS = { move: '🕹️', swing: '⚔️', block: '🛡️', kick: '🦶' };
+    for (const [key, text] of steps) {
+      const row = document.createElement('div');
+      row.className = 'tut-row';
+      row.dataset.tut = key;
+      row.innerHTML = `<b>${ICONS[key] ?? '•'}</b><span>${text}</span>`;
+      wrap.appendChild(row);
+    }
+    document.body.appendChild(wrap);
+    this.tutorial = wrap;
+  }
+  tutorialDone(key) {
+    const row = this.tutorial?.querySelector(`[data-tut="${key}"]`);
+    if (!row || row.classList.contains('done')) return;
+    row.classList.add('done');
+    if (this.tutorial.querySelectorAll('.tut-row:not(.done)').length === 0) {
+      this.tutorial.style.opacity = '0';
+      setTimeout(() => this.tutorial.remove(), 700);
+      this.tutorial = null;
+      try { localStorage.setItem('sow-tut', '1'); } catch (e) { /* private mode */ }
+    }
+  }
+
   banner(title, sub = '', ms = 1800) {
     this.el['banner-title'].textContent = title;
     this.el['banner-sub'].textContent = sub;

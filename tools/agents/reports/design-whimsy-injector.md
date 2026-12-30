@@ -6,8 +6,8 @@
 
 ## 🌐 ڕیشاڵە کوردییەکان
 
-- کۆی ڕیشاڵ: **44** لە **6** فایلدا
-- `src/main.js` — 14
+- کۆی ڕیشاڵ: **48** لە **6** فایلدا
+- `src/main.js` — 18
 - `src/config.js` — 13
 - `src/ui.js` — 10
 - `src/enemy.js` — 3
@@ -20,7 +20,7 @@
 
 ## 🎨 style.css — ڕاستەوخۆ
 
-- قەبارە: **8.7 KB** · ڕول: **93** · media query: **3**
+- قەبارە: **9.3 KB** · ڕول: **100** · media query: **4**
 - CSS variables: **0**
 - فۆنتەکان: `'Segoe UI', Tahoma, sans-serif` · `Georgia, serif` · `inherit`
 

@@ -6,9 +6,9 @@
 
 ## 🌐 Hardcoded Kurdish strings (need locale extraction)
 
-- Total: **44** in **6** files
+- Total: **48** in **6** files
 
-### `src/main.js` (14)
+### `src/main.js` (18)
 - `32`: ui.loadText('ئامادەکردنی فیزیک...');
 - `62`: ui.loadText('دابەزاندنی مۆدێلەکان...');
 - `83`: ui.loadText('بارکردنی ' + def.name + '...');

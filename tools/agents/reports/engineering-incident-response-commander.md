@@ -10,7 +10,7 @@
 
 ## 🌿 Git hygiene
 
-- Tracked: **267** · گۆڕانکاری نەکۆمیتکراو: **22** · بایناری: **0**
+- Tracked: **267** · گۆڕانکاری نەکۆمیتکراو: **78** · بایناری: **0**
 
 ## 🐘 فایلە گەورەکان (+1MB)
 
@@ -23,17 +23,17 @@
 
 ## 🌿 Git reality
 
-- کۆی کۆمیت: **9** · نوسەران: s1po0 (8), Claude (1)
-- دوایین کۆمیت: `3a13fef S3 night braziers on Delal riverbank: iron bowls, flickering point lights, quarks embers+smoke`
+- کۆی کۆمیت: **10** · نوسەران: s1po0 (9), Claude (1)
+- دوایین کۆمیت: `862a82a S4 minimap HUD: canvas radar with fighters, facing tick, Delal bridge arc at night; mobile-sized`
 
 ## 🔥 زۆرترین گۆڕانکاری (churn)
 
-- `tools/agents/reports/performance-benchmarker.md` — 7 جار دەستکاری کراوە
-- `tools/agents/reports/git-hygiene.md` — 6 جار دەستکاری کراوە
-- `src/main.js` — 5 جار دەستکاری کراوە
-- `tools/agents/reports/agents-orchestrator.md` — 5 جار دەستکاری کراوە
-- `tools/agents/reports/blender-addon-engineer.md` — 5 جار دەستکاری کراوە
-- `tools/agents/reports/data-privacy-officer.md` — 5 جار دەستکاری کراوە
+- `tools/agents/reports/performance-benchmarker.md` — 8 جار دەستکاری کراوە
+- `tools/agents/reports/git-hygiene.md` — 7 جار دەستکاری کراوە
+- `src/main.js` — 6 جار دەستکاری کراوە
+- `tools/agents/reports/agents-orchestrator.md` — 6 جار دەستکاری کراوە
+- `tools/agents/reports/blender-addon-engineer.md` — 6 جار دەستکاری کراوە
+- `tools/agents/reports/data-privacy-officer.md` — 6 جار دەستکاری کراوە
 
 ---
 *Agent `engineering-incident-response-commander` — worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*

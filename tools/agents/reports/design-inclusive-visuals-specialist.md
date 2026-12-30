@@ -13,7 +13,7 @@
 
 ## 🎨 style.css — ڕاستەوخۆ
 
-- قەبارە: **8.7 KB** · ڕول: **93** · media query: **3**
+- قەبارە: **9.3 KB** · ڕول: **100** · media query: **4**
 - CSS variables: **0**
 - فۆنتەکان: `'Segoe UI', Tahoma, sans-serif` · `Georgia, serif` · `inherit`
 

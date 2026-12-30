@@ -7,11 +7,11 @@
 ## 🛡️ Security
 
 - ✅ eval() use: پاک
-- **MEDIUM** innerHTML assignment (XSS risk): 5
+- **MEDIUM** innerHTML assignment (XSS risk): 6
 - ✅ document.write: پاک
 - ✅ insecure http:// URL: پاک
 - ✅ possible hardcoded credential: پاک
-- **INFO** localStorage write (check for sensitive data): 2
+- **INFO** localStorage write (check for sensitive data): 3
 
 ## 📦 Dependencies (package.json — real)
 

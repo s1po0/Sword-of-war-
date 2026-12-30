@@ -24,9 +24,9 @@
 - `katana.glb` — 198 KB
 - `sword_medieval.glb` — 79 KB
 
-## 📊 src/ — 29 فایل، 4357 دێر
+## 📊 src/ — 29 فایل، 4420 دێر
 
-- `src/main.js` — 21.6 KB
+- `src/main.js` — 22.6 KB
 - `src/rig.js` — 16.3 KB
 - `src/arena.js` — 15.3 KB
 - `src/poses.js` — 13.7 KB
@@ -49,7 +49,7 @@
 
 ## 🎨 style.css — ڕاستەوخۆ
 
-- قەبارە: **8.7 KB** · ڕول: **93** · media query: **3**
+- قەبارە: **9.3 KB** · ڕول: **100** · media query: **4**
 - CSS variables: **0**
 - فۆنتەکان: `'Segoe UI', Tahoma, sans-serif` · `Georgia, serif` · `inherit`
 
