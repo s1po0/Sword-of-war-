@@ -1,25 +1,32 @@
 # Agency Runtime — کورتەی جێبەجێکردن
 
-٦ agent ـی ڕاستەقینە وەک worker thread جیا کراون و لەسەر ئەم ریپۆیە کار دەکەن.
+**١٠٠ agent** لە `.claude/agents/` (The Agency roster) + **٩ runtime agent ـی زیندوو** وەک worker thread.
+
 فەرمان: `node tools/agents/run.mjs` (یان `--only id1,id2`)
 
-| Agent | ئەنجامی ڕاستەقینە (٢٠٢٦-١٢-٣٠) |
+## ئەنجامی زیندوو (٢٠٢٦-١٢-٣٠) — ٩/٩ لە 8.3 چرکەدا
+
+| Agent | ئەنجامی ڕاستەقینە |
 |---|---|
-| ⚡ performance-benchmarker | build ـی ڕاست: 7.2s · **47.4 MB** کۆی خەروجەکە · گەورەترین: `castle_fort.glb` **16 MB** |
-| 👁️ code-reviewer | **120** `new THREE.*` لە ناو loop ـەکاندا → مەترسی GC churn · `main.js` و `jolt-demo.js` |
-| 🧪 test-automation-engineer | **28** مۆدول بە `node --check` — **0** شکست |
-| ♿ accessibility-auditor | ٣ دۆزینەوە: canvas بێ fallback، aria کەم |
-| 🌐 i18n-engineer | **44** ڕیشاڵی کوردیی نەدەرهێنراو لە **6** فایلدا |
-| 🏺 codebase-archaeologist | 28 مۆدول · 42 پەیوەندی import · 6 dep ـی دەرەکی |
+| ⚡ performance-benchmarker | build ـی ڕاست: 8.0s · **47.4 MB** · `castle_fort.glb` **16 MB** ← کێشەی مۆبایل |
+| 👁️ code-reviewer | **120** `new THREE.*` لە loop ـەکاندا → GC churn |
+| 🧪 test-automation-engineer | 28 مۆدول بە `node --check` — 0 شکست |
+| ♿ accessibility-auditor | canvas بێ fallback، aria کەم |
+| 🌐 i18n-engineer | **44** ڕیشاڵی کوردیی نەدەرهێنراو لە 6 فایلدا |
+| 🏺 codebase-archaeologist | 28 مۆدول · 42 import · 6 dep ـی دەرەکی |
+| 🛡️ security-auditor | **5 innerHTML** (پێداچووی XSS) · localStorage 2 · eval/srcret: پاک |
+| 🗺️ plan-architect | پلان: **52%** تەواو (13/25) · critical path = تاقیکردنەوەی مۆبایل |
+| 🌿 git-hygiene | 112 tracked · **6 فایلی +1MB لە git** (کۆی ~36 MB .glb) |
 
-## تەکنەلوژیا
-- Orchestrator: `tools/agents/run.mjs` — worker_threads ـی جیا، timeout، message bus (`logs/bus.jsonl`)
-- ئامرازەکان: `tools/agents/tools.mjs` — grep، syntax-check ـی ڕاست (`node --check`)، build ـی ڕاست (`vite build`)، import graph
-- Persona: هەر agent ـێک `.md` ـی خۆی لە `.claude/agents/` بار دەکات (The Agency roster)
-- ڕاپۆرتەکان: `tools/agents/reports/<id>.md`
+## پێکهاتە
+- `tools/agents/run.mjs` — orchestrator: worker_threads ـی جیا، timeout، message bus (`logs/bus.jsonl`)
+- `tools/agents/tools.mjs` — ئامرازە ڕاستەقینەکان: grep، `node --check`، `vite build`، import graph، security scan، PLAN.md parser، git data
+- `tools/agents/worker.mjs` — هەر agent ـێک persona ـەکەی لە `.claude/agents/` بار دەکات و task ـەکەی جێبەجێ دەکات
+- `tools/agents/reports/<id>.md` — ڕاپۆرتی هەریەکە
+- `.claude/agents/` — **١٠٠ persona** وەک subagent ـی Claude Code (٤٥ + ٥٥ی نوێ)
 
-## لە Claude Code دا
-هەمان ٤٥ فایل لە `.claude/agents/` — لە Claude Code دا بوون وەر دەگرن وەک subagent ـی LLM (بە کەسایەتی و ئامرازی خۆیان).
+## دابەشکردنی ١٠٠ agent ەکە
+Game dev 7 · Engineering 24 · Design 9 · Testing 9 · Product 6 · PM 6 · Specialized 15 · Marketing 8 · Support 3 · GIS 2 · Spatial 3 · Academic 3 · Security 3 · Finance 1 · Research 1
 
-## بۆ LLM brain ـی ڕاستەقینە
-Worker ـەکان ئێستا "rule brain" ـن (شیکاری دەتەرمینیستیک). بۆ لێکۆڵینەوەی زیاتر، persona ـەکان لە Claude Code دا بە subagent بەکاریان بهێنە.
+## ڕاستگۆیی
+Runtime ەکان **rule brain** ـن (شیکاری دەتەرمینیستیک لەسەر ئامرازی ڕاستەقینە). هەمان ١٠٠ persona لە Claude Code دا وەک subagent ـی LLM ـی زیندوو کاردەکەن.

@@ -6,7 +6,7 @@
 
 ## ✅ Real production build
 
-- Time: **7.2 s**
+- Time: **8.0 s**
 - Output files: **22** · Total: **47418 KB**
 
 

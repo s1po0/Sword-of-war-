@@ -133,6 +133,42 @@ export function importGraph(repoRoot) {
   return { total: files.length, externalDeps: [...externals].sort(), edgeCount: edges.length, neverImported };
 }
 
+export function scanSecurity(repoRoot) {
+  const patterns = [
+    { rx: /eval\s*\(/, sev: 'high', label: 'eval() use' },
+    { rx: /innerHTML\s*=/, sev: 'medium', label: 'innerHTML assignment (XSS risk)' },
+    { rx: /document\.write/, sev: 'medium', label: 'document.write' },
+    { rx: /http:\/\/(?!localhost|127\.0\.0\.1|www\.w3\.org)/, sev: 'low', label: 'insecure http:// URL' },
+    { rx: /(api[_-]?key|secret|password|token)\s*[:=]\s*['"][A-Za-z0-9_\-]{12,}['"]/i, sev: 'high', label: 'possible hardcoded credential' },
+    { rx: /localStorage\.setItem\(/, sev: 'info', label: 'localStorage write (check for sensitive data)' },
+  ];
+  return patterns.map(p => ({ ...p, hits: grepRepo(repoRoot, p.rx, { cap: 30 }) }));
+}
+
+export function planProgress(repoRoot) {
+  let text = '';
+  try { text = fs.readFileSync(path.join(repoRoot, 'PLAN.md'), 'utf8'); } catch { return null; }
+  const done = (text.match(/^\s*[-*] \[x\]/gim) ?? []).length;
+  const todo = (text.match(/^\s*[-*] \[ \]/gim) ?? []).length;
+  const next = [];
+  for (const m of text.matchAll(/^\s*[-*] \[ \] (.+)$/gm)) { next.push(m[1].trim()); if (next.length >= 8) break; }
+  const total = done + todo;
+  return { done, todo, total, pct: total ? Math.round((done / total) * 100) : 0, next };
+}
+
+export function repoHygiene(repoRoot) {
+  const run = (cmd, opts = {}) => spawnSync(cmd[0], cmd.slice(1), { cwd: repoRoot, encoding: 'utf8', ...opts });
+  const tracked = run(['git', 'ls-files']).stdout.split('\n').filter(Boolean);
+  const big = [];
+  for (const f of tracked) {
+    try { const s = fs.statSync(path.join(repoRoot, f)); if (s.size > 1024 * 1024) big.push({ file: f, mb: +(s.size / 1048576).toFixed(1) }); } catch {}
+  }
+  big.sort((a, b) => b.mb - a.mb);
+  const dirty = run(['git', 'status', '--porcelain']).stdout.trim().split('\n').filter(Boolean);
+  const binHint = tracked.filter(f => /\.(zip|png|jpg|mp3|ogg|wav)$/i.test(f)).length;
+  return { trackedCount: tracked.length, big: big.slice(0, 8), dirtyCount: dirty.length, dirtySample: dirty.slice(0, 6), binCount: binHint };
+}
+
 export function buildMeasure(repoRoot) {
   const t0 = Date.now();
   const r = spawnSync('npm', ['run', 'build'], { cwd: repoRoot, encoding: 'utf8', timeout: 180000, env: { ...process.env, CI: '1' } });

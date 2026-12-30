@@ -144,6 +144,65 @@ async function main() {
     });
   }
 
+  if (def.id === 'security-auditor') {
+    const res = T.scanSecurity(repoRoot);
+    log(`security patterns scanned: ${res.length} kinds`);
+    sections.push({
+      title: '🛡️ Static security scan (src/ + index.html)',
+      lines: res.flatMap(p => p.hits.length
+        ? [`- **${p.sev.toUpperCase()}** — ${p.label}: **${p.hits.length}** hits`, ...p.hits.slice(0, 4).map(h => `  - \`${h.file}:${h.line}\` — ${h.text}`)]
+        : [`- ✅ ${p.label}: clean`])
+    });
+    sections.push({
+      title: '📋 Persona checklist (AI-generated code audit)',
+      lines: ['- خۆپشکنین: داتای دەرەکی هەرگیز ڕاستەوخۆ بۆ DOM نەکرێت', '- WASM فایلەکان تەنها لە CDN فەرمی یان node_modules', '- کۆدی AI دووبارە بپشکنە بۆ لوگیکێکی لەبەرگیراو (hallucinated API calls)']
+    });
+  }
+
+  if (def.id === 'plan-architect') {
+    const p = T.planProgress(repoRoot);
+    if (!p) sections.push({ title: '🗺️ PLAN.md', lines: ['- not found'] });
+    else {
+      log(`plan progress: ${p.done}/${p.total} (${p.pct}%)`);
+      sections.push({
+        title: '🗺️ Real plan progress (parsed from PLAN.md)',
+        lines: [
+          `- تەواوکراو: **${p.done}/${p.total}** (${p.pct}%)`,
+          `- ماوە: **${p.todo}**`,
+          '',
+          '**٨ هەنگاوی داهاتوو:**',
+          ...p.next.map((n, i) => `- ${i + 1}. ${n}`)
+        ]
+      });
+      sections.push({
+        title: '🎯 Critical path (persona judgment)',
+        lines: [
+          '- **تاقیکردنەوەی خێرایی لە مۆبایل** (بەند 0) پێش هەموو شتێک — `castle_fort.glb` بە 16 MB خۆی داواکاری 3D ـەکە دەشکێنێت',
+          '- پاشان پردی دەلال (بەند 1-2)، چونکە هەموو بەندەکانی تر لەسەر ئەو دیمەنە بینا دەبن',
+          '- دوژمنەکان و دەنگ لە کۆتایی — بەبێ ئەدای باش، هیچ مانایەکنیان'
+        ]
+      });
+    }
+  }
+
+  if (def.id === 'git-hygiene') {
+    const h = T.repoHygiene(repoRoot);
+    log(`tracked files: ${h.trackedCount}, oversized: ${h.big.length}, dirty: ${h.dirtyCount}`);
+    sections.push({
+      title: '🌿 Repo hygiene (real git data)',
+      lines: [
+        `- Tracked files: **${h.trackedCount}**`,
+        `- Uncommitted changes right now: **${h.dirtyCount}**`,
+        `- Binary/asset files tracked: **${h.binCount}**`,
+        ''
+      ]
+    });
+    sections.push({
+      title: '🐘 Tracked files over 1 MB (git bloat risk)',
+      lines: h.big.length ? h.big.map(b => `- \`${b.file}\` — **${b.mb} MB**`) : ['- none — clean']
+    });
+  }
+
   const report = renderReport(def, persona, sections);
   const reportsDir = path.join(repoRoot, 'tools', 'agents', 'reports');
   fs.mkdirSync(reportsDir, { recursive: true });

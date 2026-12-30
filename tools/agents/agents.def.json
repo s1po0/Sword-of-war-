@@ -42,6 +42,27 @@
       "emoji": "🏺",
       "timeoutMs": 60000,
       "task": "Map the import graph, count external deps, detect files nothing imports (dead code)"
+    },
+    {
+      "id": "security-auditor",
+      "personaFile": ".claude/agents/security-ai-generated-code-auditor.md",
+      "emoji": "🛡️",
+      "timeoutMs": 60000,
+      "task": "Static security scan: eval, innerHTML, hardcoded secrets, insecure URLs, localStorage"
+    },
+    {
+      "id": "plan-architect",
+      "personaFile": ".claude/agents/specialized-master-plan-architect.md",
+      "emoji": "🗺️",
+      "timeoutMs": 60000,
+      "task": "Parse PLAN.md checkboxes for real progress % and name the critical path"
+    },
+    {
+      "id": "git-hygiene",
+      "personaFile": ".claude/agents/engineering-git-workflow-master.md",
+      "emoji": "🌿",
+      "timeoutMs": 60000,
+      "task": "Real git data: tracked files, >1MB blobs, uncommitted changes, binary bloat"
     }
   ]
 }
