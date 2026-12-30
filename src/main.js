@@ -4,7 +4,7 @@ import { canSever, sever, updateGibs, removeGibs } from './sever.js';
 import { Shield, wearArmor, armorFactor, wearKurdish } from './gear.js';
 import { dress } from './outfit.js';
 import { career, result } from './career.js';
-import { MEN, loadMan, wear } from './rig.js';
+import { MEN, loadMan, loadRigged, wear } from './rig.js';
 import { buildZakho } from './zakho.js';
 import { initQuality } from './quality.js';
 import { buildNav } from './nav.js';
@@ -66,9 +66,11 @@ const visualBind = cloneCharacter(bindChar); // must share the centred bind pose
 
 const men = {};
 await Promise.all(Object.keys(MEN).map(async (id) => {
-  men[id] = await loadMan(import.meta.env.BASE_URL + `game/man_${id}.glb`, id, visualBind).catch((e) => { console.error(e); return null; });
+  const url = import.meta.env.BASE_URL + `game/man_${id}.glb`;
+  // the raider arrives rigged; the others are rigged here
+  men[id] = await (id === 'raider' ? loadRigged(url, visualBind) : loadMan(url, id, visualBind)).catch((e) => { console.error(e); return null; });
 }));
-const FOES = ['raider', 'elder', 'brawler'];
+const FOES = ['knight', 'elder', 'brawler'];
 
 const castleCache = {};
 let currentCastle = null;
@@ -104,7 +106,7 @@ let player = null, enemy = null;
 
 function makeFighter(visualChar, spawnPos, yaw, groups, swordGroups, weaponDef, isPlayer) {
   const kurdish = isPlayer && ui.gear.kurdish;
-  const man = men[isPlayer ? (kurdish ? 'elder' : 'knight') : FOES[(round - 1) % FOES.length]];
+  const man = men[isPlayer ? (kurdish ? 'elder' : 'raider') : FOES[(round - 1) % FOES.length]];
   if (man) wear(visualChar, man);
   else dress(visualChar, isPlayer ? 'blue' : 'red'); // the model failed to load
   const ghost = cloneCharacter(bindChar);

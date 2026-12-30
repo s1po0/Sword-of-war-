@@ -172,6 +172,132 @@ export async function loadMan(url, id, bind) {
   return { geo, material, names };
 }
 
+// Models rigged elsewhere (Unreal-style bone names) keep their own skin weights. Each bone is moved
+// onto the game skeleton's joint, the fingers are closed, and the weights are renamed to our bones.
+const UE = {
+  pelvis: 'Hips', spine_01: 'Spine', spine_02: 'Spine1', spine_03: 'Spine2', neck_01: 'Neck', head: 'Head', head_leaf: 'Head',
+  clavicle: 'Shoulder', upperarm: 'Arm', lowerarm: 'ForeArm', hand: 'Hand', thigh: 'UpLeg', calf: 'Leg', foot: 'Foot', ball: 'Foot', ball_leaf: 'Foot',
+};
+const NEXT = { Arm: ['ForeArm', 'lowerarm'], ForeArm: ['Hand', 'hand'], Hand: ['HandIndex1', 'middle_01'], UpLeg: ['Leg', 'calf'], Leg: ['Foot', 'foot'] };
+
+export async function loadRigged(url, bind) {
+  const gltf = await loader.loadAsync(url);
+  gltf.scene.updateMatrixWorld(true);
+  let src = null;
+  gltf.scene.traverse((o) => { if (o.isSkinnedMesh && !src) src = o; });
+  const { skeleton } = src;
+  const sg = src.geometry;
+  const count = sg.attributes.position.count;
+  const verts = Array.from({ length: count }, (_, i) => src.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(src.matrixWorld));
+  const box = new THREE.Box3().setFromPoints(verts);
+  const floor = box.min.y;
+
+  bind.scene.updateMatrixWorld(true);
+  const at = (k) => bind.bones[k].getWorldPosition(new THREE.Vector3());
+  const k = at('HeadTop_End').y / (box.max.y - floor);
+  const byName = Object.fromEntries(skeleton.bones.map((b) => [b.name, b]));
+  const where = (name) => byName[name].getWorldPosition(new THREE.Vector3());
+
+  const parse = (name) => {
+    const m = /^(.*?)_([lr])$/.exec(name);
+    return m ? [m[1], m[2] === 'l' ? 'Left' : 'Right', '_' + m[2]] : [name, '', ''];
+  };
+  // where each of the model's bones carries its vertices
+  const moves = new Map();
+  const moveFor = (base, side, suffix) => {
+    const key = base + suffix;
+    if (moves.has(key)) return moves.get(key);
+    const ours = side + UE[base];
+    const part = UE[base];
+    let from = key;
+    if (base.startsWith('ball')) from = 'foot' + suffix; // toes ride on the foot
+    const P = where(from), G = at(ours);
+    const turn = new THREE.Quaternion();
+    let stretch = 1, axis = new THREE.Vector3(0, 1, 0);
+    if (NEXT[part] && part !== 'Foot') {
+      const [end, theirs] = NEXT[part];
+      const d = where(theirs + suffix).sub(P), D = at(side + end).sub(G);
+      turn.setFromUnitVectors(d.clone().normalize(), D.clone().normalize());
+      axis = D.clone().normalize();
+      if (part !== 'Hand') stretch = D.length() / (d.length() * k);
+    }
+    const move = (v) => {
+      const out = v.clone().sub(P).applyQuaternion(turn).multiplyScalar(k);
+      out.addScaledVector(axis, out.dot(axis) * (stretch - 1));
+      return out.add(G);
+    };
+    moves.set(key, move);
+    return move;
+  };
+
+  // Fingers: bend each joint in turn, palm downwards, then treat them as part of the hand.
+  const fingers = new Map();
+  for (const [s, side] of [['_l', 'Left'], ['_r', 'Right']]) {
+    const hand = moveFor('hand', side, s);
+    const along = at(side + 'HandIndex1').sub(at(side + 'Hand')).normalize();
+    for (const f of ['thumb', 'index', 'middle', 'ring', 'pinky']) {
+      const hinge = new THREE.Vector3().crossVectors(along, new THREE.Vector3(0, -1, 0)).normalize();
+      const bends = f === 'thumb' ? [0.25, 0.5, 0.6] : [1.15, 1.35, 0.9];
+      let chain = hand;
+      for (let j = 1; j <= 3; j++) {
+        const bone = byName[`${f}_0${j}${s}`];
+        if (!bone) break;
+        const prev = chain;
+        const pivot = prev(where(bone.name));
+        const q = new THREE.Quaternion().setFromAxisAngle(hinge.clone(), bends[j - 1]);
+        const move = (v) => prev(v).sub(pivot).applyQuaternion(q).add(pivot);
+        chain = move;
+        fingers.set(bone.name, { move, ours: side + 'Hand' });
+        const tip = byName[`${f}_04_leaf${s}`];
+        if (j === 3 && tip) fingers.set(tip.name, { move, ours: side + 'Hand' });
+      }
+    }
+  }
+
+  const names = [];
+  const targets = skeleton.bones.map((bone) => {
+    let b = bone;
+    while (b) {
+      if (fingers.has(b.name)) return fingers.get(b.name);
+      const [base, side, suffix] = parse(b.name);
+      if (UE[base]) return { move: moveFor(base, side, suffix), ours: side + UE[base] };
+      b = b.parent;
+    }
+    return { move: moveFor('pelvis', '', ''), ours: 'Hips' };
+  });
+  const slot = targets.map((t) => {
+    if (!names.includes(t.ours)) names.push(t.ours);
+    return names.indexOf(t.ours);
+  });
+
+  const pos = new Float32Array(count * 3);
+  const skinIndex = new Uint16Array(count * 4), skinWeight = new Float32Array(count * 4);
+  const sum = new THREE.Vector3();
+  for (let i = 0; i < count; i++) {
+    sum.set(0, 0, 0);
+    let total = 0;
+    for (let j = 0; j < 4; j++) {
+      const w = sg.attributes.skinWeight.getComponent(i, j);
+      if (w <= 0) continue;
+      const b = sg.attributes.skinIndex.getComponent(i, j);
+      sum.addScaledVector(targets[b].move(verts[i]), w);
+      skinIndex[i * 4 + j] = slot[b];
+      skinWeight[i * 4 + j] = w;
+      total += w;
+    }
+    for (let j = 0; j < 4; j++) skinWeight[i * 4 + j] /= total || 1;
+    sum.divideScalar(total || 1).toArray(pos, i * 3);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('uv', sg.attributes.uv);
+  geo.setAttribute('skinIndex', new THREE.BufferAttribute(skinIndex, 4));
+  geo.setAttribute('skinWeight', new THREE.BufferAttribute(skinWeight, 4));
+  geo.setIndex(sg.index);
+  geo.computeVertexNormals();
+  return { geo, material: src.material, names };
+}
+
 // Swap a freshly cloned (bind pose) character's body for one of the models.
 export function wear(char, man) {
   const old = [];
