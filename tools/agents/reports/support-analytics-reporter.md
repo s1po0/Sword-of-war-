@@ -4,9 +4,9 @@
 > **Task:** ڕاپۆرتی ئەنالیتیکس
 > **Persona source:** `.claude/agents/support-analytics-reporter.md` (17,049 bytes) · **Mode:** real tools, deterministic brain
 
-## 📊 src/ — 29 فایل، 4427 دێر
+## 📊 src/ — 29 فایل، 4451 دێر
 
-- `src/main.js` — 22.8 KB
+- `src/main.js` — 23 KB
 - `src/rig.js` — 16.3 KB
 - `src/arena.js` — 15.3 KB
 - `src/poses.js` — 13.7 KB
@@ -20,17 +20,17 @@
 
 ## 🌿 Git reality
 
-- کۆی کۆمیت: **11** · نوسەران: s1po0 (10), Claude (1)
-- دوایین کۆمیت: `a067036 S5 first-run tutorial: 4 hint cards (move/swing/block/kick) dismissed by real actions, saved flag`
+- کۆی کۆمیت: **12** · نوسەران: s1po0 (11), Claude (1)
+- دوایین کۆمیت: `d69e341 S6 four enemies + champion boss: brawler joins rotation, round-5 boss (2.2x HP, hardened head, aggressive style, shield)`
 
 ## 🔥 زۆرترین گۆڕانکاری (churn)
 
-- `tools/agents/reports/performance-benchmarker.md` — 9 جار دەستکاری کراوە
-- `tools/agents/reports/git-hygiene.md` — 8 جار دەستکاری کراوە
-- `src/main.js` — 7 جار دەستکاری کراوە
-- `tools/agents/reports/agents-orchestrator.md` — 7 جار دەستکاری کراوە
-- `tools/agents/reports/blender-addon-engineer.md` — 7 جار دەستکاری کراوە
-- `tools/agents/reports/data-privacy-officer.md` — 7 جار دەستکاری کراوە
+- `tools/agents/reports/performance-benchmarker.md` — 10 جار دەستکاری کراوە
+- `tools/agents/reports/git-hygiene.md` — 9 جار دەستکاری کراوە
+- `src/main.js` — 8 جار دەستکاری کراوە
+- `tools/agents/reports/agents-orchestrator.md` — 8 جار دەستکاری کراوە
+- `tools/agents/reports/blender-addon-engineer.md` — 8 جار دەستکاری کراوە
+- `tools/agents/reports/data-privacy-officer.md` — 8 جار دەستکاری کراوە
 
 ## 🗺️ پێشکەوتنی پلان (parse ـی ڕاستەقینە)
 

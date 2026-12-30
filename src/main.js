@@ -184,17 +184,21 @@ function onDeath(ragdoll, isPlayer) {
   const f = isPlayer ? player : enemy;
   if (f) { f.sword.drop(); f.shield?.drop(); }
   audio.death();
-  timeScale = 0.28;
-  slowmoTimer = 1.0;
+  // Killcam: slow crawl + orbit on the fallen fighter, desaturated world.
+  timeScale = 0.22;
+  slowmoTimer = 1.7;
+  duelCam.killcam(1.5);
+  renderer.domElement.style.filter = 'saturate(0.5) contrast(1.08)';
   if (!endScheduled && state === 'playing') {
     endScheduled = true;
     const pay = result(!isPlayer);
     setTimeout(() => {
       state = 'end';
       timeScale = 1;
+      renderer.domElement.style.filter = '';
       audio.fanfare(!isPlayer);
       ui.showEnd(!isPlayer, round, pay);
-    }, 1400);
+    }, 1700);
   }
 }
 

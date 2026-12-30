@@ -4,9 +4,9 @@
 > **Task:** پرۆمپت و AI ـی یاری
 > **Persona source:** `.claude/agents/engineering-prompt-engineer.md` (9,763 bytes) · **Mode:** real tools, deterministic brain
 
-## 📊 src/ — 29 فایل، 4427 دێر
+## 📊 src/ — 29 فایل، 4451 دێر
 
-- `src/main.js` — 22.8 KB
+- `src/main.js` — 23 KB
 - `src/rig.js` — 16.3 KB
 - `src/arena.js` — 15.3 KB
 - `src/poses.js` — 13.7 KB

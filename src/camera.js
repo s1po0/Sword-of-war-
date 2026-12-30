@@ -12,6 +12,8 @@ export class DuelCamera {
     this.camera = new THREE.PerspectiveCamera(58, aspect, 0.1, 120);
     this.dist = CFG.camera.dist;
     this.shake = 0;
+    this.killTimer = 0;
+    this.killClock = 0;
     this.smoothPos = new THREE.Vector3(0, 2.5, 6);
     this.smoothLook = new THREE.Vector3(0, 1.2, 0);
     this.lastDir = new THREE.Vector3(0, 0, 1);
@@ -26,7 +28,25 @@ export class DuelCamera {
     this.camera.updateProjectionMatrix();
   }
 
+  // Killcam: slow orbit close to the fallen fighter while the world crawls.
+  killcam(dur = 1.4) { this.killTimer = dur; }
+
   update(dt, playerPos, enemyPos, menuMode = false) {
+    if (this.killTimer > 0) {
+      this.killTimer -= dt;
+      this.killClock += dt;
+      const a = this.killClock * 0.55 + 1.2;
+      _desired.copy(playerPos).add(_right.set(Math.sin(a), 0, Math.cos(a)).multiplyScalar(2.7));
+      _desired.y = playerPos.y + 1.45;
+      _look.copy(playerPos);
+      _look.y += 0.85;
+      const kk = 1 - Math.exp(-CFG.camera.lerp * 0.55 * dt);
+      this.smoothPos.lerp(_desired, kk);
+      this.smoothLook.lerp(_look, kk);
+      this.camera.position.copy(this.smoothPos);
+      this.camera.lookAt(this.smoothLook);
+      return;
+    }
     if (menuMode) {
       const t = performance.now() * 0.00012;
       _desired.set(Math.sin(t) * 5.2, 2.3, Math.cos(t) * 5.2);
