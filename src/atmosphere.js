@@ -4,7 +4,7 @@ import {
   BatchedRenderer, ParticleSystem, ConeEmitter, ConstantValue, IntervalValue, ConstantColor, ColorOverLife,
   Gradient, RenderMode, Vector3 as QV3, Vector4 as QV4,
 } from 'three.quarks';
-import { EffectComposer, RenderPass, EffectPass, BloomEffect, VignetteEffect, ToneMappingEffect, ToneMappingMode, GodRaysEffect } from 'postprocessing';
+import { EffectComposer, RenderPass, EffectPass, BloomEffect, VignetteEffect, ToneMappingEffect, ToneMappingMode, GodRaysEffect, KernelSize } from 'postprocessing';
 
 function puff() {
   const c = document.createElement('canvas');
@@ -97,7 +97,7 @@ export function buildPost(renderer, scene, camera, moon = null) {
   // Continuum-style volumetric moonlight: god rays off the moon disc, intensity driven per-frame.
   let godRays = null;
   if (moon) {
-    godRays = new GodRaysEffect(camera, moon, { height: 480, samples: 24, density: 0.92, decay: 0.93, weight: 0.28, exposure: 0.36, blur: true, kernelSize: 64 });
+    godRays = new GodRaysEffect(camera, moon, { height: 480, samples: 24, density: 0.92, decay: 0.93, weight: 0.28, exposure: 0.36, blur: true, kernelSize: KernelSize.MEDIUM });
     godRays.blendMode.opacity.value = 0;
     composer.addPass(new EffectPass(camera, godRays));
   }

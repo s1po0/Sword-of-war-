@@ -533,7 +533,7 @@ window.addEventListener('resize', () => {
 });
 
 setupRound(true);
-window.__game = { dismember: (p) => dismember(enemy, p), kick: () => kick(player), get player() { return player; }, get enemy() { return enemy; }, world, registry, bindChar, assets };
+window.__game = { dismember: (p) => dismember(enemy, p), kick: () => kick(player), get player() { return player; }, get enemy() { return enemy; }, world, registry, bindChar, assets, arena };
 ui.hideLoading();
 ui.buildWeaponCards(WEAPONS);
 ui.buildCastleCards(CASTLES);

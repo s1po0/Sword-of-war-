@@ -300,6 +300,7 @@ export function buildArena(scene, world) {
     setNight(on) { nightTarget = on ? 1 : 0; },
     setRain(on) { rainOn = on; rain.setOn(on); },
     get nightK() { return nightT; },
+    debug() { return { nightT, nightTarget, groupVisible: group.visible, rain: rainOn }; },
     moon,
     update(t, dt) {
       if (group.visible) fire.update(dt);
