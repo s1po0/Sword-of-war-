@@ -6,14 +6,14 @@
 
 ## 🌐 Hardcoded Kurdish strings (need locale extraction)
 
-- Total: **48** in **6** files
+- Total: **49** in **6** files
 
 ### `src/main.js` (18)
 - `32`: ui.loadText('ئامادەکردنی فیزیک...');
 - `62`: ui.loadText('دابەزاندنی مۆدێلەکان...');
 - `83`: ui.loadText('بارکردنی ' + def.name + '...');
-- `219`: if (def === player) ui.banner('پاڕی! 🛡️', 'ئێستا لێی بدە', 800);
-- `278`: if (guard && foe === enemy) ui.banner('بەرگرییەکەیت شکاند! 🦶', '', 800);
+- `223`: if (def === player) ui.banner('پاڕی! 🛡️', 'ئێستا لێی بدە', 800);
+- `282`: if (guard && foe === enemy) ui.banner('بەرگرییەکەیت شکاند! 🦶', '', 800);
 
 ### `src/config.js` (13)
 - `63`: { id: 'arena', name: 'قەڵای خوێناوی', nameEn: 'Blood Keep' },
@@ -29,10 +29,11 @@
 - `68`: document.getElementById('purse').textContent = `🪙 ${career.gold}   ⚔️ شەڕی ${career.fight}/${FIGHTS}   🏆 ${career.cups
 - `96`: this.el['round-label'].textContent = 'شەڕی ' + round;
 
-### `src/enemy.js` (3)
+### `src/enemy.js` (4)
 - `10`: { name: 'توندوتیژ', aggression: 1.25, block: 0.6, feint: 0.08, cooldown: 0.75, attackCost: 22, regen: 24 },
 - `11`: { name: 'بەرگریکار', aggression: 0.75, block: 1.7, feint: 0.1, cooldown: 1.15, attackCost: 18, regen: 26 },
 - `12`: { name: 'فێڵباز', aggression: 1, block: 1, feint: 0.45, cooldown: 1, attackCost: 18, regen: 24 },
+- `15`: const BOSS_STYLE = { name: 'سەرۆک ☠️', aggression: 1.55, block: 0.85, feint: 0.18, cooldown: 0.6, attackCost: 20, regen:
 
 ### `src/quality.js` (3)
 - `5`: { id: 'low', name: 'نزم', ratio: 0.8, post: false, msaa: 0, shadow: 0, lights: false },

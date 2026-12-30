@@ -4,9 +4,9 @@
 > **Task:** پرۆمپت و AI ـی یاری
 > **Persona source:** `.claude/agents/engineering-prompt-engineer.md` (9,763 bytes) · **Mode:** real tools, deterministic brain
 
-## 📊 src/ — 29 فایل، 4420 دێر
+## 📊 src/ — 29 فایل، 4427 دێر
 
-- `src/main.js` — 22.6 KB
+- `src/main.js` — 22.8 KB
 - `src/rig.js` — 16.3 KB
 - `src/arena.js` — 15.3 KB
 - `src/poses.js` — 13.7 KB
@@ -20,11 +20,11 @@
 
 ## 🌐 ڕیشاڵە کوردییەکان
 
-- کۆی ڕیشاڵ: **48** لە **6** فایلدا
+- کۆی ڕیشاڵ: **49** لە **6** فایلدا
 - `src/main.js` — 18
 - `src/config.js` — 13
 - `src/ui.js` — 10
-- `src/enemy.js` — 3
+- `src/enemy.js` — 4
 - `src/quality.js` — 3
 
 ## 🗺️ پێشکەوتنی پلان (parse ـی ڕاستەقینە)

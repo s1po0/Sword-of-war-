@@ -32,8 +32,8 @@
 
 ## 🧠 AI ـی دوژمن
 
-- enemy.js: 150 دێر · nav.js: 44 دێر
-- behaviors: `feint`×11, `stamina`×8, `block`×18, `retreat`×2
+- enemy.js: 153 دێر · nav.js: 44 دێر
+- behaviors: `feint`×12, `stamina`×8, `block`×19, `retreat`×2
 - Recast navmesh: ✅ بەکارهاتووە
 
 ## 🗺️ پێشکەوتنی پلان (parse ـی ڕاستەقینە)

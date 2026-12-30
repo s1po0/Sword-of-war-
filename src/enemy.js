@@ -11,6 +11,8 @@ export const STYLES = [
   { name: 'بەرگریکار', aggression: 0.75, block: 1.7, feint: 0.1, cooldown: 1.15, attackCost: 18, regen: 26 },
   { name: 'فێڵباز', aggression: 1, block: 1, feint: 0.45, cooldown: 1, attackCost: 18, regen: 24 },
 ];
+// From round 5 the tournament sends its champion: faster, meaner, relentless.
+const BOSS_STYLE = { name: 'سەرۆک ☠️', aggression: 1.55, block: 0.85, feint: 0.18, cooldown: 0.6, attackCost: 20, regen: 32, boss: true };
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 export class EnemyController {
@@ -24,10 +26,11 @@ export class EnemyController {
     this.blockTimer = 0;
     this.strafeDir = Math.random() > 0.5 ? 1 : -1;
     this.round = round;
-    this.speed = CFG.enemy.walkSpeed + (round - 1) * 0.18;
+    this.boss = round >= 5;
+    this.speed = CFG.enemy.walkSpeed + (round - 1) * 0.18 + (this.boss ? 0.35 : 0);
     this.stepPhase = 0;
     this.onStep = null;
-    this.style = STYLES[(round - 1) % STYLES.length];
+    this.style = this.boss ? BOSS_STYLE : STYLES[(round - 1) % STYLES.length];
     this.stamina = 100;
     this.tired = false;
     this.feintAt = null;

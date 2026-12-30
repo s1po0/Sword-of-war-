@@ -72,7 +72,7 @@ await Promise.all([...Object.keys(MEN), 'body', 'peshmerga'].map(async (id) => {
   // the raider, bare fighter and peshmerga arrive rigged; the others are rigged here
   men[id] = await (id === 'raider' || id === 'body' || id === 'peshmerga' ? loadRigged(url, visualBind) : loadMan(url, id, visualBind)).catch((e) => { console.error(e); return null; });
 }));
-const FOES = ['body', 'knight', 'elder'];
+const FOES = ['body', 'knight', 'elder', 'brawler'];
 
 const castleCache = {};
 let currentCastle = null;
@@ -111,7 +111,7 @@ let player = null, enemy = null;
 
 function makeFighter(visualChar, spawnPos, yaw, groups, swordGroups, weaponDef, isPlayer) {
   const kurdish = isPlayer && ui.gear.kurdish;
-  const man = men[isPlayer ? (kurdish ? 'peshmerga' : 'raider') : FOES[(round - 1) % FOES.length]];
+  const man = men[isPlayer ? (kurdish ? 'peshmerga' : 'raider') : (round >= 5 ? 'elder' : FOES[(round - 1) % FOES.length])];
   if (man) wear(visualChar, man);
   else dress(visualChar, isPlayer ? 'blue' : 'red'); // the model failed to load
   const ghost = cloneCharacter(bindChar);
@@ -162,10 +162,14 @@ function setupRound(showcase) {
     const eDef = WEAPONS[Math.floor(Math.random() * WEAPONS.length)];
     enemy = makeFighter(cloneCharacter(visualBind), new THREE.Vector3(0, 0, -2), 0, groupsB, groupsSB, eDef, false);
     playerCtrl.enemyCtrl = new EnemyController(round);
+    if (playerCtrl.enemyCtrl.boss) { // the champion takes 2.2x health and a hardened head
+      enemy.ragdoll.health = CFG.health.total * 2.2;
+      enemy.ragdoll.headHp = CFG.health.headHp * 1.6;
+    }
     // The enemy armours up from round 2; the defender always carries a shield.
     // The jamadani takes the helmet's place.
     equip(player, ui.gear.shield, ui.gear.armor && !ui.gear.kurdish, groupsSA, G_SB);
-    equip(enemy, playerCtrl.enemyCtrl.style === STYLES[1], round > 1, groupsSB, G_SA);
+    equip(enemy, playerCtrl.enemyCtrl.style === STYLES[1] || playerCtrl.enemyCtrl.boss, round > 1, groupsSB, G_SA);
     // Pillars exist only in the built arena.
     const pillars = ui.selectedCastle === 'arena';
     playerCtrl.pillars = pillars;
