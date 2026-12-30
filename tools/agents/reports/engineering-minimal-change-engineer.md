@@ -6,30 +6,30 @@
 
 ## 🌿 Git reality
 
-- کۆی کۆمیت: **13** · نوسەران: s1po0 (12), Claude (1)
-- دوایین کۆمیت: `0f905f1 S7 killcam: slow orbit on the fallen fighter, deeper slowmo (0.22x), desaturated flash on death`
+- کۆی کۆمیت: **14** · نوسەران: s1po0 (13), Claude (1)
+- دوایین کۆمیت: `50e34ef S8 wrap-up: PLAN.md night-Delal progress (S1-S7 done), fleet run, session overview`
 
 ## 🔥 زۆرترین گۆڕانکاری (churn)
 
-- `tools/agents/reports/performance-benchmarker.md` — 11 جار دەستکاری کراوە
-- `tools/agents/reports/git-hygiene.md` — 10 جار دەستکاری کراوە
-- `src/main.js` — 9 جار دەستکاری کراوە
-- `tools/agents/reports/agents-orchestrator.md` — 9 جار دەستکاری کراوە
-- `tools/agents/reports/blender-addon-engineer.md` — 9 جار دەستکاری کراوە
-- `tools/agents/reports/data-privacy-officer.md` — 9 جار دەستکاری کراوە
+- `tools/agents/reports/performance-benchmarker.md` — 12 جار دەستکاری کراوە
+- `tools/agents/reports/git-hygiene.md` — 11 جار دەستکاری کراوە
+- `tools/agents/reports/agents-orchestrator.md` — 10 جار دەستکاری کراوە
+- `tools/agents/reports/data-privacy-officer.md` — 10 جار دەستکاری کراوە
+- `tools/agents/reports/engineering-devops-automator.md` — 10 جار دەستکاری کراوە
+- `tools/agents/reports/engineering-incident-response-commander.md` — 10 جار دەستکاری کراوە
 
 ## 🟠 Technical debt markers (real scan)
 
 - هیچ — پاکە
 
-## 📊 src/ — 29 فایل، 4451 دێر
+## 📊 src/ — 29 فایل، 4539 دێر
 
-- `src/main.js` — 23 KB
+- `src/main.js` — 23.2 KB
 - `src/rig.js` — 16.3 KB
-- `src/arena.js` — 15.3 KB
+- `src/arena.js` — 15.8 KB
 - `src/poses.js` — 13.7 KB
 
-## 📊 tools/ — 8 فایل، 1083 دێر
+## 📊 tools/ — 9 فایل، 1150 دێر
 
 - `tools/agents/tools.mjs` — 24.1 KB
 - `tools/make_peshmerga.mjs` — 10.1 KB

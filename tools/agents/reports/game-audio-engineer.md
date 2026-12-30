@@ -32,17 +32,17 @@
 
 ## ✨ ئێفێکت و ئەتمۆسفێر
 
-- effects.js: 77 دێر · atmosphere.js: 104 دێر
+- effects.js: 77 دێر · atmosphere.js: 112 دێر
 - terms: `spark`×5, `blood`×5, `smoke`×1, `fire`×1, `particle`×5, `quarks`×2, `rain`×5, `bloom`×2
 
-## 📊 src/ — 29 فایل، 4451 دێر
+## 📊 src/ — 29 فایل، 4539 دێر
 
-- `src/main.js` — 23 KB
+- `src/main.js` — 23.2 KB
 - `src/rig.js` — 16.3 KB
-- `src/arena.js` — 15.3 KB
+- `src/arena.js` — 15.8 KB
 - `src/poses.js` — 13.7 KB
 
-## 📊 tools/ — 8 فایل، 1083 دێر
+## 📊 tools/ — 9 فایل، 1150 دێر
 
 - `tools/agents/tools.mjs` — 24.1 KB
 - `tools/make_peshmerga.mjs` — 10.1 KB

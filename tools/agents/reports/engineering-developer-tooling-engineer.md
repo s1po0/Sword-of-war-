@@ -4,14 +4,14 @@
 > **Task:** ئامرازی دەیڤڵۆپەر
 > **Persona source:** `.claude/agents/engineering-developer-tooling-engineer.md` (12,967 bytes) · **Mode:** real tools, deterministic brain
 
-## 📊 src/ — 29 فایل، 4451 دێر
+## 📊 src/ — 29 فایل، 4539 دێر
 
-- `src/main.js` — 23 KB
+- `src/main.js` — 23.2 KB
 - `src/rig.js` — 16.3 KB
-- `src/arena.js` — 15.3 KB
+- `src/arena.js` — 15.8 KB
 - `src/poses.js` — 13.7 KB
 
-## 📊 tools/ — 8 فایل، 1083 دێر
+## 📊 tools/ — 9 فایل، 1150 دێر
 
 - `tools/agents/tools.mjs` — 24.1 KB
 - `tools/make_peshmerga.mjs` — 10.1 KB
@@ -25,7 +25,7 @@
 ## 📦 Dependencies (package.json — real)
 
 - Runtime: **6** → `@dimforge/rapier3d-compat@^0.14.0`, `jolt-physics@^1.1.2`, `postprocessing@^6.39.6`, `recast-navigation@^0.44.0`, `three@^0.170.0`, `three.quarks@^0.16.0`
-- Dev: **3** → `@gltf-transform/cli`, `puppeteer`, `vite`
+- Dev: **4** → `@gltf-transform/cli`, `@sparticuz/chromium`, `puppeteer`, `vite`
 - Imports actually used from src/: **6** external packages
 
 ---

@@ -263,6 +263,15 @@ export function buildArena(scene, world) {
     fogColor: new THREE.Color(0x3a1c16), fogNear: 14, fogFar: 60,
   };
   let nightTarget = 0, nightT = 0;
+  // The moon disc: a real mesh so the composer can grow god rays off it.
+  const moon = new THREE.Mesh(
+    new THREE.CircleGeometry(3.4, 28),
+    new THREE.MeshBasicMaterial({ color: 0xe6edff, fog: false, transparent: true, opacity: 0 })
+  );
+  moon.position.copy(NIGHT.sunPos).normalize().multiplyScalar(88);
+  moon.lookAt(0, 0, 0);
+  moon.frustumCulled = false;
+  scene.add(moon);
   // Shadow catcher used when a castle scan replaces the built arena.
   const catcher = new THREE.Mesh(new THREE.CircleGeometry(R, 48), new THREE.ShadowMaterial({ opacity: 0.35 }));
   catcher.rotation.x = -Math.PI / 2;
@@ -290,6 +299,8 @@ export function buildArena(scene, world) {
     setCastle(on, keepRing = false) { group.visible = keepRing || !on; catcher.visible = on; },
     setNight(on) { nightTarget = on ? 1 : 0; },
     setRain(on) { rainOn = on; rain.setOn(on); },
+    get nightK() { return nightT; },
+    moon,
     update(t, dt) {
       if (group.visible) fire.update(dt);
       uniforms.time.value = t % 1000;
@@ -310,6 +321,7 @@ export function buildArena(scene, world) {
         scene.fog.far = L(DUSK.fogFar, NIGHT.fogFar);
       }
       if (rainOn) rain.update(dt);
+      moon.material.opacity = nightT; // sun hides at dusk, moon rises through the fade
     },
   };
 }

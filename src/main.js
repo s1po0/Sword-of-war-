@@ -92,6 +92,7 @@ async function showCastle(id) {
   arena.setNight(zakho.visible);
   arena.setRain(zakho.visible);
   audio.rain(zakho.visible);
+  zakho.setWet?.(zakho.visible ? 1 : 0);
 }
 await showCastle(ui.selectedCastle);
 
@@ -544,7 +545,7 @@ let frames = 0;
 let fpsTime = 0;
 const _pp = new THREE.Vector3(), _ep = new THREE.Vector3();
 
-const composer = buildPost(renderer, scene, duelCam.camera);
+const composer = buildPost(renderer, scene, duelCam.camera, arena.moon);
 arena.plant(assets.weapons);
 const quality = initQuality({ renderer, scene, composer, camera: duelCam.camera, button: document.getElementById('quality-btn') });
 
@@ -574,6 +575,7 @@ function frame(now) {
   }
   if (steps === 4) acc = 0;
   effects.update(realDt * timeScale);
+  if (composer.godRays) composer.godRays.blendMode.opacity.value = 0.5 * arena.nightK; // moonlight shafts only at night
   player.ragdoll.pos(_pp);
   if (enemy) enemy.ragdoll.pos(_ep);
   else _ep.set(0, 0, -3);

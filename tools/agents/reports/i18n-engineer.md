@@ -12,8 +12,8 @@
 - `32`: ui.loadText('ئامادەکردنی فیزیک...');
 - `62`: ui.loadText('دابەزاندنی مۆدێلەکان...');
 - `83`: ui.loadText('بارکردنی ' + def.name + '...');
-- `227`: if (def === player) ui.banner('پاڕی! 🛡️', 'ئێستا لێی بدە', 800);
-- `286`: if (guard && foe === enemy) ui.banner('بەرگرییەکەیت شکاند! 🦶', '', 800);
+- `228`: if (def === player) ui.banner('پاڕی! 🛡️', 'ئێستا لێی بدە', 800);
+- `287`: if (guard && foe === enemy) ui.banner('بەرگرییەکەیت شکاند! 🦶', '', 800);
 
 ### `src/config.js` (13)
 - `63`: { id: 'arena', name: 'قەڵای خوێناوی', nameEn: 'Blood Keep' },

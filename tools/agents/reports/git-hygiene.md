@@ -7,7 +7,7 @@
 ## 🌿 Repo hygiene
 
 - Tracked: **267**
-- Uncommitted: **7**
+- Uncommitted: **21**
 - Binary tracked: **0**
 
 ## 🐘 Files over 1 MB

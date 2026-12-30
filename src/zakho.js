@@ -31,11 +31,38 @@ export function buildZakho(scene) {
   };
 
   const earth = mat(speckle('#7a6647', ['#8d7a57', '#5f4d35', '#a08f6c', '#6b6b4a'], 6));
-  add(new THREE.CircleGeometry(13, 64), earth).rotation.x = -Math.PI / 2;
+  const bank = add(new THREE.CircleGeometry(13, 64), earth);
+  bank.rotation.x = -Math.PI / 2;
   const water = new THREE.MeshStandardMaterial({ color: 0x1f5a55, metalness: 0.6, roughness: 0.18 });
   add(new THREE.PlaneGeometry(200, 60), water, 0, -0.05, -40).rotation.x = -Math.PI / 2;
   add(new THREE.PlaneGeometry(200, 120), earth, 0, -0.12, 30).rotation.x = -Math.PI / 2;
 
+  // Continuum-style night water: a moonlight road on the Khabur, breathing with the ripples.
+  const roadTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 256;
+    const x = c.getContext('2d');
+    const grad = x.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, 'rgba(200,215,255,0)');
+    grad.addColorStop(0.5, 'rgba(200,215,255,0.55)');
+    grad.addColorStop(1, 'rgba(200,215,255,0)');
+    x.fillStyle = grad;
+    x.fillRect(24, 0, 16, 256);
+    x.globalAlpha = 0.35;
+    for (let i = 0; i < 40; i++) x.fillRect(14 + rnd() * 36, rnd() * 256, 2, 6 + rnd() * 14);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  const moonDir = new THREE.Vector3(-6, 10, -4).normalize();
+  const moonRoad = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.6, 34),
+    new THREE.MeshBasicMaterial({ map: roadTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
+  );
+  moonRoad.rotation.x = -Math.PI / 2;
+  moonRoad.rotation.z = Math.atan2(moonDir.x, moonDir.z) + Math.PI;
+  moonRoad.position.set(moonDir.x * 24, 0.02, -40 + moonDir.z * 24);
+  g.add(moonRoad);
   // The bridge: one great arch with smaller uneven ones, under a humped roadway.
   const deck = (x) => 3.2 + 5.6 * Math.exp(-((x / 10) ** 2));
   const wall = new THREE.Shape();
@@ -102,9 +129,48 @@ export function buildZakho(scene) {
   }
   const fire = buildFire(g, bowlSpots.map(([x, z]) => [x, 1.7, z]));
 
+  // Ground mist hugging the bank: soft quads drifting sideways, only alive at night.
+  const mistTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const x = c.getContext('2d');
+    const grad = x.createRadialGradient(64, 64, 8, 64, 64, 64);
+    grad.addColorStop(0, 'rgba(158,178,210,0.5)');
+    grad.addColorStop(1, 'rgba(158,178,210,0)');
+    x.fillStyle = grad;
+    x.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  })();
+  const mists = [];
+  for (let i = 0; i < 7; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(7 + rnd() * 6, 2.6), new THREE.MeshBasicMaterial({
+      map: mistTex, transparent: true, opacity: 0, depthWrite: false, fog: false,
+    }));
+    m.rotation.x = -Math.PI / 2;
+    m.rotation.z = rnd() * Math.PI;
+    m.position.set((rnd() - 0.5) * 22, 0.14 + rnd() * 0.2, -6 - rnd() * 14);
+    m.userData.vx = 0.12 + rnd() * 0.2;
+    g.add(m);
+    mists.push(m);
+  }
+
+  // Wet ground + water shimmer as the rain settles in.
+  g.setWet = (k) => {
+    earth.color.setRGB(1 - 0.3 * k, 1 - 0.3 * k, 1 - 0.28 * k);
+    earth.roughness = 0.95 - 0.45 * k;
+    water.roughness = 0.18 - 0.08 * k;
+    water.metalness = 0.6 + 0.15 * k;
+  };
+
   g.update = (t, dt) => {
     fire.update(dt);
     brazierLights.forEach((l, i) => { l.intensity = 10 + 2.2 * Math.sin(t * 9 + i * 2.4) + Math.sin(t * 23 + i); });
+    moonRoad.material.opacity = 0.4 + 0.14 * Math.sin(t * 1.3); // moonlight breathes on the water
+    for (const m of mists) {
+      m.position.x += m.userData.vx * dt;
+      if (m.position.x > 14) m.position.x = -14;
+      m.material.opacity = 0.24 + 0.1 * Math.sin(t * 0.7 + m.position.z);
+    }
   };
   return g;
 }
