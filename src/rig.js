@@ -205,13 +205,17 @@ export async function loadRigged(url, bind) {
   // where each of the model's bones carries its vertices
   const moves = new Map();
   const moveFor = (base, side, suffix) => {
+    // collarbones, neck and head ride with the chest, keeping the model's own proportions
+    if (/^(clavicle|neck_01|head|Head)$/.test(base)) return moveFor('spine_03', '', '');
     const key = base + suffix;
     if (moves.has(key)) return moves.get(key);
     const ours = side + UE[base];
     const part = UE[base];
     let from = key;
     if (base.startsWith('ball')) from = 'foot' + suffix; // toes ride on the foot
-    const P = where(from), G = at(ours);
+    const P = where(from);
+    // the shoulder stays where the model has it on the chest; only the elbow goes to our joint
+    const G = base === 'upperarm' ? moveFor('spine_03', '', '')(P) : at(ours);
     const turn = new THREE.Quaternion();
     let stretch = 1, axis = new THREE.Vector3(0, 1, 0);
     if (NEXT[part] && part !== 'Foot') {
@@ -254,48 +258,40 @@ export async function loadRigged(url, bind) {
     }
   }
 
-  const names = [];
-  const targets = skeleton.bones.map((bone) => {
-    let b = bone;
-    while (b) {
-      if (fingers.has(b.name)) return fingers.get(b.name);
+  // The mesh keeps the model's own shape; how each bone reaches our skeleton goes into its bind
+  // matrix. Moving the vertices first and skinning them again folded the shoulders twice.
+  const names = [], pre = [];
+  const skinIndex = new Uint16Array(count * 4), skinWeight = new Float32Array(count * 4);
+  for (const bone of skeleton.bones) {
+    let b = bone, target = null;
+    while (b && !target) {
       const [base, side, suffix] = parse(b.name);
-      if (UE[base]) return { move: moveFor(base, side, suffix), ours: side + UE[base] };
+      if (fingers.has(b.name)) target = fingers.get(b.name);
+      else if (UE[base]) target = { move: moveFor(base, side, suffix), ours: side + UE[base] };
       b = b.parent;
     }
-    return { move: moveFor('pelvis', '', ''), ours: 'Hips' };
-  });
-  const slot = targets.map((t) => {
-    if (!names.includes(t.ours)) names.push(t.ours);
-    return names.indexOf(t.ours);
-  });
-
-  const pos = new Float32Array(count * 3);
-  const skinIndex = new Uint16Array(count * 4), skinWeight = new Float32Array(count * 4);
-  const sum = new THREE.Vector3();
+    target ||= { move: moveFor('pelvis', '', ''), ours: 'Hips' };
+    const o = target.move(new THREE.Vector3());
+    const [x, y, z] = [0, 1, 2].map((i) => target.move(new THREE.Vector3().setComponent(i, 1)).sub(o));
+    names.push(target.ours);
+    pre.push(new THREE.Matrix4().makeBasis(x, y, z).setPosition(o));
+  }
   for (let i = 0; i < count; i++) {
-    sum.set(0, 0, 0);
     let total = 0;
+    for (let j = 0; j < 4; j++) total += sg.attributes.skinWeight.getComponent(i, j);
     for (let j = 0; j < 4; j++) {
-      const w = sg.attributes.skinWeight.getComponent(i, j);
-      if (w <= 0) continue;
-      const b = sg.attributes.skinIndex.getComponent(i, j);
-      sum.addScaledVector(targets[b].move(verts[i]), w);
-      skinIndex[i * 4 + j] = slot[b];
-      skinWeight[i * 4 + j] = w;
-      total += w;
+      skinIndex[i * 4 + j] = sg.attributes.skinIndex.getComponent(i, j);
+      skinWeight[i * 4 + j] = sg.attributes.skinWeight.getComponent(i, j) / (total || 1);
     }
-    for (let j = 0; j < 4; j++) skinWeight[i * 4 + j] /= total || 1;
-    sum.divideScalar(total || 1).toArray(pos, i * 3);
   }
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(verts.flatMap((v) => v.toArray())), 3));
   geo.setAttribute('uv', sg.attributes.uv);
   geo.setAttribute('skinIndex', new THREE.BufferAttribute(skinIndex, 4));
   geo.setAttribute('skinWeight', new THREE.BufferAttribute(skinWeight, 4));
   geo.setIndex(sg.index);
   geo.computeVertexNormals();
-  return { geo, material: src.material, names };
+  return { geo, material: src.material, names, pre };
 }
 
 // Swap a freshly cloned (bind pose) character's body for one of the models.
@@ -310,5 +306,9 @@ export function wear(char, man) {
   mesh.frustumCulled = false;
   char.scene.add(mesh);
   mesh.updateMatrixWorld(true);
-  mesh.bind(new THREE.Skeleton(bones, bones.map((b) => b.matrixWorld.clone().invert())), mesh.matrixWorld);
+  const inverses = bones.map((b, i) => {
+    const m = b.matrixWorld.clone().invert();
+    return man.pre ? m.multiply(man.pre[i]) : m;
+  });
+  mesh.bind(new THREE.Skeleton(bones, inverses), mesh.matrixWorld);
 }

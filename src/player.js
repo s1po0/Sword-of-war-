@@ -120,6 +120,10 @@ export class PlayerController {
     } else if (this.lmb || this.thrustTime > 0) {
       pose.mode = 'thrust';
       pose.handTarget = null;
+    } else if (this.touch && !this.dragging) {
+      pose.mode = 'guard';
+      pose.handTarget = null;
+      this.hasTarget = false;
     } else {
       pose.mode = 'mouse';
       const cam = duelCam.camera;

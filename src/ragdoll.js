@@ -280,7 +280,7 @@ export class Ragdoll {
     const palm = new THREE.Vector3(0, -0.026, 0).applyQuaternion(turn);
     const wrist = grip.clone().addScaledVector(want, -0.075).sub(palm);
     const bone = hand.bone;
-    if (wrist.distanceTo(bone.getWorldPosition(_v1)) > 0.3) return; // arm is elsewhere
+    if (wrist.distanceTo(bone.getWorldPosition(_v1)) > 0.13) return; // arm is elsewhere: never pull the hand off the wrist
     const q = turn.multiply(hand.boneQ);
     bone.quaternion.copy(bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q));
     bone.position.copy(bone.parent.worldToLocal(wrist));

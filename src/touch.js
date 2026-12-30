@@ -2,6 +2,7 @@
 export function initTouch(ctrl, dom) {
   if (!matchMedia('(pointer: coarse)').matches) return;
   document.body.classList.add('touch');
+  ctrl.touch = true;
   const ui = document.createElement('div');
   ui.id = 'touch-ui';
   ui.innerHTML = '<div id="stick"><i></i></div><button id="t-kick">🦶</button><button id="t-thrust">🗡️</button><button id="t-block">🛡️</button>';
@@ -25,6 +26,7 @@ export function initTouch(ctrl, dom) {
     } else if (swordId === null) {
       swordId = e.pointerId; sx = e.clientX; sy = e.clientY;
       startX = sx; startY = sy; startT = e.timeStamp;
+      ctrl.mouse.set(0.15, -0.1); // every drag starts from the middle
     }
     dom.setPointerCapture(e.pointerId);
   });
@@ -40,6 +42,7 @@ export function initTouch(ctrl, dom) {
       const c = (v) => Math.max(-1, Math.min(1, v));
       ctrl.mouse.set(c(ctrl.mouse.x + ((e.clientX - sx) / innerWidth) * 5), c(ctrl.mouse.y - ((e.clientY - sy) / innerHeight) * 3.5));
       sx = e.clientX; sy = e.clientY;
+      ctrl.dragging = e.timeStamp - startT > 120;
     }
   });
   const end = (e) => {
@@ -49,6 +52,7 @@ export function initTouch(ctrl, dom) {
       const dx = e.clientX - startX, dy = e.clientY - startY;
       if (e.type === 'pointerup' && e.timeStamp - startT < 300 && Math.hypot(dx, dy) > 45) ctrl.swipe(dx, dy);
       swordId = null;
+      ctrl.dragging = false;
     }
   };
   dom.addEventListener('pointerup', end);

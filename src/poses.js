@@ -257,11 +257,17 @@ export class PoseDriver {
       const toT = local.clone().sub(S);
       const reach = this.upperLen + this.foreLen;
       if (toT.length() > reach * 0.98) toT.setLength(reach * 0.98);
-      const upDir = toT.clone().normalize().add(new THREE.Vector3(0, -0.3, 0)).normalize();
-      const elbow = S.clone().add(upDir.clone().multiplyScalar(this.upperLen));
-      const foreDir = local.clone().sub(elbow).normalize();
-      up = upDir; fore = foreDir;
-      hand = foreDir.clone().multiplyScalar(0.7).add(new THREE.Vector3(sR * -0.1, 0.75, 0.15)).normalize();
+      // Two-bone IK with the elbow down and out. The hand stays ahead of the chest and never so
+      // close to the shoulder that the arm folds back on itself.
+      toT.z = Math.max(toT.z, 0.22);
+      const d = THREE.MathUtils.clamp(toT.length(), reach * 0.55, reach * 0.95);
+      const to = toT.normalize();
+      const pole = new THREE.Vector3(sR * 0.5, -1, -0.1);
+      pole.addScaledVector(to, -pole.dot(to)).normalize();
+      const cos = THREE.MathUtils.clamp((this.upperLen ** 2 + d * d - this.foreLen ** 2) / (2 * this.upperLen * d), -1, 1);
+      up = to.clone().multiplyScalar(cos).addScaledVector(pole, Math.sqrt(1 - cos * cos));
+      fore = to.clone().multiplyScalar(d).addScaledVector(up, -this.upperLen).normalize();
+      hand = fore.clone().multiplyScalar(0.7).add(new THREE.Vector3(sR * -0.1, 0.75, 0.15)).normalize();
     }
 
     if (this.thrustBlend > 0.01) {
