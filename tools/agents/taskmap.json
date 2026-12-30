@@ -50,6 +50,7 @@
  "design-visual-storyteller.md": {
   "focus": "چیرۆکی بینینی دیمەنەکان",
   "prims": [
+   "assets",
    "gameData",
    "plan",
    "readme"
@@ -66,6 +67,7 @@
  "economy-designer.md": {
   "focus": "ئابووری یاری: چەک و کڕین",
   "prims": [
+   "assets",
    "gameData",
    "saveScan",
    "plan"
@@ -90,6 +92,7 @@
  "engineering-frontend-developer.md": {
   "focus": "frontend ـی three.js",
   "prims": [
+   "assets",
    "stats",
    "perf",
    "css"
@@ -106,6 +109,7 @@
  "engineering-mobile-app-builder.md": {
   "focus": "بەرزکردنەوەی مۆبایل",
   "prims": [
+   "assets",
    "mobileScan",
    "css",
    "html"
@@ -122,6 +126,7 @@
  "engineering-rapid-prototyper.md": {
   "focus": "پرۆتۆتایپی خێرا",
   "prims": [
+   "assets",
    "stats",
    "deps",
    "plan"
@@ -146,6 +151,7 @@
  "engineering-senior-developer.md": {
   "focus": "پێداچوونەوەی گشتی کۆد",
   "prims": [
+   "assets",
    "todos",
    "stats",
    "syntax"
@@ -154,6 +160,7 @@
  "engineering-software-architect.md": {
   "focus": "تەلارسازی سۆفتوێر",
   "prims": [
+   "assets",
    "graph",
    "deps",
    "stats"
@@ -170,6 +177,7 @@
  "engineering-webassembly-engineer.md": {
   "focus": "WASM: Jolt و Recast",
   "prims": [
+   "assets",
    "deps",
    "stats",
    "perf"
@@ -178,6 +186,7 @@
  "game-audio-engineer.md": {
   "focus": "دەنگی شمشێر و مۆسیقا",
   "prims": [
+   "assets",
    "audioScan",
    "effectScan",
    "stats"
@@ -186,6 +195,7 @@
  "game-designer.md": {
   "focus": "بەلانسی شەڕی شمشێر",
   "prims": [
+   "assets",
    "gameData",
    "enemyScan",
    "plan"
@@ -194,6 +204,7 @@
  "level-designer.md": {
   "focus": "دیزاینی گۆڕەپانەکان",
   "prims": [
+   "assets",
    "gameData",
    "stats",
    "effectScan"
@@ -202,6 +213,7 @@
  "narrative-designer.md": {
   "focus": "چیرۆک و ناسنامەی کوردی",
   "prims": [
+   "assets",
    "strings",
    "gameData",
    "plan"
@@ -210,6 +222,7 @@
  "product-dx-engineer.md": {
   "focus": "ئەزموونی دەیڤڵۆپەر",
   "prims": [
+   "assets",
    "readme",
    "ci",
    "deps"
@@ -226,6 +239,7 @@
  "product-manager.md": {
   "focus": "ڕێکخستنی پرۆداکت",
   "prims": [
+   "assets",
    "plan",
    "gameData",
    "readme"
@@ -258,6 +272,7 @@
  "technical-artist.md": {
   "focus": "تەم، باران، bloom، مەشخەڵ",
   "prims": [
+   "assets",
    "effectScan",
    "perf",
    "stats"
@@ -370,6 +385,7 @@
  "blender-addon-engineer.md": {
   "focus": "Blender و ئەسێتەکان",
   "prims": [
+   "assets",
    "stats",
    "effectScan",
    "deps"
@@ -378,6 +394,7 @@
  "academic-historian.md": {
   "focus": "مێژووی زاخۆ و دەلال",
   "prims": [
+   "assets",
    "gameData",
    "strings",
    "readme"
@@ -402,6 +419,7 @@
  "gis-3d-scene-developer.md": {
   "focus": "دیمەنی 3D ـی جوگرافی",
   "prims": [
+   "assets",
    "gameData",
    "effectScan",
    "stats"

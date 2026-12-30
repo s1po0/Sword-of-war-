@@ -6,8 +6,8 @@
 
 ## ✅ Real production build
 
-- Time: **9.9 s**
-- Files: **22** · Total: **46.3 MB**
+- Time: **9.1 s**
+- Files: **23** · Total: **46.7 MB**
 
 ## 📦 Heaviest outputs (mobile budget: <4 MB first load)
 
@@ -17,7 +17,7 @@
 - `assets/jolt-CmIiC04f.js` — **3491 KB**
 - `game/castle_larache.glb` — **3251 KB**
 - `game/character.glb` — **3225 KB**
-- `assets/main-BD6bqJvK.js` — **2417 KB**
+- `assets/main-7QfKXreK.js` — **2417 KB**
 - `game/man_raider.glb` — **1640 KB**
 - `assets/recast-navigation.wasm-compat-DXOGdQ7f.js` — **711 KB**
 - `game/sword_heavy.glb` — **601 KB**

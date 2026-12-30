@@ -15,17 +15,17 @@
 
 ## 🌿 Git reality
 
-- کۆی کۆمیت: **3** · نوسەران: s1po0 (2), Claude (1)
-- دوایین کۆمیت: `aa0c24a Scale to 100 Claude Code subagents + 9 runtime agents (security, plan, git-hygiene) with live reports`
+- کۆی کۆمیت: **4** · نوسەران: s1po0 (3), Claude (1)
+- دوایین کۆمیت: `6bacc2c Run all 100 agents live: fleet orchestrator (pool x12), 25 real analysis primitives, 100 individual reports + fleet.md`
 
 ## 🔥 زۆرترین گۆڕانکاری (churn)
 
-- `tools/agents/agents.def.json` — 2 جار دەستکاری کراوە
-- `tools/agents/reports/00-OVERVIEW.md` — 2 جار دەستکاری کراوە
-- `tools/agents/reports/performance-benchmarker.md` — 2 جار دەستکاری کراوە
-- `tools/agents/tools.mjs` — 2 جار دەستکاری کراوە
-- `tools/agents/worker.mjs` — 2 جار دەستکاری کراوە
-- `.gitignore` — 2 جار دەستکاری کراوە
+- `tools/agents/reports/00-OVERVIEW.md` — 3 جار دەستکاری کراوە
+- `tools/agents/reports/performance-benchmarker.md` — 3 جار دەستکاری کراوە
+- `tools/agents/tools.mjs` — 3 جار دەستکاری کراوە
+- `tools/agents/worker.mjs` — 3 جار دەستکاری کراوە
+- `tools/agents/reports/accessibility-auditor.md` — 2 جار دەستکاری کراوە
+- `tools/agents/reports/code-reviewer.md` — 2 جار دەستکاری کراوە
 
 ---
 *Agent `product-sprint-prioritizer` — worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*

@@ -503,7 +503,20 @@ export function primPerf(repoRoot) {
   ];
 }
 
+export function primAssets(repoRoot) {
+  const files = walk(path.join(repoRoot, 'public', 'game'), { exts: ['.glb'], skip: [] });
+  const total = files.reduce((s, f) => s + f.size, 0);
+  const rows = files.map(f => ({ f: path.basename(f.path), kb: +(f.size / 1024).toFixed(0) })).sort((a, b) => b.kb - a.kb);
+  return [
+    section('🖼️ ئەسێتەکانی public/game (ڕاستەقینە)', [
+      `- کۆی **${files.length}** فایل — **${(total / 1048576).toFixed(1)} MB**`,
+      ...rows.map(r => `- \`${r.f}\` — ${r.kb} KB${r.f.includes('peshmerga') ? ' ← 🇹🇯 نوێ: مۆدێلی پەشمەرگەی rigged' : ''}`)
+    ])
+  ];
+}
+
 export const PRIMS = {
+  assets: primAssets,
   stats: primStats, deps: primDeps, git: primGit, todos: primTodos, css: primCss,
   html: primHtml, gameData: primGameData, audioScan: primAudioScan, animScan: primAnimScan,
   enemyScan: primEnemyScan, effectScan: primEffectScan, cameraScan: primCameraScan,

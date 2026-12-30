@@ -67,10 +67,10 @@ scaleSkeleton(bindChar, SKEL_K);
 const visualBind = cloneCharacter(bindChar); // must share the centred bind pose
 
 const men = {};
-await Promise.all([...Object.keys(MEN), 'body'].map(async (id) => {
+await Promise.all([...Object.keys(MEN), 'body', 'peshmerga'].map(async (id) => {
   const url = import.meta.env.BASE_URL + `game/man_${id}.glb`;
-  // the raider and the bare fighter arrive rigged; the others are rigged here
-  men[id] = await (id === 'raider' || id === 'body' ? loadRigged(url, visualBind) : loadMan(url, id, visualBind)).catch((e) => { console.error(e); return null; });
+  // the raider, bare fighter and peshmerga arrive rigged; the others are rigged here
+  men[id] = await (id === 'raider' || id === 'body' || id === 'peshmerga' ? loadRigged(url, visualBind) : loadMan(url, id, visualBind)).catch((e) => { console.error(e); return null; });
 }));
 const FOES = ['body', 'knight', 'elder'];
 
@@ -108,7 +108,7 @@ let player = null, enemy = null;
 
 function makeFighter(visualChar, spawnPos, yaw, groups, swordGroups, weaponDef, isPlayer) {
   const kurdish = isPlayer && ui.gear.kurdish;
-  const man = men[isPlayer ? (kurdish ? 'elder' : 'raider') : FOES[(round - 1) % FOES.length]];
+  const man = men[isPlayer ? (kurdish ? 'peshmerga' : 'raider') : FOES[(round - 1) % FOES.length]];
   if (man) wear(visualChar, man);
   else dress(visualChar, isPlayer ? 'blue' : 'red'); // the model failed to load
   const ghost = cloneCharacter(bindChar);

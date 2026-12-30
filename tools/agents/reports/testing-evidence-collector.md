@@ -10,31 +10,31 @@
 
 ## 🌿 Git reality
 
-- کۆی کۆمیت: **3** · نوسەران: s1po0 (2), Claude (1)
-- دوایین کۆمیت: `aa0c24a Scale to 100 Claude Code subagents + 9 runtime agents (security, plan, git-hygiene) with live reports`
+- کۆی کۆمیت: **4** · نوسەران: s1po0 (3), Claude (1)
+- دوایین کۆمیت: `6bacc2c Run all 100 agents live: fleet orchestrator (pool x12), 25 real analysis primitives, 100 individual reports + fleet.md`
 
 ## 🔥 زۆرترین گۆڕانکاری (churn)
 
-- `tools/agents/agents.def.json` — 2 جار دەستکاری کراوە
-- `tools/agents/reports/00-OVERVIEW.md` — 2 جار دەستکاری کراوە
-- `tools/agents/reports/performance-benchmarker.md` — 2 جار دەستکاری کراوە
-- `tools/agents/tools.mjs` — 2 جار دەستکاری کراوە
-- `tools/agents/worker.mjs` — 2 جار دەستکاری کراوە
-- `.gitignore` — 2 جار دەستکاری کراوە
+- `tools/agents/reports/00-OVERVIEW.md` — 3 جار دەستکاری کراوە
+- `tools/agents/reports/performance-benchmarker.md` — 3 جار دەستکاری کراوە
+- `tools/agents/tools.mjs` — 3 جار دەستکاری کراوە
+- `tools/agents/worker.mjs` — 3 جار دەستکاری کراوە
+- `tools/agents/reports/accessibility-auditor.md` — 2 جار دەستکاری کراوە
+- `tools/agents/reports/code-reviewer.md` — 2 جار دەستکاری کراوە
 
 ## 📊 src/ — 29 فایل، 4182 دێر
 
-- `src/main.js` — 21.3 KB
+- `src/main.js` — 21.4 KB
 - `src/rig.js` — 16.3 KB
 - `src/poses.js` — 13.7 KB
 - `src/ragdoll.js` — 13.5 KB
 
-## 📊 tools/ — 6 فایل، 854 دێر
+## 📊 tools/ — 8 فایل، 1083 دێر
 
-- `tools/agents/tools.mjs` — 23.5 KB
+- `tools/agents/tools.mjs` — 24.1 KB
+- `tools/make_peshmerga.mjs` — 10.1 KB
 - `tools/agents/worker.mjs` — 7.4 KB
 - `tools/agents/run.mjs` — 7 KB
-- `tools/test_game.mjs` — 2.3 KB
 
 ---
 *Agent `testing-evidence-collector` — worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*
