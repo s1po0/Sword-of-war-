@@ -4,12 +4,12 @@
 > **Task:** ڕێکخستنی agent ـەکان
 > **Persona source:** `.claude/agents/agents-orchestrator.md` (15,645 bytes) · **Mode:** real tools, deterministic brain
 
-## 📊 src/ — 29 فایل، 4182 دێر
+## 📊 src/ — 29 فایل، 4221 دێر
 
-- `src/main.js` — 21.4 KB
+- `src/main.js` — 21.5 KB
 - `src/rig.js` — 16.3 KB
+- `src/arena.js` — 15.1 KB
 - `src/poses.js` — 13.7 KB
-- `src/ragdoll.js` — 13.5 KB
 
 ## 📊 tools/ — 8 فایل، 1083 دێر
 
@@ -25,7 +25,7 @@
 
 ## 🌿 Git hygiene
 
-- Tracked: **263** · گۆڕانکاری نەکۆمیتکراو: **29** · بایناری: **0**
+- Tracked: **267** · گۆڕانکاری نەکۆمیتکراو: **3** · بایناری: **0**
 
 ## 🐘 فایلە گەورەکان (+1MB)
 

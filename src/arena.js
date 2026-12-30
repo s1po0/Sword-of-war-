@@ -79,17 +79,25 @@ const STONE = /* glsl */`
 `;
 
 const SKY_FS = /* glsl */`
-  uniform float time; varying vec3 vD;
+  uniform float time; uniform float night; varying vec3 vD;
   ${NOISE}
   void main(){
-    vec3 d = normalize(vD); vec3 sun = normalize(vec3(0.6,0.42,0.4));
+    vec3 d = normalize(vD); vec3 sun = normalize(mix(vec3(0.6,0.42,0.4), vec3(-0.5,0.55,-0.45), night));
     float h = max(d.y, 0.0);
-    vec3 col = mix(vec3(0.55,0.17,0.07), vec3(0.04,0.05,0.09), pow(h, 0.45));
+    vec3 dusk = mix(vec3(0.55,0.17,0.07), vec3(0.04,0.05,0.09), pow(h, 0.45));
+    vec3 nightSky = mix(vec3(0.018,0.042,0.095), vec3(0.006,0.010,0.028), pow(h, 0.5));
+    vec3 col = mix(dusk, nightSky, night);
     float s = max(dot(d, sun), 0.0);
-    col += vec3(1.0,0.75,0.45) * (pow(s, 600.0)*6.0 + pow(s, 8.0)*0.25);
+    col += mix(vec3(1.0,0.75,0.45), vec3(0.78,0.86,1.0), night) * (pow(s, 600.0)*6.0 + pow(s, 8.0)*0.25);
     vec2 uv = d.xz / (h + 0.18) * 1.6 + time*0.008;
     float c = smoothstep(0.48, 0.82, fbm(uv + fbm(uv*1.7)*0.6));
-    col = mix(col, mix(vec3(0.06,0.04,0.05), vec3(0.45,0.2,0.12), fbm(uv*3.0)), c * smoothstep(0.0,0.18,h) * 0.9);
+    vec3 cloudCol = mix(mix(vec3(0.06,0.04,0.05), vec3(0.45,0.2,0.12), fbm(uv*3.0)), vec3(0.045,0.06,0.11), night);
+    col = mix(col, cloudCol, c * smoothstep(0.0,0.18,h) * 0.9);
+    // Stars: grid-hash sparkles on the dome, dimmed by clouds and the horizon haze.
+    vec2 sg = d.xz / (h + 0.35) * 42.0;
+    float st = h21(floor(sg));
+    float star = smoothstep(0.985, 1.0, st) * (0.55 + 0.45*sin(time*2.0 + st*90.0));
+    col += vec3(0.9,0.95,1.0) * star * night * smoothstep(0.12,0.4,h) * (1.0 - c*0.8);
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -119,7 +127,7 @@ export function buildArena(scene, world) {
   const W = 11.5; // visible wall radius, outside the fight ring so the camera stays inside
   const group = new THREE.Group();
   scene.add(group);
-  const uniforms = { time: { value: 0 } };
+  const uniforms = { time: { value: 0 }, night: { value: 0 } };
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const add = (mesh, cast = true) => { mesh.castShadow = cast; mesh.receiveShadow = true; group.add(mesh); return mesh; };
@@ -234,6 +242,7 @@ export function buildArena(scene, world) {
   scene.fog = new THREE.Fog(0x3a1c16, 14, 60);
 
   scene.add(new THREE.HemisphereLight(0x8c97c0, 0x3a1d12, 1.0));
+  const hemi = scene.children[scene.children.length - 1];
   const sun = new THREE.DirectionalLight(0xff9a62, 2.8);
   sun.position.set(9, 7, 6);
   sun.castShadow = true;
@@ -242,6 +251,18 @@ export function buildArena(scene, world) {
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.03;
   scene.add(sun);
+  // Night state: lerped every update so the switch to Delal at night is a slow dusk-to-dark fade.
+  const NIGHT = {
+    sunColor: new THREE.Color(0x9db8ff), sunPos: new THREE.Vector3(-6, 10, -4), sunI: 1.05,
+    hemiSky: new THREE.Color(0x2a3d66), hemiGround: new THREE.Color(0x0a0d14), hemiI: 0.38,
+    fogColor: new THREE.Color(0x0a1122), fogNear: 10, fogFar: 46,
+  };
+  const DUSK = {
+    sunColor: new THREE.Color(0xff9a62), sunPos: new THREE.Vector3(9, 7, 6), sunI: 2.8,
+    hemiSky: new THREE.Color(0x8c97c0), hemiGround: new THREE.Color(0x3a1d12), hemiI: 1.0,
+    fogColor: new THREE.Color(0x3a1c16), fogNear: 14, fogFar: 60,
+  };
+  let nightTarget = 0, nightT = 0;
   // Shadow catcher used when a castle scan replaces the built arena.
   const catcher = new THREE.Mesh(new THREE.CircleGeometry(R, 48), new THREE.ShadowMaterial({ opacity: 0.35 }));
   catcher.rotation.x = -Math.PI / 2;
@@ -264,11 +285,27 @@ export function buildArena(scene, world) {
       }
     },
     hideCatcher() { catcher.visible = false; },
-    setCastle(on) { group.visible = !on; catcher.visible = on; },
+    setCastle(on, keepRing = false) { group.visible = keepRing || !on; catcher.visible = on; },
+    setNight(on) { nightTarget = on ? 1 : 0; },
     update(t, dt) {
       if (group.visible) fire.update(dt);
       uniforms.time.value = t % 1000;
       lights.forEach((l, i) => { l.intensity = 12 + 2.5 * Math.sin(t * 11 + i * 2) + Math.sin(t * 27 + i); });
+      // Dusk-to-night (or back) fade: sky shader, sun/moon, hemisphere, fog all follow one t.
+      if (nightT !== nightTarget) {
+        nightT += Math.sign(nightTarget - nightT) * Math.min(Math.abs(nightTarget - nightT), dt * 0.7);
+        uniforms.night.value = nightT;
+        const k = nightT, L = (a, b) => a + (b - a) * k;
+        sun.color.lerpColors(DUSK.sunColor, NIGHT.sunColor, k);
+        sun.position.lerpVectors(DUSK.sunPos, NIGHT.sunPos, k);
+        sun.intensity = L(DUSK.sunI, NIGHT.sunI);
+        hemi.color.lerpColors(DUSK.hemiSky, NIGHT.hemiSky, k);
+        hemi.groundColor.lerpColors(DUSK.hemiGround, NIGHT.hemiGround, k);
+        hemi.intensity = L(DUSK.hemiI, NIGHT.hemiI);
+        scene.fog.color.lerpColors(DUSK.fogColor, NIGHT.fogColor, k);
+        scene.fog.near = L(DUSK.fogNear, NIGHT.fogNear);
+        scene.fog.far = L(DUSK.fogFar, NIGHT.fogFar);
+      }
     },
   };
 }

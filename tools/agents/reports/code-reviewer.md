@@ -7,13 +7,13 @@
 ## 🔴 Per-frame allocation hotspots (GC churn risk)
 
 - `src/poses.js` — **40** allocations
-- `src/ragdoll.js` — **27** allocations
+- `src/ragdoll.js` — **21** allocations
 - `src/assets.js` — **12** allocations
 - `src/player.js` — **12** allocations
 - `src/camera.js` — **9** allocations
+- `src/arena.js` — **8** allocations
 - `src/main.js` — **8** allocations
 - `src/outfit.js` — **3** allocations
-- `src/arena.js` — **2** allocations
 
 ## 🟡 Render loop files
 

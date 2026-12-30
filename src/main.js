@@ -87,7 +87,9 @@ async function showCastle(id) {
   currentCastle = castleCache[def.id];
   if (currentCastle) scene.add(currentCastle);
   zakho.visible = def.id === 'zakho';
-  arena.setCastle(!!currentCastle || zakho.visible);
+  // Delal is fought at night: the torch ring stays lit on the riverbank.
+  arena.setCastle(!!currentCastle || zakho.visible, zakho.visible);
+  arena.setNight(zakho.visible);
   if (zakho.visible) arena.hideCatcher();
 }
 await showCastle(ui.selectedCastle);

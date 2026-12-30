@@ -20,7 +20,7 @@
 - Loop files: `src/jolt-demo.js`, `src/main.js`
 - «new THREE.*» لە کۆددا: **120** · dispose: **2**
 - `src/poses.js` — 40 allocation
-- `src/ragdoll.js` — 27 allocation
+- `src/ragdoll.js` — 21 allocation
 - `src/assets.js` — 12 allocation
 - `src/player.js` — 12 allocation
 
