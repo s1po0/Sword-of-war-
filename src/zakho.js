@@ -1,7 +1,8 @@
 // Delal bridge over the Khabur at Zakho, built in code: a riverbank to fight on, the bridge behind.
 import * as THREE from 'three';
+import { Water } from 'three/examples/jsm/objects/Water.js';
 import { buildFire } from './atmosphere.js';
-import { cobbleNormal, rockNormal } from './normals.js';
+import { cobbleNormal, rockNormal, riverNormals } from './normals.js';
 
 export function buildZakho(scene) {
   const g = new THREE.Group();
@@ -35,9 +36,75 @@ export function buildZakho(scene) {
   earth.normalMap.repeat.set(6, 6);
   const bank = add(new THREE.CircleGeometry(13, 64), earth);
   bank.rotation.x = -Math.PI / 2;
-  const water = new THREE.MeshStandardMaterial({ color: 0x1f5a55, metalness: 0.6, roughness: 0.18 });
-  add(new THREE.PlaneGeometry(200, 60), water, 0, -0.05, -40).rotation.x = -Math.PI / 2;
-  add(new THREE.PlaneGeometry(200, 120), earth, 0, -0.12, 30).rotation.x = -Math.PI / 2;
+  bank.position.y = 0.02; // sits just above the terrain sheet so the seam never z-fights
+
+  // ---- S11 super-realistic riverbank ----
+  // Heightfield terrain from value-noise fbm (Elderwood / three-terrain pattern):
+  // rolling hills round the fight bank, the Khabur channel carved under the water.
+  const sstep = (a, b, v) => { const t = Math.min(Math.max((v - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+  let nz = 91;
+  const nrnd = () => (nz = (nz * 16807) % 2147483647) / 2147483647;
+  const gpts = new Float32Array(256 * 256).map(() => nrnd());
+  const vnoise = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const gp = (i, j) => gpts[((j & 255) << 8) | (i & 255)];
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    return gp(xi, yi) * (1 - u) * (1 - v) + gp(xi + 1, yi) * u * (1 - v) + gp(xi, yi + 1) * (1 - u) * v + gp(xi + 1, yi + 1) * u * v;
+  };
+  const fbm = (x, y) => { let a = 0.5, s = 0; for (let o = 0; o < 5; o++) { s += a * vnoise(x, y); x *= 2.02; y *= 2.02; a *= 0.5; } return s; };
+  const terrainH = (x, z) => {
+    const r = Math.hypot(x, z);
+    let h = (fbm(x * 0.02 + 9, z * 0.02 + 4) - 0.5) * 16 + (fbm(x * 0.06 + 3, z * 0.06) - 0.5) * 3.2;
+    h += sstep(26, 72, r) * 7 * fbm(x * 0.012, z * 0.012); // ridges rise with distance
+    h *= 1 - sstep(11, 16, r); // the fight bank stays flat
+    const bed = sstep(-9, -15, z) * (1 - sstep(-58, -68, z));
+    h = h * (1 - bed) + (-2.7 + (fbm(x * 0.08, z * 0.08) - 0.5)) * bed; // river channel
+    if (r < 13) h = Math.min(h, -0.12); // tuck under the bank disc
+    else if (r < 15) h = Math.min(h, (r - 13) * 0.6 - 0.12); // smooth bank lip
+    return h;
+  };
+  const tgeo = new THREE.PlaneGeometry(230, 180, 100, 72);
+  tgeo.rotateX(-Math.PI / 2);
+  const tpos = tgeo.attributes.position;
+  const tcol = new Float32Array(tpos.count * 3);
+  const cGrass = [0.30, 0.33, 0.17], cRock = [0.44, 0.41, 0.37], cSand = [0.47, 0.41, 0.28], cWet = [0.33, 0.29, 0.20];
+  for (let i = 0; i < tpos.count; i++) {
+    const x = tpos.getX(i), z = tpos.getZ(i) + 8;
+    tpos.setZ(i, z);
+    const h = terrainH(x, z);
+    tpos.setY(i, h);
+    const slope = Math.abs(terrainH(x + 1.2, z) - h) + Math.abs(terrainH(x, z + 1.2) - h);
+    let c = cGrass;
+    if (h > 6.5 || slope > 1.15) c = cRock;
+    if (h < 0.35 && z < -6) c = h < -0.4 ? cWet : cSand;
+    if (Math.hypot(x, z) < 13.4) c = cSand;
+    const v = 0.88 + vnoise(x * 0.35, z * 0.35) * 0.26;
+    tcol[i * 3] = c[0] * v; tcol[i * 3 + 1] = c[1] * v; tcol[i * 3 + 2] = c[2] * v;
+  }
+  tgeo.setAttribute('color', new THREE.BufferAttribute(tcol, 3));
+  tgeo.computeVertexNormals();
+  const terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, normalMap: rockNormal(77, 256, 1.3) });
+  terrainMat.normalMap.repeat.set(22, 22);
+  const terrain = new THREE.Mesh(tgeo, terrainMat);
+  terrain.receiveShadow = true;
+  g.add(terrain);
+
+  // Reflective water: three.js Water — planar reflection of sky/moon/bridge,
+  // wave-normal distortion, sun/moon glints (WaterThreeJS / realism pattern).
+  const waterMesh = new Water(new THREE.PlaneGeometry(230, 64), {
+    textureWidth: 512, textureHeight: 512,
+    waterNormals: riverNormals(37),
+    sunDirection: new THREE.Vector3(9, 7, 6).normalize(),
+    sunColor: 0xffb27a,
+    waterColor: 0x1b4a52,
+    distortionScale: 2.6,
+    fog: true,
+  });
+  waterMesh.rotation.x = -Math.PI / 2;
+  waterMesh.position.set(0, -0.05, -40);
+  waterMesh.material.uniforms.size.value = 3.2;
+  g.add(waterMesh);
+  let wetK = 0;
 
   // Continuum-style night water: a moonlight road on the Khabur, breathing with the ripples.
   const roadTex = (() => {
@@ -104,7 +171,7 @@ export function buildZakho(scene) {
   });
   g.add(stones);
 
-  // Rocks round the bank and the mountains behind.
+  // Rocks round the bank.
   const rock = new THREE.MeshStandardMaterial({ color: 0x6e6252, roughness: 1, flatShading: true, normalMap: rockNormal(33) });
   rock.normalMap.repeat.set(2.5, 2.5);
   for (let i = 0; i < 40; i++) {
@@ -112,10 +179,91 @@ export function buildZakho(scene) {
     const o = add(new THREE.DodecahedronGeometry(0.2 + rnd() * 0.6), rock, Math.cos(a) * r, 0.1, Math.sin(a) * r);
     o.rotation.set(rnd() * 3, rnd() * 3, 0);
   }
-  const hill = new THREE.MeshStandardMaterial({ color: 0x5c5a45, roughness: 1, flatShading: true });
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2;
-    add(new THREE.ConeGeometry(16 + rnd() * 10, 9 + rnd() * 12, 7), hill, Math.cos(a) * 68, 3, Math.sin(a) * 68);
+
+  // ---- Wind-blown GPU-instanced grass (GrassSystemThreeJS pattern): one
+  // InstancedMesh, wind injected via onBeforeCompile, glued to terrainH. ----
+  const blade = (() => {
+    const bg = new THREE.BufferGeometry();
+    bg.setAttribute('position', new THREE.Float32BufferAttribute(
+      [-0.035, 0, 0, 0.035, 0, 0, -0.02, 0.32, 0, 0.02, 0.32, 0, 0, 0.66, 0], 3));
+    bg.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 0.48, 1, 0.48, 0.5, 1], 2));
+    bg.setIndex([0, 1, 3, 0, 3, 2, 2, 3, 4]);
+    bg.computeVertexNormals();
+    return bg;
+  })();
+  const grassTime = { value: 0 };
+  const grassMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide });
+  grassMat.onBeforeCompile = (s) => {
+    s.uniforms.uTime = grassTime;
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uTime;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+          vec2 ip = vec2(instanceMatrix[3][0], instanceMatrix[3][2]);
+          float ph = ip.x * 2.6 + ip.y * 1.9;
+          float bend = uv.y * uv.y;
+          transformed.x += (sin(uTime * 1.7 + ph) * 0.16 + sin(uTime * 3.7 + ph * 1.7) * 0.05) * bend;
+          transformed.z += cos(uTime * 1.3 + ph * 1.3) * 0.10 * bend;
+        #endif`);
+  };
+  const dummy = new THREE.Object3D();
+  const gcol = new THREE.Color();
+  const plantBlades = (mesh, count, spot, tint, sMinY, sMaxY) => {
+    for (let i = 0; i < count; i++) {
+      const [x, z] = spot();
+      const y = terrainH(x, z);
+      if (y < -0.45 || Math.hypot(x, z) < 8.5) { i--; continue; } // never in the river or the fight ring
+      dummy.position.set(x, y - 0.02, z);
+      dummy.rotation.set(0, nrnd() * Math.PI * 2, (nrnd() - 0.5) * 0.3);
+      dummy.scale.set(0.8 + nrnd() * 0.6, sMinY + nrnd() * (sMaxY - sMinY), 1);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+      mesh.setColorAt(i, gcol.setHSL(tint[0] + nrnd() * tint[1], 0.4 + nrnd() * 0.15, 0.24 + nrnd() * 0.14));
+    }
+    mesh.receiveShadow = true;
+    g.add(mesh);
+  };
+  const grass = new THREE.InstancedMesh(blade, grassMat, 5400);
+  plantBlades(grass, 5400,
+    () => (nrnd() < 0.5 ? [-16 + nrnd() * 32, -11.2 + nrnd() * 2.4] : (() => { const a = nrnd() * Math.PI * 2, r = 13.6 + nrnd() * 3.4; return [Math.cos(a) * r, Math.sin(a) * r]; })()),
+    [0.13, 0.07], 0.7, 1.5);
+  const reeds = new THREE.InstancedMesh(blade, grassMat.clone(), 750);
+  reeds.material.onBeforeCompile = grassMat.onBeforeCompile;
+  plantBlades(reeds, 750,
+    () => [-18 + nrnd() * 36, -11.8 + nrnd() * 2.2],
+    [0.26, 0.05], 1.7, 2.7);
+
+  // Riverside poplars (Zakho's signature): trunk + layered leaf cards (Elderwood pattern).
+  const leafTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const x = c.getContext('2d');
+    for (let i = 0; i < 170; i++) {
+      const cx = 16 + nrnd() * 96, cy = 10 + nrnd() * 108, r = 6 + nrnd() * 13;
+      const gr = x.createRadialGradient(cx, cy, 1, cx, cy, r);
+      const v = (30 + nrnd() * 46) | 0;
+      gr.addColorStop(0, `rgba(${v + 18},${v + 30},${(v * 0.6) | 0},0.95)`);
+      gr.addColorStop(1, `rgba(${v},${v + 12},${(v * 0.5) | 0},0)`);
+      x.fillStyle = gr;
+      x.beginPath();
+      x.arc(cx, cy, r, 0, Math.PI * 2);
+      x.fill();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3d30, roughness: 0.95 });
+  const leafMat = new THREE.MeshStandardMaterial({ map: leafTex, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.9, color: 0x9db07a });
+  for (const [tx, tz] of [[-18, 10], [-26, 2], [21, 8], [28, -2], [-12, 20], [14, 22], [-32, -4], [34, 4]]) {
+    const y = terrainH(tx, tz), hgt = 5 + nrnd() * 3;
+    add(new THREE.CylinderGeometry(0.14, 0.3, hgt, 7), trunkMat, tx, y + hgt / 2 - 0.15, tz);
+    for (let L = 0; L < 4; L++) {
+      const lp = new THREE.Mesh(new THREE.PlaneGeometry(3.6 - L * 0.5, 4.8 - L * 0.6), leafMat);
+      lp.position.set(tx, y + hgt * 0.5 + L * 1.15, tz);
+      lp.rotation.y = L * 0.9 + nrnd() * 0.5;
+      g.add(lp);
+    }
   }
 
   // Night braziers: iron bowls on posts along the bank, flickering lights and quarks embers.
@@ -157,13 +305,37 @@ export function buildZakho(scene) {
     mists.push(m);
   }
 
-  // Wet ground + water shimmer as the rain settles in.
+  // Wet ground + water response as the rain settles in.
   g.setWet = (k) => {
     earth.color.setRGB(1 - 0.3 * k, 1 - 0.3 * k, 1 - 0.28 * k);
     earth.roughness = 0.95 - 0.45 * k;
-    water.roughness = 0.18 - 0.08 * k;
-    water.metalness = 0.6 + 0.15 * k;
+    wetK = k;
   };
+
+  const wu = waterMesh.material.uniforms;
+  const _duskDir = new THREE.Vector3(9, 7, 6).normalize();
+  const _moonDir = new THREE.Vector3(-6, 10, -4).normalize();
+  const _sunC = new THREE.Color(0xffb27a), _moonC = new THREE.Color(0xaac6ff);
+  const _duskW = new THREE.Color(0x1b4a52), _nightW = new THREE.Color(0x061018);
+
+  g.update = (t, dt, nightK = 0) => {
+    fire.update(dt);
+    brazierLights.forEach((l, i) => { l.intensity = 10 + 2.2 * Math.sin(t * 9 + i * 2.4) + Math.sin(t * 23 + i); });
+    moonRoad.material.opacity = 0.28 + 0.12 * Math.sin(t * 1.3); // moonlight breathes on the water
+    grassTime.value = t;
+    // Water follows the dusk->night light: sun -> moon direction, warm -> pale glints.
+    wu.time.value += dt * 0.55;
+    wu.sunDirection.value.copy(_duskDir).lerp(_moonDir, nightK).normalize();
+    wu.sunColor.value.copy(_sunC).lerp(_moonC, nightK);
+    wu.waterColor.value.copy(_duskW).lerp(_nightW, nightK);
+    wu.distortionScale.value = 2.4 + 1.8 * wetK;
+    for (const m of mists) {
+      m.position.x += m.userData.vx * dt;
+      if (m.position.x > 14) m.position.x = -14;
+      m.material.opacity = 0.1 + 0.22 * nightK + 0.08 * Math.sin(t * 0.7 + m.position.z);
+    }
+  };
+  return g;
 
   g.update = (t, dt) => {
     fire.update(dt);

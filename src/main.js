@@ -88,7 +88,7 @@ async function showCastle(id) {
   if (currentCastle) scene.add(currentCastle);
   zakho.visible = def.id === 'zakho';
   // Delal is fought at night: the torch ring stays lit on the riverbank.
-  arena.setCastle(!!currentCastle || zakho.visible, zakho.visible);
+  arena.setCastle(!!currentCastle, false, zakho.visible); // S11: Zakho = open natural riverbank, no fortress walls
   arena.setNight(zakho.visible);
   arena.setRain(zakho.visible);
   audio.rain(zakho.visible);
@@ -583,7 +583,7 @@ function frame(now) {
   else _ep.set(0, 0, -3);
   ui.updateMinimap(_pp, _ep, playerCtrl.yaw, !!enemy, zakho.visible);
   arena.update(now / 1000, realDt);
-  zakho.update?.(now / 1000, realDt);
+  zakho.update?.(now / 1000, realDt, arena.nightK);
   // S10 realism: night HDR environment follows the dusk->night fade, slightly
   // brighter at night so metals catch the moon.
   const nk = arena.nightK;

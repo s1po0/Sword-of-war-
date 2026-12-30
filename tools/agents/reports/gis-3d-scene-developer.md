@@ -35,12 +35,12 @@
 - effects.js: 77 دێر · atmosphere.js: 119 دێر
 - terms: `spark`×5, `blood`×5, `smoke`×1, `fire`×1, `particle`×5, `quarks`×2, `rain`×5, `bloom`×2
 
-## 📊 src/ — 30 فایل، 4673 دێر
+## 📊 src/ — 30 فایل، 4867 دێر
 
 - `src/main.js` — 23.6 KB
-- `src/arena.js` — 16.8 KB
+- `src/arena.js` — 16.9 KB
 - `src/rig.js` — 16.3 KB
-- `src/poses.js` — 13.7 KB
+- `src/zakho.js` — 16.2 KB
 
 ## 📊 tools/ — 10 فایل، 1188 دێر
 

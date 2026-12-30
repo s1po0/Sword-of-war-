@@ -10,24 +10,24 @@
 
 ## 🌿 Git reality
 
-- کۆی کۆمیت: **16** · نوسەران: s1po0 (15), Claude (1)
-- دوایین کۆمیت: `924a0db fix: GodRaysEffect kernelSize must be KernelSize enum (raw 64 crashed KawaseBlur every frame -> frozen game); expose arena debug/nightK via __game for diagnostics`
+- کۆی کۆمیت: **17** · نوسەران: s1po0 (16), Claude (1)
+- دوایین کۆمیت: `65cb579 S10 realism pack from three.js realism repos: N8AO GTAO contact occlusion, VSM soft shadows, PMREM env baked from our own dusk/night sky+moon (scene.environment follows night fade), procedural cobble/rock normal maps; night Zakho screenshots captured`
 
 ## 🔥 زۆرترین گۆڕانکاری (churn)
 
-- `tools/agents/reports/performance-benchmarker.md` — 13 جار دەستکاری کراوە
-- `tools/agents/reports/git-hygiene.md` — 12 جار دەستکاری کراوە
-- `src/main.js` — 11 جار دەستکاری کراوە
-- `tools/agents/reports/agents-orchestrator.md` — 11 جار دەستکاری کراوە
-- `tools/agents/reports/data-privacy-officer.md` — 11 جار دەستکاری کراوە
-- `tools/agents/reports/engineering-devops-automator.md` — 11 جار دەستکاری کراوە
+- `tools/agents/reports/performance-benchmarker.md` — 14 جار دەستکاری کراوە
+- `tools/agents/reports/git-hygiene.md` — 13 جار دەستکاری کراوە
+- `src/main.js` — 12 جار دەستکاری کراوە
+- `tools/agents/reports/agents-orchestrator.md` — 12 جار دەستکاری کراوە
+- `tools/agents/reports/data-privacy-officer.md` — 12 جار دەستکاری کراوە
+- `tools/agents/reports/engineering-devops-automator.md` — 12 جار دەستکاری کراوە
 
-## 📊 src/ — 30 فایل، 4673 دێر
+## 📊 src/ — 30 فایل، 4867 دێر
 
 - `src/main.js` — 23.6 KB
-- `src/arena.js` — 16.8 KB
+- `src/arena.js` — 16.9 KB
 - `src/rig.js` — 16.3 KB
-- `src/poses.js` — 13.7 KB
+- `src/zakho.js` — 16.2 KB
 
 ## 📊 tools/ — 10 فایل، 1188 دێر
 

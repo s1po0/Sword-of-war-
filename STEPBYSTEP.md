@@ -18,6 +18,7 @@
 
 - [x] **S9 — پاکێجی Continuum-style**: god rays ـی مانگ (GodRaysEffect)، ڕێگای نوری مانگ لەسەر خابوور، mist ـی زەوی، زەوی تەڕ بە باران
 - [x] **S10 — ڕەندەری realistic (لە ڕیپۆی Threejs-realistic-rendering + N8AO/realism-effects)**: N8AO/GTAO (سێبەری پەیوەندی)، سێبەری نەرمی VSM، HDR environment بە PMREM لە ئاسمانی خۆمان (dusk+night)، normal maps ـی procedural بۆ کۆبڵ و بەرد
+- [x] **S11 — مەپی super realistic بۆ زاخۆ (لە سێرچی ڕیپۆی terrain/water/grass)**: heightfield terrain بە fbm + vertex colors (Elderwood/three-terrain)، ئاوی three.js Water بە ڕەنگدانەوە + sun/moon glints (WaterThreeJS)، گیا GPU-instanced ٥٤٠٠ + قامیش ٧٥٠ بە wind لە vertex shader (GrassSystemThreeJS)، درەختی چنار بە leaf cards، دیوارە قەڵاکە لابرا لە زاخۆ (سەرەتای سروشتی کراوە)
 
 ## پێوەرەکانی هەر هەنگاوێک
 1. `node --check` بۆ هەموو فایلە دەستکاریکراوەکان

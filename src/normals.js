@@ -29,6 +29,28 @@ function normalFromHeight(heightCanvas, strength = 2.2) {
   return t;
 }
 
+// Tileable water-ripple normals for Water.js: wrapped sine ripples + fine chop.
+export function riverNormals(seed = 37, size = 256, strength = 1.6) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const x = c.getContext('2d');
+  const img = x.createImageData(size, size);
+  const H = new Float32Array(size * size);
+  let s = seed;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 6; i++) {
+    const amp = 7 + rnd() * 11, kx = 1 + ((rnd() * 4) | 0), ky = 1 + ((rnd() * 4) | 0), ph = rnd() * Math.PI * 2;
+    for (let yy = 0; yy < size; yy++) for (let xx = 0; xx < size; xx++)
+      H[yy * size + xx] += amp * Math.sin((xx * kx * 2 * Math.PI) / size + (yy * ky * 1.4 * 2 * Math.PI) / size + ph);
+  }
+  let mn = 1e9, mx = -1e9;
+  for (const v of H) { if (v < mn) mn = v; if (v > mx) mx = v; }
+  const d = img.data;
+  for (let i = 0; i < H.length; i++) { const v = ((H[i] - mn) / (mx - mn)) * 255; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; }
+  x.putImageData(img, 0, 0);
+  return normalFromHeight(c, strength);
+}
+
 // Rounded river-stones in mortar rows — the Khabur bank / bridge courses.
 export function cobbleNormal(seed = 21, size = 256, strength = 2.4) {
   const c = document.createElement('canvas');

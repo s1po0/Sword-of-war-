@@ -298,7 +298,7 @@ export function buildArena(scene, world) {
       }
     },
     hideCatcher() { catcher.visible = false; },
-    setCastle(on, keepRing = false) { group.visible = keepRing || !on; catcher.visible = on; },
+    setCastle(on, keepRing = false, hideAll = false) { group.visible = !hideAll && (keepRing || !on); catcher.visible = on && !hideAll; },
     setNight(on) { nightTarget = on ? 1 : 0; },
     setRain(on) { rainOn = on; rain.setOn(on); },
     get nightK() { return nightT; },

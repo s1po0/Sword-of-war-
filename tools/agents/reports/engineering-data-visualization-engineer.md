@@ -10,12 +10,12 @@
 - CSS variables: **0**
 - فۆنتەکان: `'Segoe UI', Tahoma, sans-serif` · `Georgia, serif` · `inherit`
 
-## 📊 src/ — 30 فایل، 4673 دێر
+## 📊 src/ — 30 فایل، 4867 دێر
 
 - `src/main.js` — 23.6 KB
-- `src/arena.js` — 16.8 KB
+- `src/arena.js` — 16.9 KB
 - `src/rig.js` — 16.3 KB
-- `src/poses.js` — 13.7 KB
+- `src/zakho.js` — 16.2 KB
 
 ## 📊 tools/ — 10 فایل، 1188 دێر
 
