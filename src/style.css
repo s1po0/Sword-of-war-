@@ -89,6 +89,14 @@ body { font-family: 'Segoe UI', Tahoma, sans-serif; color: #e8e0cf; }
 }
 #fps { position: fixed; bottom: 16px; left: 14px; z-index: 60; font-size: 11px; color: #5d6578; direction: ltr; }
 
+#minimap {
+  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+  z-index: 25; width: 116px; height: 116px; border-radius: 50%;
+  border: 1px solid #3a4258; background: rgba(10, 13, 20, 0.62);
+  opacity: 0.92; pointer-events: none;
+}
+@media (max-width: 640px) { #minimap { width: 88px; height: 88px; bottom: 12px; } }
+
 #touch-ui { display: none; }
 body.touch #hud[style*="block"] ~ #touch-ui { display: block; }
 #touch-ui button { position: fixed; right: 18px; width: 68px; height: 68px; border-radius: 50%; border: 2px solid #ffffff55; background: #0008; font-size: 30px; touch-action: none; user-select: none; z-index: 5; }

@@ -6,8 +6,8 @@
 
 ## 🌐 index.html — پێکهاتەی ڕاستەقینە
 
-- <div>: 42 · <button>: 8 · <canvas>: 0 · <script>: 1
-- ID ـەکان (27): `#app`, `#loading`, `#load-text`, `#menu`, `#castle-cards`, `#purse`, `#weapon-cards`, `#gear-row`, `#start-btn`, `#hud`, `#hp-player`, `#round-label` …
+- <div>: 42 · <button>: 8 · <canvas>: 1 · <script>: 1
+- ID ـەکان (28): `#app`, `#loading`, `#load-text`, `#menu`, `#castle-cards`, `#purse`, `#weapon-cards`, `#gear-row`, `#start-btn`, `#hud`, `#hp-player`, `#round-label` …
 
 ## ⚔️ داتای یاری (parse ـی ڕاستەقینەی کۆد)
 

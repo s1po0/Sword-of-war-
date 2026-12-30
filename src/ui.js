@@ -4,7 +4,7 @@ export class UI {
     this.el = {};
     for (const id of ['loading', 'load-text', 'menu', 'weapon-cards', 'castle-cards', 'start-btn', 'hud',
       'hp-player', 'hp-enemy', 'stamina', 'round-label', 'banner', 'banner-title', 'banner-sub',
-      'end', 'end-title', 'end-sub', 'restart-btn', 'vignette', 'mute-btn', 'fps', 'hint']) {
+      'end', 'end-title', 'end-sub', 'restart-btn', 'vignette', 'mute-btn', 'fps', 'hint', 'minimap']) {
       this.el[id] = document.getElementById(id);
     }
     this.bannerTimer = null;
@@ -122,4 +122,37 @@ export class UI {
 
   hideEnd() { this.el.end.style.display = 'none'; }
   setFps(v) { this.el.fps.textContent = v + ' fps'; }
+
+  // Top-down minimap: arena ring, bridge arc when at Delal, both fighters + facing ticks.
+  updateMinimap(pPos, ePos, pYaw, enemyAlive, night = false) {
+    const c = this.el.minimap;
+    if (!c) return;
+    const g = c.getContext('2d'), S = c.width, R = S / 2 - 8, K = R / 7.5; // CFG.arenaRadius = 7.5
+    g.clearRect(0, 0, S, S);
+    g.save();
+    g.translate(S / 2, S / 2);
+    g.strokeStyle = night ? '#2c3d5e' : '#5a4a3a';
+    g.lineWidth = 2;
+    g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.stroke();
+    // Delal bridge deck runs behind the fighter circle (z ~ -20 world → up on the map)
+    if (night) {
+      g.strokeStyle = '#7a6a52';
+      g.lineWidth = 4;
+      g.beginPath(); g.moveTo(-R * 1.35, -R * 1.9); g.quadraticCurveTo(0, -R * 1.45, R * 1.35, -R * 1.9); g.stroke();
+    }
+    const dot = (pos, color, yaw) => {
+      const x = pos.x * K, y = pos.z * K;
+      g.fillStyle = color;
+      g.beginPath(); g.arc(x, y, 4.2, 0, Math.PI * 2); g.fill();
+      if (yaw !== undefined) {
+        g.strokeStyle = color; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(x, y);
+        g.lineTo(x + Math.sin(yaw) * 9, y + Math.cos(yaw) * -9);
+        g.stroke();
+      }
+    };
+    if (enemyAlive && ePos) dot(ePos, '#e05050');
+    dot(pPos, '#5aa0ff', pYaw);
+    g.restore();
+  }
 }

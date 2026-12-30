@@ -35,7 +35,7 @@
 - Dev: **3** → `@gltf-transform/cli`, `puppeteer`, `vite`
 - Imports actually used from src/: **6** external packages
 
-## 📊 src/ — 29 فایل، 4315 دێر
+## 📊 src/ — 29 فایل، 4357 دێر
 
 - `src/main.js` — 21.6 KB
 - `src/rig.js` — 16.3 KB

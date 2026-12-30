@@ -4,7 +4,7 @@
 > **Task:** پرۆمپتی وێنە بۆ ئەسێتەکانی یاری
 > **Persona source:** `.claude/agents/design-image-prompt-engineer.md` (11,158 bytes) · **Mode:** real tools, deterministic brain
 
-## 📊 src/ — 29 فایل، 4315 دێر
+## 📊 src/ — 29 فایل، 4357 دێر
 
 - `src/main.js` — 21.6 KB
 - `src/rig.js` — 16.3 KB

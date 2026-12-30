@@ -15,7 +15,7 @@
 - camera.js: 63 دێر · FOV: `—`
 - تەکنیکەکان: `shake`×5, `lerp`×4
 
-## 📊 src/ — 29 فایل، 4315 دێر
+## 📊 src/ — 29 فایل، 4357 دێر
 
 - `src/main.js` — 21.6 KB
 - `src/rig.js` — 16.3 KB

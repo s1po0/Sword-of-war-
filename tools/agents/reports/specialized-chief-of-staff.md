@@ -11,19 +11,19 @@
 
 ## 🌿 Git reality
 
-- کۆی کۆمیت: **8** · نوسەران: s1po0 (7), Claude (1)
-- دوایین کۆمیت: `5eadf42 S2 rain at Delal: recycled line-drop system (520 drops, wind drift), synth rain hiss, quality-gated (post level+)`
+- کۆی کۆمیت: **9** · نوسەران: s1po0 (8), Claude (1)
+- دوایین کۆمیت: `3a13fef S3 night braziers on Delal riverbank: iron bowls, flickering point lights, quarks embers+smoke`
 
 ## 🔥 زۆرترین گۆڕانکاری (churn)
 
-- `tools/agents/reports/performance-benchmarker.md` — 6 جار دەستکاری کراوە
-- `tools/agents/reports/git-hygiene.md` — 5 جار دەستکاری کراوە
-- `src/main.js` — 4 جار دەستکاری کراوە
-- `tools/agents/reports/agents-orchestrator.md` — 4 جار دەستکاری کراوە
-- `tools/agents/reports/blender-addon-engineer.md` — 4 جار دەستکاری کراوە
-- `tools/agents/reports/data-privacy-officer.md` — 4 جار دەستکاری کراوە
+- `tools/agents/reports/performance-benchmarker.md` — 7 جار دەستکاری کراوە
+- `tools/agents/reports/git-hygiene.md` — 6 جار دەستکاری کراوە
+- `src/main.js` — 5 جار دەستکاری کراوە
+- `tools/agents/reports/agents-orchestrator.md` — 5 جار دەستکاری کراوە
+- `tools/agents/reports/blender-addon-engineer.md` — 5 جار دەستکاری کراوە
+- `tools/agents/reports/data-privacy-officer.md` — 5 جار دەستکاری کراوە
 
-## 📊 src/ — 29 فایل، 4315 دێر
+## 📊 src/ — 29 فایل، 4357 دێر
 
 - `src/main.js` — 21.6 KB
 - `src/rig.js` — 16.3 KB

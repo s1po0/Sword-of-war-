@@ -548,6 +548,7 @@ function frame(now) {
   player.ragdoll.pos(_pp);
   if (enemy) enemy.ragdoll.pos(_ep);
   else _ep.set(0, 0, -3);
+  ui.updateMinimap(_pp, _ep, playerCtrl.yaw, !!enemy, zakho.visible);
   arena.update(now / 1000, realDt);
   zakho.update?.(now / 1000, realDt);
   duelCam.update(realDt, _pp, _ep, state === 'menu');

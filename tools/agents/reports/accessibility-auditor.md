@@ -8,6 +8,7 @@
 
 - **INFO** — lang="ku" declared
 - **INFO** — 0 aria-* attributes in index.html
+- **MEDIUM** — Game <canvas> has no accessible role/label or fallback text
 - **INFO** — Keyboard input handlers: 3 locations (src/main.js, src/player.js, src/ragdoll.js)
 
 ---

@@ -24,7 +24,7 @@
 - `katana.glb` — 198 KB
 - `sword_medieval.glb` — 79 KB
 
-## 📊 src/ — 29 فایل، 4315 دێر
+## 📊 src/ — 29 فایل، 4357 دێر
 
 - `src/main.js` — 21.6 KB
 - `src/rig.js` — 16.3 KB
