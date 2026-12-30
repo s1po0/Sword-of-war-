@@ -6,7 +6,7 @@
 
 ## ✅ Real production build
 
-- Time: **9.9 s**
+- Time: **10.6 s**
 - Files: **23** · Total: **46.7 MB**
 
 ## 📦 Heaviest outputs (mobile budget: <4 MB first load)
