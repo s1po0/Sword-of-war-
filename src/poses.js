@@ -195,7 +195,14 @@ export class PoseDriver {
     const blend = (from, to) => from.clone().lerp(to, Math.max(0, k)).normalize();
     this.aim('RightArm', blend(G.up, f.dirs.RightArm));
     this.aim('RightForeArm', blend(G.fore, f.dirs.RightForeArm));
-    this.aim('RightHand', blend(G.hand, f.dirs.RightHand));
+    // The arm comes from the clip; the blade follows our own cut so the edge leads.
+    const v = ([x, y, z]) => new THREE.Vector3(x * this.sideR, y, z).normalize();
+    const C = this.cut.w[2], S = this.cut.s[2];
+    const blade = new THREE.Vector3();
+    if (t >= windup && t < windup + strike) blade.copy(v(C)).lerp(v(S), ease((t - windup) / strike)).normalize();
+    else if (t < windup) blade.copy(G.hand).lerp(v(C), ease(t / windup)).normalize();
+    else blade.copy(v(S)).lerp(G.hand, ease((t - windup - strike) / recover)).normalize();
+    this.aim('RightHand', blade);
   }
 
   updateRightArm(dt, sR) {
@@ -253,7 +260,8 @@ export class PoseDriver {
       const upDir = toT.clone().normalize().add(new THREE.Vector3(0, -0.3, 0)).normalize();
       const elbow = S.clone().add(upDir.clone().multiplyScalar(this.upperLen));
       const foreDir = local.clone().sub(elbow).normalize();
-      up = upDir; fore = foreDir; hand = foreDir.clone();
+      up = upDir; fore = foreDir;
+      hand = foreDir.clone().multiplyScalar(0.7).add(new THREE.Vector3(sR * -0.1, 0.75, 0.15)).normalize();
     }
 
     if (this.thrustBlend > 0.01) {

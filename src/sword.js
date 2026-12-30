@@ -61,6 +61,19 @@ export class Sword {
     );
   }
 
+  // The wrist alone can't hold a long blade: turn the sword itself toward where the pose wants it.
+  follow(dir, strength, dt) {
+    if (this.dropped || strength <= 0) return;
+    const r = this.body.rotation();
+    const u = _v.set(0, 1, 0).applyQuaternion(_q.set(r.x, r.y, r.z, r.w));
+    const axis = new THREE.Vector3().crossVectors(u, dir);
+    const angle = Math.atan2(axis.length(), u.dot(dir));
+    axis.normalize().multiplyScalar(Math.min(angle * 16, 24));
+    const w = this.body.angvel();
+    const k = (1 - Math.exp(-dt * 30)) * strength;
+    this.body.setAngvel({ x: w.x + (axis.x - w.x) * k, y: w.y + (axis.y - w.y) * k, z: w.z + (axis.z - w.z) * k }, true);
+  }
+
   tipPos(out = new THREE.Vector3()) {
     const t = this.body.translation();
     const r = this.body.rotation();

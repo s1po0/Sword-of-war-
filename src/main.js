@@ -389,6 +389,15 @@ function processEvents() {
   });
 }
 
+// The blade goes where the pose's sword hand points; staggered arms hold it loosely.
+function steer(f, dt) {
+  const r = f.ragdoll;
+  const strength = r.dead || r.knockTimer > 0 ? 0 : r.staggerTimer > 0 ? 0.35 : 1;
+  const { RightHand, RightHandIndex1 } = f.ghost.bones;
+  const dir = RightHandIndex1.getWorldPosition(new THREE.Vector3()).sub(RightHand.getWorldPosition(_dir)).normalize();
+  f.sword.follow(dir, strength, dt);
+}
+
 function grip(f) {
   if (f.sword.dropped) return;
   f.ragdoll.holdHilt('R');
@@ -418,6 +427,8 @@ function stepSim(dt) {
 
   player.ragdoll.applyControl(dt);
   if (enemy) enemy.ragdoll.applyControl(dt);
+  steer(player, dt);
+  if (enemy) steer(enemy, dt);
 
   world.timestep = dt;
   world.step(eventQueue);
