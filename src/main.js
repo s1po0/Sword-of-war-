@@ -67,12 +67,12 @@ scaleSkeleton(bindChar, SKEL_K);
 const visualBind = cloneCharacter(bindChar); // must share the centred bind pose
 
 const men = {};
-await Promise.all(Object.keys(MEN).map(async (id) => {
+await Promise.all([...Object.keys(MEN), 'body'].map(async (id) => {
   const url = import.meta.env.BASE_URL + `game/man_${id}.glb`;
-  // the raider arrives rigged; the others are rigged here
-  men[id] = await (id === 'raider' ? loadRigged(url, visualBind) : loadMan(url, id, visualBind)).catch((e) => { console.error(e); return null; });
+  // the raider and the bare fighter arrive rigged; the others are rigged here
+  men[id] = await (id === 'raider' || id === 'body' ? loadRigged(url, visualBind) : loadMan(url, id, visualBind)).catch((e) => { console.error(e); return null; });
 }));
-const FOES = ['knight', 'elder', 'brawler'];
+const FOES = ['body', 'knight', 'elder'];
 
 const castleCache = {};
 let currentCastle = null;
