@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sword of War — شمشێری جەنگ</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>" />
+  <script type="module" crossorigin src="./assets/main-BD6bqJvK.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/__vite-browser-external-B96mp3Eq.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-UskPv2zq.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="loading">
+    <div class="load-title">SWORD OF WAR</div>
+    <div class="load-sub">شمشێری جەنگ</div>
+    <div id="load-text">...</div>
+    <div class="load-bar"><i></i></div>
+  </div>
+
+  <div id="menu">
+    <div class="menu-inner">
+      <h1 class="title">SWORD OF WAR</h1>
+      <div class="subtitle">شمشێری جەنگ — شەڕی فیزیکی بە شێوازی Half Sword</div>
+      <div class="weapons-label">گۆڕەپانەکەت هەڵبژێرە 🏰</div>
+      <div id="castle-cards"></div>
+      <div class="weapons-label">چەکەکەت هەڵبژێرە</div>
+      <div id="purse"></div>
+      <div id="weapon-cards"></div>
+      <div id="gear-row">
+        <button data-gear="shield">🛡️ قەڵغان</button>
+        <button data-gear="armor">⛑️ کڵاو و زرێ</button>
+        <button data-gear="kurdish">🧣 جلی کوردی</button>
+      </div>
+      <button id="start-btn">⚔️ دەست بە جەنگ بکە</button>
+      <div class="controls-help">
+        <div><b>ماوس</b> — جوڵاندنی شمشێر (خێرایی = زیان)</div>
+        <div><b>W A S D</b> — جوڵان &nbsp; <b>Shift</b> — ڕاکردن</div>
+        <div><b>کلیک</b> — دەرزی &nbsp; <b>ڕاکێشان و بەردان</b> — بڕین &nbsp; <b>کلیکی ڕاست</b> — بەرگری</div>
+        <div><b>مۆبایل</b> — لای ڕاست پەنجەت خێرا بکێشە: سەرەوە، خوارەوە، لا</div>
+        <div><b>ویل</b> — نزیک/دوور کامێرا &nbsp; <b>R</b> — دووبارە</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="hud">
+    <div class="hp-row">
+      <div class="hp-block">
+        <div class="hp-name">تۆ</div>
+        <div class="hp-bar"><i id="hp-player"></i></div>
+      </div>
+      <div id="round-label">ڕاوند ١</div>
+      <div class="hp-block enemy">
+        <div class="hp-name">دوژمن</div>
+        <div class="hp-bar"><i id="hp-enemy"></i></div>
+      </div>
+    </div>
+    <div class="stamina-wrap"><div class="stamina-bar"><i id="stamina"></i></div></div>
+    <div id="hint">ڕابکێشە و بەریدە بۆ بڕین — بەرگری لە کاتی دروست = پاڕی</div>
+  </div>
+
+  <div id="banner">
+    <div id="banner-title"></div>
+    <div id="banner-sub"></div>
+  </div>
+
+  <div id="end">
+    <div class="end-inner">
+      <div id="end-title"></div>
+      <div id="end-sub"></div>
+      <button id="restart-btn">دووبارە ⚔️</button>
+      <button id="shop-btn">🪙 دوکان</button>
+    </div>
+  </div>
+
+  <div id="vignette"></div>
+  <button id="mute-btn">🔊</button>
+  <button id="quality-btn"></button>
+  <div id="fps"></div>
+
+</body>
+</html>
