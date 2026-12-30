@@ -28,9 +28,9 @@
 
 - هیچ — پاکە
 
-## 📊 src/ — 29 فایل، 4294 دێر
+## 📊 src/ — 29 فایل، 4315 دێر
 
-- `src/main.js` — 21.5 KB
+- `src/main.js` — 21.6 KB
 - `src/rig.js` — 16.3 KB
 - `src/arena.js` — 15.3 KB
 - `src/poses.js` — 13.7 KB

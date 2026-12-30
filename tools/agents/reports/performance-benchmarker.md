@@ -6,7 +6,7 @@
 
 ## ✅ Real production build
 
-- Time: **8.5 s**
+- Time: **9.5 s**
 - Files: **23** · Total: **46.7 MB**
 
 ## 📦 Heaviest outputs (mobile budget: <4 MB first load)
@@ -14,14 +14,14 @@
 - `game/castle_fort.glb` — **16335 KB**
 - `game/castle_guimaraes.glb` — **7793 KB**
 - `game/castle_timahoe.glb` — **5153 KB**
-- `assets/jolt-CmIiC04f.js` — **3491 KB**
+- `assets/jolt-DOt34ao7.js` — **3491 KB**
 - `game/castle_larache.glb` — **3251 KB**
 - `game/character.glb` — **3225 KB**
-- `assets/main-50hbJwV1.js` — **2420 KB**
+- `assets/main-BaPyoLFt.js` — **2421 KB**
 - `game/man_raider.glb` — **1640 KB**
 - `assets/recast-navigation.wasm-compat-DXOGdQ7f.js` — **711 KB**
 - `game/sword_heavy.glb` — **601 KB**
-- `assets/__vite-browser-external-B96mp3Eq.js` — **562 KB**
+- `assets/__vite-browser-external-BEAWiLKI.js` — **562 KB**
 - `game/man_body.glb` — **420 KB**
 
 ---

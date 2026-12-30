@@ -4,9 +4,9 @@
 > **Task:** کردارەکانی ستۆدیۆ
 > **Persona source:** `.claude/agents/project-management-studio-operations.md` (9,894 bytes) · **Mode:** real tools, deterministic brain
 
-## 📊 src/ — 29 فایل، 4294 دێر
+## 📊 src/ — 29 فایل، 4315 دێر
 
-- `src/main.js` — 21.5 KB
+- `src/main.js` — 21.6 KB
 - `src/rig.js` — 16.3 KB
 - `src/arena.js` — 15.3 KB
 - `src/poses.js` — 13.7 KB
@@ -24,7 +24,7 @@
 
 ## 🌿 Git hygiene
 
-- Tracked: **267** · گۆڕانکاری نەکۆمیتکراو: **38** · بایناری: **0**
+- Tracked: **267** · گۆڕانکاری نەکۆمیتکراو: **35** · بایناری: **0**
 
 ## 🐘 فایلە گەورەکان (+1MB)
 

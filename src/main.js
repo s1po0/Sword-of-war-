@@ -549,6 +549,7 @@ function frame(now) {
   if (enemy) enemy.ragdoll.pos(_ep);
   else _ep.set(0, 0, -3);
   arena.update(now / 1000, realDt);
+  zakho.update?.(now / 1000, realDt);
   duelCam.update(realDt, _pp, _ep, state === 'menu');
   quality.render(realDt);
 }

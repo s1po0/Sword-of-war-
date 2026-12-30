@@ -1,5 +1,6 @@
 // Delal bridge over the Khabur at Zakho, built in code: a riverbank to fight on, the bridge behind.
 import * as THREE from 'three';
+import { buildFire } from './atmosphere.js';
 
 export function buildZakho(scene) {
   const g = new THREE.Group();
@@ -86,5 +87,24 @@ export function buildZakho(scene) {
     const a = (i / 16) * Math.PI * 2;
     add(new THREE.ConeGeometry(16 + rnd() * 10, 9 + rnd() * 12, 7), hill, Math.cos(a) * 68, 3, Math.sin(a) * 68);
   }
+
+  // Night braziers: iron bowls on posts along the bank, flickering lights and quarks embers.
+  const iron = new THREE.MeshStandardMaterial({ color: 0x2a231c, roughness: 0.7, metalness: 0.4 });
+  const bowlSpots = [[5.5, -7.5], [-6.5, -9.5], [1.5, -12.5]];
+  const brazierLights = [];
+  for (const [x, z] of bowlSpots) {
+    add(new THREE.CylinderGeometry(0.05, 0.09, 1.5, 7), iron, x, 0.75, z);
+    add(new THREE.CylinderGeometry(0.22, 0.14, 0.22, 9), iron, x, 1.56, z);
+    const l = new THREE.PointLight(0xff7a22, 11, 9, 1.8);
+    l.position.set(x, 1.85, z);
+    g.add(l);
+    brazierLights.push(l);
+  }
+  const fire = buildFire(g, bowlSpots.map(([x, z]) => [x, 1.7, z]));
+
+  g.update = (t, dt) => {
+    fire.update(dt);
+    brazierLights.forEach((l, i) => { l.intensity = 10 + 2.2 * Math.sin(t * 9 + i * 2.4) + Math.sin(t * 23 + i); });
+  };
   return g;
 }

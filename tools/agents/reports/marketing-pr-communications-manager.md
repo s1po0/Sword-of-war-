@@ -15,17 +15,17 @@
 
 ## 🌿 Git reality
 
-- کۆی کۆمیت: **7** · نوسەران: s1po0 (6), Claude (1)
-- دوایین کۆمیت: `84862fb S1 night at Delal: sky shader night uniform (moon, stars), sun->moonlight fade, night fog, torch ring stays lit on riverbank`
+- کۆی کۆمیت: **8** · نوسەران: s1po0 (7), Claude (1)
+- دوایین کۆمیت: `5eadf42 S2 rain at Delal: recycled line-drop system (520 drops, wind drift), synth rain hiss, quality-gated (post level+)`
 
 ## 🔥 زۆرترین گۆڕانکاری (churn)
 
-- `tools/agents/reports/performance-benchmarker.md` — 5 جار دەستکاری کراوە
-- `tools/agents/reports/git-hygiene.md` — 4 جار دەستکاری کراوە
-- `tools/agents/tools.mjs` — 4 جار دەستکاری کراوە
-- `src/main.js` — 3 جار دەستکاری کراوە
-- `tools/agents/reports/agents-orchestrator.md` — 3 جار دەستکاری کراوە
-- `tools/agents/reports/blender-addon-engineer.md` — 3 جار دەستکاری کراوە
+- `tools/agents/reports/performance-benchmarker.md` — 6 جار دەستکاری کراوە
+- `tools/agents/reports/git-hygiene.md` — 5 جار دەستکاری کراوە
+- `src/main.js` — 4 جار دەستکاری کراوە
+- `tools/agents/reports/agents-orchestrator.md` — 4 جار دەستکاری کراوە
+- `tools/agents/reports/blender-addon-engineer.md` — 4 جار دەستکاری کراوە
+- `tools/agents/reports/data-privacy-officer.md` — 4 جار دەستکاری کراوە
 
 ---
 *Agent `marketing-pr-communications-manager` — worker thread ـی جیا، ئامرازی ڕاستەقینە لەسەر ئەم ریپۆیە.*
